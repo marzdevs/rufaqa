@@ -3,13 +3,14 @@
 // Your profile and progress. Only you see this page.
 // Reading days, tafsir, prayers and du'a come from this device; reflections and your spot come from your circle.
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { getCurrentCircleId, loadCircle, loadMyJournal } from "@/lib/circle";
+import { getCurrentCircleId, loadCircle, loadMyJournal, setMyColor } from "@/lib/circle";
 import { READ_DAYS, TAFSIR_SEEN, savedDays, todayKey, useToday } from "@/lib/private";
 import { DAY_PREFIX, PRAYERS } from "@/lib/day";
 import BottomNav from "../BottomNav";
 import PrivateNote from "../my-day/PrivateNote";
+import ColorPicker from "../ColorPicker";
 
 const DAYS = 30;
 
@@ -18,6 +19,27 @@ export default function Me() {
   const [local, setLocal] = useState(null); // everything read from this device
   const [circle, setCircle] = useState(null); // { name, me } from Supabase
   const [journal, setJournal] = useState(null);
+  const [colorNote, setColorNote] = useState(null);
+
+  // Your circle: your spot, your color, and who has which color (for the Settings picker).
+  const loadMine = useCallback(() => {
+    const id = getCurrentCircleId();
+    if (!id) return;
+    loadCircle(id)
+      .then(({ circle: c, members, index }) => {
+        const me = members.find((m) => m.isMe);
+        const j = me && index.juz[me.juz - 1];
+        const label = j && [index.surahs[j.surahs[0] - 1].name, index.surahs[j.surahs[j.surahs.length - 1] - 1].name];
+        setCircle({
+          id: c.id,
+          name: c.name,
+          me,
+          taken: Object.fromEntries(members.filter((m) => !m.isMe).map((m) => [m.colorId, m.name])),
+          label: label && (label[0] === label[1] ? label[0] : label.join(" to ")),
+        });
+      })
+      .catch(() => {});
+  }, []);
 
   useEffect(() => {
     if (!today) return;
@@ -31,21 +53,11 @@ export default function Me() {
       duas: list("rufaqa:duas"),
     });
 
-    const id = getCurrentCircleId();
-    if (id) {
-      loadCircle(id)
-        .then(({ circle: c, members, index }) => {
-          const me = members.find((m) => m.isMe);
-          const j = me && index.juz[me.juz - 1];
-          const label = j && [index.surahs[j.surahs[0] - 1].name, index.surahs[j.surahs[j.surahs.length - 1] - 1].name];
-          setCircle({ name: c.name, me, label: label && (label[0] === label[1] ? label[0] : label.join(" to ")) });
-        })
-        .catch(() => {});
-    }
+    loadMine();
     loadMyJournal()
       .then(setJournal)
       .catch(() => setJournal([]));
-  }, [today]);
+  }, [today, loadMine]);
 
   // The last 30 days, oldest first, with what you did on each.
   const grid = useMemo(() => {
@@ -77,7 +89,11 @@ export default function Me() {
     <main className="flex flex-col pb-24">
       <BottomNav active="" />
       <div className="flex items-center gap-3">
-        <span aria-hidden="true" className="flex h-14 w-14 items-center justify-center rounded-full bg-[#F6D7CC] font-serif text-2xl">
+        <span
+          aria-hidden="true"
+          className="flex h-14 w-14 items-center justify-center rounded-full font-serif text-2xl"
+          style={{ background: circle?.me?.color ?? "var(--chip)" }}
+        >
           {local.name.charAt(0).toUpperCase()}
         </span>
         <div className="flex min-w-0 flex-col">
@@ -147,6 +163,39 @@ export default function Me() {
       <p className="mt-3 text-center text-xs text-subtle">
         Prayers, du&apos;a and reading days are saved on this device only.
       </p>
+
+      {circle?.me && (
+        <section className="mt-5 flex flex-col gap-2">
+          <h2 className="font-serif text-[17px] font-semibold">Settings</h2>
+          <div className="flex flex-col gap-2 rounded-[18px] border border-line bg-card p-3.5">
+            <div className="flex items-center gap-2.5">
+              <span
+                aria-hidden="true"
+                className="flex h-8 w-8 items-center justify-center rounded-full text-sm font-bold"
+                style={{ background: circle.me.color }}
+              >
+                {circle.me.initial}
+              </span>
+              <span className="flex flex-col">
+                <span className="text-sm font-semibold">Your color</span>
+                <span className="text-xs text-muted">How {circle.name} sees you, with your name</span>
+              </span>
+            </div>
+            <ColorPicker
+              value={circle.me.colorId}
+              taken={circle.taken}
+              onChange={async (colorId) => {
+                localStorage.setItem("rufaqa:color", colorId);
+                const got = await setMyColor(circle.id, colorId).catch(() => null);
+                setColorNote(got && got !== colorId ? "Someone took that color just now, so you got the closest free one." : null);
+                loadMine();
+              }}
+            />
+            <span className="text-xs text-subtle">Light shades on top, deep below. A letter means a companion already has that color.</span>
+            {colorNote && <p role="status" className="text-xs text-body">{colorNote}</p>}
+          </div>
+        </section>
+      )}
     </main>
   );
 }
