@@ -30,7 +30,7 @@ export default function Nourish() {
       </div>
       <PrivateNote>Private. Feel good for tomorrow&apos;s fast.</PrivateNote>
 
-      <section className="mt-3.5 flex flex-col gap-3 rounded-[18px] border border-line bg-white p-4">
+      <section className="mt-3.5 flex flex-col gap-3 rounded-[18px] border border-line bg-card p-4">
         <div className="flex items-baseline justify-between">
           <span className="text-[15px] font-bold">Water</span>
           <span className="text-[13px] text-muted">
@@ -43,17 +43,17 @@ export default function Nourish() {
           <button
             onClick={() => setDay({ ...day, water: Math.min(GLASSES, day.water + 1) })}
             disabled={day.water >= GLASSES}
-            className="min-h-10 rounded-full bg-[#2F7FA3] px-3.5 text-[13px] font-bold text-white disabled:opacity-50"
+            className="min-h-10 rounded-xl bg-[#2F7FA3] px-3.5 text-[13px] font-bold text-white disabled:opacity-50"
           >
             Add a glass
           </button>
         </div>
       </section>
 
-      <span className="mt-4 text-[11px] font-bold uppercase tracking-[0.1em] text-muted">Tonight&apos;s meals</span>
-      <div className="mt-2 flex flex-col rounded-[18px] border border-line bg-white px-3.5 py-1">
+      <span className="mt-4 font-serif text-[17px] font-semibold text-ink">Tonight&apos;s meals</span>
+      <div className="mt-2 flex flex-col rounded-[18px] border border-line bg-card px-3.5 py-1">
         {MEALS.map((m) => (
-          <label key={m.id} className="flex min-h-[50px] cursor-pointer items-center gap-3 border-b border-[#F0EAE0] py-1.5 last:border-b-0">
+          <label key={m.id} className="flex min-h-[50px] cursor-pointer items-center gap-3 border-b border-[#EAE7DB] py-1.5 last:border-b-0">
             <input
               type="checkbox"
               checked={!!day.meals[m.id]}
@@ -68,7 +68,7 @@ export default function Nourish() {
         ))}
       </div>
 
-      <span className="mt-4 text-[11px] font-bold uppercase tracking-[0.1em] text-muted">This morning, how did you feel?</span>
+      <span className="mt-4 font-serif text-[17px] font-semibold text-ink">This morning, how did you feel?</span>
       <div className="mt-2 grid grid-cols-3 gap-2">
         {FEELINGS.map((f) => (
           <button
@@ -76,7 +76,7 @@ export default function Nourish() {
             onClick={() => setDay({ ...day, morning: day.morning === f ? null : f })}
             aria-pressed={day.morning === f}
             className={`min-h-[46px] rounded-[14px] text-sm ${
-              day.morning === f ? "bg-teal font-bold text-white" : "border border-line bg-white font-semibold"
+              day.morning === f ? "bg-teal font-bold text-white" : "border border-line bg-card font-semibold"
             }`}
           >
             {f}

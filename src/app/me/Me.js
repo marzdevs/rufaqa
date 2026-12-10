@@ -93,7 +93,7 @@ export default function Me() {
         <Stat value={local.tafsirSeen} label="Tafsir passages read" />
       </div>
 
-      <span className="mt-4 text-[11px] font-bold uppercase tracking-[0.1em] text-muted">Last {DAYS} days</span>
+      <span className="mt-4 font-serif text-[17px] font-semibold text-ink">Last {DAYS} days</span>
       <div
         role="img"
         aria-label={`You read on ${readCount} of the last ${DAYS} days`}
@@ -104,12 +104,12 @@ export default function Me() {
             key={g.key}
             title={g.key}
             className={`h-[26px] rounded-[7px] ${
-              g.read ? "bg-teal" : g.isToday ? "border-2 border-gold bg-white" : "border border-line bg-white"
+              g.read ? "bg-teal" : g.isToday ? "border-2 border-gold bg-card" : "border border-line bg-card"
             }`}
           />
         ))}
       </div>
-      <div className="mt-1.5 flex justify-between text-[11px] text-[#6B7C80]">
+      <div className="mt-1.5 flex justify-between text-[11px] text-[#66746D]">
         <span>{DAYS} days ago</span>
         <span>Today</span>
       </div>
@@ -118,33 +118,33 @@ export default function Me() {
         <section className="mt-4 flex flex-col gap-2.5 rounded-[18px] bg-teal p-4 text-white">
           <div className="flex justify-between gap-2 text-sm">
             <span className="font-bold">Juz {me.juz}</span>
-            <span className="truncate text-xs text-[#BFE0DC]">{circle.label}</span>
+            <span className="truncate text-xs text-[#B9D0C6]">{circle.label}</span>
           </div>
-          <div className="h-2 rounded-full bg-[#2A7A7E]">
+          <div className="h-2 rounded-full bg-[#3D7B6B]">
             <div className="h-2 rounded-full bg-gold" style={{ width: `${(done / total) * 100}%` }} />
           </div>
-          <span className="text-xs text-[#D7ECE9]">
+          <span className="text-xs text-[#CFE0D8]">
             {done === 0 ? "Not started yet" : done === total ? `Finished Juz ${me.juz}` : `Stopped at ${me.verseKey} · ${done} of ${total} ayat`}
             {me.lastFinish && ` · Finished Juz ${me.lastFinish.juz}`}
           </span>
-          <Link href={`/read/juz/${me.juz}`} className="flex min-h-11 items-center justify-center rounded-full bg-white text-sm font-bold text-teal">
+          <Link href={`/read/juz/${me.juz}`} className="flex min-h-11 items-center justify-center rounded-xl bg-card text-sm font-bold text-teal">
             {done === 0 ? `Start Juz ${me.juz}` : "Continue reading"}
           </Link>
         </section>
       ) : (
-        <Link href="/read" className="mt-4 flex min-h-12 items-center justify-center rounded-full bg-teal text-sm font-bold text-white">
+        <Link href="/read" className="mt-4 flex min-h-12 items-center justify-center rounded-xl bg-teal text-sm font-bold text-white">
           Read the Quran
         </Link>
       )}
 
-      <section className="mt-3 flex flex-col rounded-[18px] border border-line bg-white px-4 py-1">
+      <section className="mt-3 flex flex-col rounded-[18px] border border-line bg-card px-4 py-1">
         <Row label="Prayers" value={tracked.length ? `${prayed} of ${tracked.length * 5} on the ${tracked.length} ${tracked.length === 1 ? "day" : "days"} you tracked` : "Not tracked yet"} href="/my-day" />
         <Row label="Tahajjud" value={`${tahajjud} ${tahajjud === 1 ? "night" : "nights"} in the last ${DAYS} days`} href="/my-day" />
         <Row label="Du'a list" value={local.duas.length ? `${local.duas.length} du'as · ${duasDone} ticked` : "Empty"} href="/my-day" />
         <Row label="Private journal notes" value={notes ?? "–"} href="/journal" />
       </section>
 
-      <p className="mt-3 text-center text-xs text-[#6B7C80]">
+      <p className="mt-3 text-center text-xs text-[#66746D]">
         Prayers, du&apos;a and reading days are saved on this device only.
       </p>
     </main>
@@ -153,7 +153,7 @@ export default function Me() {
 
 function Stat({ value, label }) {
   return (
-    <div className="flex flex-col gap-0.5 rounded-[18px] border border-line bg-white p-3">
+    <div className="flex flex-col gap-0.5 rounded-[18px] border border-line bg-card p-3">
       <span className="font-serif text-[26px] text-teal">{value}</span>
       <span className="text-xs leading-tight text-muted">{label}</span>
     </div>
@@ -162,7 +162,7 @@ function Stat({ value, label }) {
 
 function Row({ label, value, href }) {
   return (
-    <Link href={href} className="flex min-h-[52px] items-center justify-between gap-3 border-b border-[#F0EAE0] last:border-b-0">
+    <Link href={href} className="flex min-h-[52px] items-center justify-between gap-3 border-b border-[#EAE7DB] last:border-b-0">
       <span className="text-sm font-semibold">{label}</span>
       <span className="text-right text-xs text-muted">{value}</span>
     </Link>

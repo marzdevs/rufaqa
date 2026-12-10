@@ -1,17 +1,21 @@
 @import "tailwindcss";
 
-/* Rafiq design tokens (see CLAUDE.md) */
+/* Rufaqa design tokens, taken from a printed mushaf page (see CLAUDE.md).
+   Token names are kept from the first design so the screens didn't need renaming:
+   "teal" is now mushaf green, "coral" is now the error color, "sand" is stone paper. */
 @theme inline {
-  --color-sand: #FAF7F2;
-  --color-ink: #10343D;
-  --color-teal: #0F5E63;
-  --color-coral: #E07A5F;
-  --color-gold: #E9B44C;
-  --color-line: #E6DED2;
-  --color-muted: #5F7377;
-  --font-sans: var(--font-inter);
-  --font-serif: var(--font-dmserif);
-  --font-arabic: var(--font-amiri);
+  --color-sand: #F1F0E8;   /* stone paper: page background */
+  --color-card: #FBFAF5;   /* cards */
+  --color-ink: #13261F;    /* green-black ink: text */
+  --color-teal: #1E5245;   /* mushaf green: main color */
+  --color-gold: #B8913A;   /* gold leaf: progress and markers */
+  --color-lapis: #2F4C8A;  /* lapis: Reflect and friends' reflections */
+  --color-coral: #B4483A;  /* errors only */
+  --color-line: #D9D6C6;   /* borders */
+  --color-muted: #5C6B63;  /* secondary text */
+  --font-sans: var(--font-noto);
+  --font-serif: var(--font-kufi);
+  --font-arabic: var(--font-amiri-quran);
 }
 
 /* Visible keyboard focus everywhere (mouse and touch taps don't show it). */
@@ -65,4 +69,10 @@ a:active {
 }
 .here-pulse {
   animation: here-pulse 2s ease-in-out infinite;
+}
+
+/* Headings use Reem Kufi at semibold. */
+.font-serif {
+  font-weight: 600;
+  word-spacing: 0.14em; /* Reem Kufi's own word space is narrow */
 }

@@ -11,12 +11,13 @@ import { useRouter } from "next/navigation";
 import { finishJuz, getCurrentCircleId, loadCircle, loadReflections, saveProgress } from "@/lib/circle";
 import ReflectionCard from "../ReflectionCard";
 import ReflectPanel from "./ReflectPanel";
+import RubMark from "../RubMark";
 import { READ_DAYS, TAFSIR_SEEN, remember, todayKey } from "@/lib/private";
 
 export const spotKey = (place) => `rufaqa:spot:${place}`; // place = "juz:29" or "surah:67"
 const HEARTBEAT_MS = 2 * 60 * 1000; // keeps you "Reading now" for your circle while the reader is open
 
-export default function Reader({ title, subtitle, place, juz = null, verses, surahNames }) {
+export default function Reader({ title, subtitle, place, juz = null, quarters = [], verses, surahNames }) {
   const [index, setIndex] = useState(0);
   const [tab, setTab] = useState("meaning");
   const [tafsirs, setTafsirs] = useState({}); // verse key -> { name, covers, paragraphs } or { error }
@@ -163,13 +164,13 @@ export default function Reader({ title, subtitle, place, juz = null, verses, sur
         <Link
           href={tracked ? "/" : "/read"}
           aria-label={tracked ? "Back to circle" : "Back to the Quran"}
-          className="flex h-11 w-11 items-center justify-center rounded-full border border-line bg-white text-teal"
+          className="flex h-11 w-11 items-center justify-center rounded-full border border-line bg-card text-teal"
         >
           <Chevron />
         </Link>
         {readingWith.length > 0 && (
-          <span className="flex items-center gap-1.5 rounded-full bg-[#E3F0EE] px-3 py-[7px] text-xs font-semibold text-teal">
-            <span className="h-2 w-2 rounded-full bg-[#2FAF7A]" />
+          <span className="flex items-center gap-1.5 rounded-full bg-[#E3EEE7] px-3 py-[7px] text-xs font-semibold text-teal">
+            <span className="h-2 w-2 rounded-full bg-[#2F9E6A]" />
             {readingWith.map((m) => m.name).join(", ")} {readingWith.length > 1 ? "are" : "is"} reading with you
           </span>
         )}
@@ -191,21 +192,29 @@ export default function Reader({ title, subtitle, place, juz = null, verses, sur
         aria-valuemin={0}
         aria-valuemax={total}
         aria-valuenow={index + 1}
-        className="mt-3 h-1.5 overflow-hidden rounded-full bg-[#EFE8DC]"
+        className="relative mt-3 h-1.5 rounded-full bg-[#E2DFD2]"
       >
         <div className="h-full rounded-full bg-teal transition-[width] duration-300" style={{ width: `${((index + 1) / total) * 100}%` }} />
+        {quarters.map((q) => (
+          <RubMark
+            key={q}
+            size={12}
+            className={`absolute -top-[3px] -translate-x-1/2 ${index >= q ? "text-teal" : "text-[#B4AF98]"}`}
+            style={{ left: `${(q / total) * 100}%` }}
+          />
+        ))}
       </div>
 
-      <article key={verse.key} className="ayah-in mt-4 flex flex-col gap-3.5 rounded-3xl border border-line bg-white px-[18px] py-5 shadow-[0_6px_20px_rgba(16,52,61,0.06)]">
-        <div role="tablist" className="flex gap-1.5 self-start rounded-full bg-[#F4EFE7] p-1">
+      <article key={verse.key} className="ayah-in mt-4 flex flex-col gap-3.5 rounded-[20px] border border-line bg-card px-[18px] py-5 outline outline-1 outline-offset-[-7px] outline-[#E6E1CF]">
+        <div role="tablist" className="flex gap-1.5 self-start rounded-full bg-[#ECE9DD] p-1">
           {["meaning", "tafsir"].map((t) => (
             <button
               key={t}
               role="tab"
               aria-selected={tab === t}
               onClick={() => setTab(t)}
-              className={`min-h-[34px] rounded-full px-3.5 text-xs capitalize ${
-                tab === t ? "bg-white font-bold text-ink" : "font-semibold text-muted"
+              className={`min-h-[34px] rounded-xl px-3.5 text-xs capitalize ${
+                tab === t ? "bg-card font-bold text-ink" : "font-semibold text-muted"
               }`}
             >
               {t}
@@ -218,12 +227,13 @@ export default function Reader({ title, subtitle, place, juz = null, verses, sur
         </span>
         <p dir="rtl" lang="ar" className="font-arabic text-right text-[27px] leading-[1.9]">
           {verse.arabic}
+          <AyahMedal n={verse.number} />
         </p>
 
         {tab === "meaning" ? (
           <>
-            <p className="text-[15px] leading-relaxed text-[#2E4B52]">{verse.translation}</p>
-            <span className="text-xs text-[#6B7C80]">
+            <p className="text-[15px] leading-relaxed text-[#2D4239]">{verse.translation}</p>
+            <span className="text-xs text-[#66746D]">
               {verse.key} · {verse.translationName}
             </span>
           </>
@@ -236,7 +246,7 @@ export default function Reader({ title, subtitle, place, juz = null, verses, sur
             {tafsir.covers !== verse.key && (
               <p className="text-xs font-semibold text-teal">This passage explains {tafsir.covers} together.</p>
             )}
-            <div className="flex max-h-[45dvh] flex-col gap-3 overflow-y-auto pr-1 text-[14px] leading-relaxed text-[#2E4B52]">
+            <div className="flex max-h-[45dvh] flex-col gap-3 overflow-y-auto pr-1 text-[14px] leading-relaxed text-[#2D4239]">
               {tafsir.paragraphs.map((b, i) =>
                 b.heading ? (
                   <h3 key={i} className="pt-1 font-serif text-[17px] leading-snug text-ink">{b.text}</h3>
@@ -247,13 +257,13 @@ export default function Reader({ title, subtitle, place, juz = null, verses, sur
                 )
               )}
             </div>
-            <span className="text-xs text-[#6B7C80]">
+            <span className="text-xs text-[#66746D]">
               Tafsir of {tafsir.covers} · {tafsir.name}
             </span>
           </>
         )}
 
-        <div className="flex items-center justify-between gap-2.5 border-t border-[#F0EAE0] pt-3">
+        <div className="flex items-center justify-between gap-2.5 border-t border-[#EAE7DB] pt-3">
           {here.length > 0 ? (
             <button
               onClick={() => setShowReflections((v) => !v)}
@@ -265,7 +275,7 @@ export default function Reader({ title, subtitle, place, juz = null, verses, sur
                   <span
                     key={r.id}
                     aria-hidden="true"
-                    className={`flex h-6 w-6 items-center justify-center rounded-full border-2 border-white text-[10px] font-bold ${i ? "-ml-1.5" : ""}`}
+                    className={`flex h-6 w-6 items-center justify-center rounded-full border-2 border-card text-[10px] font-bold ${i ? "-ml-1.5" : ""}`}
                     style={{ background: r.color }}
                   >
                     {r.initial}
@@ -277,11 +287,11 @@ export default function Reader({ title, subtitle, place, juz = null, verses, sur
               </span>
             </button>
           ) : (
-            <span className="text-xs text-[#6B7C80]">{circleId ? "No reflections here yet" : ""}</span>
+            <span className="text-xs text-[#66746D]">{circleId ? "No reflections here yet" : ""}</span>
           )}
           <button
             onClick={() => setReflecting(true)}
-            className="min-h-11 flex-shrink-0 rounded-full bg-coral px-4 text-[13px] font-bold text-white"
+            className="min-h-11 flex-shrink-0 rounded-xl bg-lapis px-4 text-[13px] font-bold text-white"
           >
             Reflect
           </button>
@@ -303,27 +313,74 @@ export default function Reader({ title, subtitle, place, juz = null, verses, sur
           aria-label="Previous ayah"
           disabled={index === 0}
           onClick={() => goTo(index - 1)}
-          className="flex min-h-14 items-center justify-center rounded-full border border-line bg-white text-teal disabled:opacity-40"
+          className="flex min-h-14 items-center justify-center rounded-xl border border-line bg-card text-teal disabled:opacity-40"
         >
           <Chevron />
         </button>
         {isLast ? (
-          <button onClick={finish} className="min-h-14 rounded-full bg-teal text-base font-bold text-white">
+          <button onClick={finish} className="min-h-14 rounded-xl bg-teal text-base font-bold text-white">
             {tracked ? `Done · finish Juz ${juz}` : "Done"}
           </button>
         ) : (
           <button
             onClick={next}
-            className="min-h-14 rounded-full bg-teal text-base font-bold text-white"
+            className="min-h-14 rounded-xl bg-teal text-base font-bold text-white"
           >
             Read · next ayah
           </button>
         )}
       </div>
-      <span className="mt-2 text-center text-xs text-[#6B7C80]">
+      <span className="mt-2 text-center text-xs text-[#66746D]">
         {tracked ? "Your spot updates for your circle as you go" : "Your spot is saved on this device as you go"}
       </span>
     </main>
+  );
+}
+
+// The end-of-ayah medallion with the ayah number in Arabic-Indic digits, as printed in the mushaf.
+// Arabic digits sit at different heights (٥ is small and low, ١ is tall), so we measure the number's
+// actual shape once the font has loaded and place it so the shape itself is centered in the circle.
+const MEDAL_SIZE = 15; // px inside the 36-unit circle
+
+function AyahMedal({ n }) {
+  const label = n.toLocaleString("ar-EG");
+  const [pos, setPos] = useState({ x: 18, y: 23 }); // a good guess until we've measured
+
+  useEffect(() => {
+    let live = true;
+    document.fonts.ready.then(() => {
+      const font = getComputedStyle(document.body).getPropertyValue("--font-amiri-quran") || "serif";
+      const ctx = document.createElement("canvas").getContext("2d");
+      ctx.font = `${MEDAL_SIZE}px ${font}`;
+      ctx.textAlign = "center";
+      const m = ctx.measureText(label);
+      // Ink spans from (x - left) to (x + right) and from (y - ascent) to (y + descent): solve for a centered box.
+      const x = 18 - (m.actualBoundingBoxRight - m.actualBoundingBoxLeft) / 2;
+      const y = 18 + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2;
+      if (live && Number.isFinite(x) && Number.isFinite(y)) setPos({ x, y });
+    });
+    return () => {
+      live = false;
+    };
+  }, [label]);
+
+  return (
+    <svg role="img" aria-label={`Ayah ${n}`} viewBox="0 0 36 36" className="mx-1.5 inline-block h-9 w-9 align-middle">
+      <g fill="none" stroke="#B8913A" strokeWidth="1.3">
+        <circle cx="18" cy="18" r="12.5" />
+        <circle cx="18" cy="18" r="15.5" strokeDasharray="2 2.3" />
+      </g>
+      <text
+        x={pos.x}
+        y={pos.y}
+        textAnchor="middle"
+        fontSize={MEDAL_SIZE}
+        fill="#1E5245"
+        style={{ fontFamily: "var(--font-amiri-quran), serif", direction: "ltr" }}
+      >
+        {label}
+      </text>
+    </svg>
   );
 }
 

@@ -1,10 +1,11 @@
-import { Inter, DM_Serif_Display, Amiri } from "next/font/google";
+import { Noto_Sans, Reem_Kufi, Amiri_Quran } from "next/font/google";
 import "./globals.css";
 import Presence from "./Presence";
 
-const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
-const serif = DM_Serif_Display({ variable: "--font-dmserif", subsets: ["latin"], weight: "400" });
-const amiri = Amiri({ variable: "--font-amiri", subsets: ["arabic"], weight: ["400", "700"] });
+const noto = Noto_Sans({ variable: "--font-noto", subsets: ["latin"] });
+// Reem Kufi: a geometric Kufic-style face for headings. Amiri Quran: made for Quran text.
+const kufi = Reem_Kufi({ variable: "--font-kufi", subsets: ["latin"], weight: ["500", "600", "700"] });
+const amiriQuran = Amiri_Quran({ variable: "--font-amiri-quran", subsets: ["arabic"], weight: "400" });
 
 export const metadata = {
   title: "Rufaqa · Read the Quran together",
@@ -13,7 +14,7 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={`${inter.variable} ${serif.variable} ${amiri.variable} h-full antialiased`}>
+    <html lang="en" className={`${noto.variable} ${kufi.variable} ${amiriQuran.variable} h-full antialiased`}>
       <body className="min-h-full bg-sand text-ink font-sans">
         <Presence />
         {/* Mobile-first: on a laptop the app sits in a centered phone-width column */}

@@ -6,6 +6,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import BottomNav from "./BottomNav";
+import RubMark from "./RubMark";
 import {
   CIRCLE_GONE,
   DEMO_CODE,
@@ -21,10 +22,10 @@ import {
 import { juzLabel } from "@/lib/quranIndex";
 
 const STATUS_STYLE = {
-  Finished: "bg-[#E3F0EE] text-teal",
-  "Reading now": "bg-[#DDF3E8] text-[#16754B]",
-  Reading: "bg-[#FBF0D9] text-[#8A5D0E]",
-  "Not started": "bg-[#F1ECE4] text-muted",
+  Finished: "bg-[#E3EEE7] text-teal",
+  "Reading now": "bg-[#DDEFE3] text-[#1D6B47]",
+  Reading: "bg-[#F3E6C2] text-[#7A5B12]",
+  "Not started": "bg-[#ECE9DD] text-muted",
 };
 
 export default function CircleHome({ circleId, onLeave }) {
@@ -80,7 +81,7 @@ export default function CircleHome({ circleId, onLeave }) {
         <p className="text-sm text-coral">
           Couldn&apos;t load your circle: {error}
         </p>
-        <button onClick={leave} className="min-h-11 rounded-full border border-line font-bold text-teal">
+        <button onClick={leave} className="min-h-11 rounded-xl border border-line font-bold text-teal">
           Back to start
         </button>
       </div>
@@ -113,14 +114,14 @@ export default function CircleHome({ circleId, onLeave }) {
           <span className="truncate text-[13px] text-muted">{circle.name}</span>
         </div>
         <div className="flex flex-shrink-0 items-center gap-2">
-          <button onClick={invite} className="min-h-10 rounded-full border border-line bg-white px-3.5 text-[13px] font-bold text-teal">
+          <button onClick={invite} className="min-h-10 rounded-xl border border-line bg-card px-3.5 text-[13px] font-bold text-teal">
             {copied ? "Copied" : "Invite"}
           </button>
           {me && (
             <Link
               href="/me"
               aria-label="Your profile and progress"
-              className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-white text-sm font-bold shadow-[0_0_0_1px_#E6DED2]"
+              className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-card text-sm font-bold shadow-[0_0_0_1px_#D9D6C6]"
               style={{ background: me.color }}
             >
               {me.initial}
@@ -131,16 +132,18 @@ export default function CircleHome({ circleId, onLeave }) {
 
       <h1 className="mt-2.5 font-serif text-[31px] leading-tight">Today together</h1>
 
-      <section className="mt-3 flex flex-col gap-3.5 rounded-[22px] bg-teal px-[18px] pb-4 pt-[18px] text-white">
+      {/* Framed like a mushaf page: a thin gold rule around the green field. */}
+      <div className="mt-3 rounded-[22px] border-[1.5px] border-gold p-1">
+      <section className="flex flex-col gap-3.5 rounded-[18px] bg-teal px-[18px] pb-4 pt-[18px] text-white">
         <div className="flex flex-col gap-0.5">
-          <span className="text-xs text-[#BFE0DC]">Reading together</span>
+          <span className="text-xs text-[#B9D0C6]">Reading together</span>
           <span className="text-[21px] font-bold">Juz {juz}</span>
-          <span className="text-[13px] text-[#D7ECE9]">{juzLabel(index, juz)}</span>
+          <span className="text-[13px] text-[#CFE0D8]">{juzLabel(index, juz)}</span>
         </div>
 
         <div className="flex flex-col gap-1.5">
-          <Track members={members} juz={juz} />
-          <div className="flex justify-between text-[11px] text-[#BFE0DC]">
+          <Track members={members} juz={juz} quarters={j.quarters} count={j.count} />
+          <div className="flex justify-between text-[11px] text-[#B9D0C6]">
             <span>{j.firstKey}</span>
             <span>{j.count} ayat</span>
             <span>{j.lastKey}</span>
@@ -150,16 +153,17 @@ export default function CircleHome({ circleId, onLeave }) {
         {myDone < j.count ? (
           <Link
             href={`/read/juz/${juz}`}
-            className="flex min-h-[46px] items-center justify-center rounded-full bg-white text-[15px] font-bold text-teal"
+            className="flex min-h-[46px] items-center justify-center rounded-xl bg-card text-[15px] font-bold text-teal"
           >
             {me?.verseKey ? `Continue after ${me.verseKey}` : `Start Juz ${juz} at ${j.firstKey}`}
           </Link>
         ) : (
-          <div className="flex min-h-[46px] items-center justify-center rounded-full bg-[#2A7A7E] text-[15px] font-bold">
+          <div className="flex min-h-[46px] items-center justify-center rounded-xl bg-[#3D7B6B] text-[15px] font-bold">
             You finished the whole Quran, alhamdulillah
           </div>
         )}
       </section>
+      </div>
 
       <JuzChange
         circleId={circleId}
@@ -174,7 +178,7 @@ export default function CircleHome({ circleId, onLeave }) {
 
       <Link
         href="/talk"
-        className="mt-3 flex min-h-14 items-center justify-between rounded-[18px] border border-line bg-white px-4"
+        className="mt-3 flex min-h-14 items-center justify-between rounded-[18px] border border-line bg-card px-4"
       >
         <span className="flex flex-col">
           <span className="text-sm font-bold">Circle talk</span>
@@ -188,16 +192,16 @@ export default function CircleHome({ circleId, onLeave }) {
       </Link>
 
       <div className="mt-4 flex items-baseline justify-between gap-2">
-        <span className="text-[11px] font-bold uppercase tracking-[0.1em] text-muted">Where everyone is</span>
+        <span className="font-serif text-[17px] font-semibold text-ink">Where everyone is</span>
       </div>
 
-      <ul className="mt-2 flex flex-col rounded-[18px] border border-line bg-white px-3.5 py-1">
+      <ul className="mt-2 flex flex-col rounded-[18px] border border-line bg-card px-3.5 py-1">
         {members.map((m) => (
-          <li key={m.id} className="flex min-h-[60px] items-center gap-3 border-b border-[#F0EAE0] last:border-b-0">
+          <li key={m.id} className="flex min-h-[60px] items-center gap-3 border-b border-[#EAE7DB] last:border-b-0">
             <span className="relative flex-shrink-0">
               <Avatar m={m} size={36} />
               {m.online && !m.isMe && (
-                <span aria-label="Here now" className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-white bg-[#2FAF7A]" />
+                <span aria-label="Here now" className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-card bg-[#2F9E6A]" />
               )}
             </span>
             <div className="flex min-w-0 flex-grow flex-col gap-0.5">
@@ -207,17 +211,17 @@ export default function CircleHome({ circleId, onLeave }) {
               </span>
               <span className="truncate text-xs text-muted">{whereText(m)}</span>
               {m.lastFinish && (
-                <span className="flex items-center gap-1.5 text-[11px] text-[#6B7C80]">
+                <span className="flex items-center gap-1.5 text-[11px] text-[#66746D]">
                   Finished Juz {m.lastFinish.juz}
                   {m.lastFinish.first && (
-                    <span className="rounded-full bg-[#FBF0D9] px-1.5 py-px text-[10px] font-bold text-[#8A6418]">First to finish</span>
+                    <span className="rounded-full bg-[#F3E6C2] px-1.5 py-px text-[10px] font-bold text-[#7A5B12]">First to finish</span>
                   )}
                 </span>
               )}
             </div>
             <div className="flex flex-col items-end gap-1">
               <span className={`whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-bold ${STATUS_STYLE[m.status]}`}>{m.status}</span>
-              <span className="text-[11px] text-[#6B7C80]">
+              <span className="text-[11px] text-[#66746D]">
                 Juz {m.juz} · {Math.floor((m.done / m.total) * 100)}%
               </span>
             </div>
@@ -226,17 +230,17 @@ export default function CircleHome({ circleId, onLeave }) {
       </ul>
 
       {members.length === 1 && (
-        <div className="mt-3 flex flex-col gap-2.5 rounded-[18px] border border-dashed border-teal/40 bg-[#EEF5F4] p-4">
-          <p className="text-sm leading-snug text-[#2E4B52]">
+        <div className="mt-3 flex flex-col gap-2.5 rounded-[18px] border border-dashed border-teal/40 bg-[#E8F0EC] p-4">
+          <p className="text-sm leading-snug text-[#2D4239]">
             Reading together starts with one friend. Send them your invite and their spot appears on the track.
           </p>
-          <button onClick={invite} className="min-h-11 rounded-full bg-teal text-sm font-bold text-white">
+          <button onClick={invite} className="min-h-11 rounded-xl bg-teal text-sm font-bold text-white">
             {copied ? "Invite copied" : "Invite a friend"}
           </button>
         </div>
       )}
 
-      <p className="mt-4 text-center text-xs text-[#6B7C80]">
+      <p className="mt-4 text-center text-xs text-[#66746D]">
         Invite code <span className="font-mono font-bold tracking-widest text-ink">{circle.invite_code}</span>
         {" · "}
         <button onClick={leave} className="underline">
@@ -276,7 +280,7 @@ function JuzChange({ circleId, circle, me, proposal, index, onChange }) {
     }
   }
 
-  const card = "mt-3 flex flex-col gap-2.5 rounded-[18px] border border-[#EAD9B0] bg-[#FDF7EA] p-4";
+  const card = "mt-3 flex flex-col gap-2.5 rounded-[18px] border border-[#D9C48E] bg-[#F6F1E2] p-4";
   const errorLine = error && <p role="alert" className="text-xs text-coral">{error}</p>;
 
   // 1. A suggestion is waiting for agreement.
@@ -292,18 +296,18 @@ function JuzChange({ circleId, circle, me, proposal, index, onChange }) {
           {proposal.agreed.length} of {VOTES_NEEDED} agreed: {proposal.agreed.join(", ")} · ends in {left < 48 ? `${left} hr` : "2 days"}
         </p>
         {proposal.iAgreed ? (
-          <p className="text-xs font-semibold text-[#8A6418]">You agreed. Waiting for one more companion.</p>
+          <p className="text-xs font-semibold text-[#7A5B12]">You agreed. Waiting for one more companion.</p>
         ) : (
           <button
             disabled={busy}
             onClick={() => run(() => agreeJuz(proposal.id))}
-            className="min-h-11 rounded-full bg-teal text-sm font-bold text-white disabled:opacity-60"
+            className="min-h-11 rounded-xl bg-teal text-sm font-bold text-white disabled:opacity-60"
           >
             Agree to Juz {proposal.juz}
           </button>
         )}
         {isDemo && (
-          <p className="text-xs text-[#6B7C80]">Demo: try it. The demo goes back to Juz 29 about 10 minutes after the circle moves.</p>
+          <p className="text-xs text-[#66746D]">Demo: try it. The demo goes back to Juz 29 about 10 minutes after the circle moves.</p>
         )}
         {errorLine}
       </section>
@@ -322,7 +326,7 @@ function JuzChange({ circleId, circle, me, proposal, index, onChange }) {
           <button
             disabled={busy}
             onClick={() => run(() => moveToJuz(circleId, proposal.juz))}
-            className="min-h-11 rounded-full bg-teal px-2 text-[13px] font-bold text-white disabled:opacity-60"
+            className="min-h-11 rounded-xl bg-teal px-2 text-[13px] font-bold text-white disabled:opacity-60"
           >
             Move with my companions
           </button>
@@ -332,14 +336,14 @@ function JuzChange({ circleId, circle, me, proposal, index, onChange }) {
               localStorage.setItem(stayKey, "1");
               setStayed(true);
             }}
-            className="min-h-11 rounded-full border border-line bg-white px-2 text-[13px] font-bold text-teal"
+            className="min-h-11 rounded-xl border border-line bg-card px-2 text-[13px] font-bold text-teal"
           >
             Keep reading Juz {me.juz}
           </button>
         </div>
-        <p className="text-xs text-[#6B7C80]">Your finished juz stay on your record either way.</p>
+        <p className="text-xs text-[#66746D]">Your finished juz stay on your record either way.</p>
         {isDemo && (
-          <p className="text-xs text-[#6B7C80]">Demo: try it. The demo goes back to Juz 29 about 10 minutes after the circle moves.</p>
+          <p className="text-xs text-[#66746D]">Demo: try it. The demo goes back to Juz 29 about 10 minutes after the circle moves.</p>
         )}
         {errorLine}
       </section>
@@ -348,7 +352,7 @@ function JuzChange({ circleId, circle, me, proposal, index, onChange }) {
 
   // 3. Nothing waiting: anyone can suggest a juz.
   if (isDemo) {
-    return <p className="mt-2 px-1 text-xs text-[#6B7C80]">The demo circle stays on Juz 29, so every visitor sees the same demo.</p>;
+    return <p className="mt-2 px-1 text-xs text-[#66746D]">The demo circle stays on Juz 29, so every visitor sees the same demo.</p>;
   }
   if (!picking) {
     return (
@@ -365,7 +369,7 @@ function JuzChange({ circleId, circle, me, proposal, index, onChange }) {
           value={pick}
           onChange={(e) => setPick(Number(e.target.value))}
           aria-label="Juz"
-          className="min-h-11 min-w-0 flex-grow rounded-full border border-line bg-white px-3 text-sm"
+          className="min-h-11 min-w-0 flex-grow rounded-xl border border-line bg-card px-3 text-sm"
         >
           {index.juz.map((j) =>
             j.number === circle.juz ? null : (
@@ -378,7 +382,7 @@ function JuzChange({ circleId, circle, me, proposal, index, onChange }) {
         <button
           disabled={busy}
           onClick={() => run(() => proposeJuz(circleId, pick))}
-          className="min-h-11 rounded-full bg-teal px-4 text-sm font-bold text-white disabled:opacity-60"
+          className="min-h-11 rounded-xl bg-teal px-4 text-sm font-bold text-white disabled:opacity-60"
         >
           Suggest
         </button>
@@ -401,21 +405,21 @@ function HereNow({ people }) {
     others.length ? `${names(others)} ${others.length > 1 ? "are" : "is"} here` : null,
   ].filter(Boolean);
   return (
-    <section aria-label="Here now" className="mt-3 flex items-center gap-3 rounded-[18px] border border-[#BFE6D3] bg-[#EEF8F3] px-4 py-3">
+    <section aria-label="Here now" className="mt-3 flex items-center gap-3 rounded-[18px] border border-[#BFDCCB] bg-[#E8F2EA] px-4 py-3">
       <div className="flex flex-shrink-0">
         {people.slice(0, 4).map((m, i) => (
           <span key={m.id} className={`relative ${i ? "-ml-2" : ""}`}>
-            <Avatar m={m} size={30} className="border-2 border-[#EEF8F3]" />
-            <span className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-[#EEF8F3] bg-[#2FAF7A]" />
+            <Avatar m={m} size={30} className="border-2 border-[#E8F2EA]" />
+            <span className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-[#E8F2EA] bg-[#2F9E6A]" />
           </span>
         ))}
       </div>
       <div className="flex min-w-0 flex-col">
-        <span className="flex items-center gap-1.5 text-[13px] font-bold text-[#16754B]">
-          <span className="here-pulse h-2 w-2 rounded-full bg-[#2FAF7A]" />
+        <span className="flex items-center gap-1.5 text-[13px] font-bold text-[#1D6B47]">
+          <span className="here-pulse h-2 w-2 rounded-full bg-[#2F9E6A]" />
           Here now
         </span>
-        <span className="text-xs leading-snug text-[#2E4B52]">{parts.join(" · ")}</span>
+        <span className="text-xs leading-snug text-[#2D4239]">{parts.join(" · ")}</span>
       </div>
     </section>
   );
@@ -428,7 +432,7 @@ function names(list) {
 
 // Each member's initial sits at their spot in the juz you're on.
 // Friends already on a later juz sit past the end with a small "Juz 30" tag; friends on an earlier one sit at the start.
-function Track({ members, juz }) {
+function Track({ members, juz, quarters = [], count }) {
   const me = members.find((m) => m.isMe);
   const where = (m) => (m.juz > juz ? 100 : m.juz < juz ? 0 : (m.done / m.total) * 100);
   const label = members
@@ -437,8 +441,20 @@ function Track({ members, juz }) {
 
   return (
     <div role="img" aria-label={`Where each member is in Juz ${juz}. ${label}`} className="relative mx-[13px] h-12">
-      <div className="absolute inset-x-0 top-[30px] h-1.5 rounded-full bg-[#2A7A7E]" />
+      <div className="absolute inset-x-0 top-[30px] h-1.5 rounded-full bg-[#3D7B6B]" />
       <div className="absolute left-0 top-[30px] h-1.5 rounded-full bg-gold" style={{ width: `${me ? where(me) : 0}%` }} />
+      {/* The juz's ۞ quarter marks, where they fall in the mushaf (from the Quran Foundation API). */}
+      {quarters.map((q) => {
+        const at = (q / count) * 100;
+        return (
+          <RubMark
+            key={q}
+            size={14}
+            className={`absolute top-[26px] -translate-x-1/2 ${me && where(me) >= at ? "text-gold" : "text-[#7FA898]"}`}
+            style={{ left: `${at}%` }}
+          />
+        );
+      })}
       {spots(members, where).map(({ at, people }) => {
         // One avatar per spot: you first, then whoever is reading now. The rest become a "+2" badge.
         const lead = people.find((m) => m.isMe) ?? people.find((m) => m.status === "Reading now") ?? people[0];
@@ -449,11 +465,11 @@ function Track({ members, juz }) {
               m={lead}
               size={26}
               className={`border-2 ${
-                lead.status === "Reading now" ? "border-[#7CE0B0]" : lead.isMe ? "border-white" : "border-teal"
+                lead.status === "Reading now" ? "border-[#8EE0B6]" : lead.isMe ? "border-card" : "border-teal"
               }`}
             />
             {extra > 0 && (
-              <span className="absolute -right-2.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-white px-1 text-[9px] font-bold text-teal">
+              <span className="absolute -right-2.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-card px-1 text-[9px] font-bold text-teal">
                 +{extra}
               </span>
             )}
