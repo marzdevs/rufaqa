@@ -68,7 +68,59 @@ export async function loadCircle(circleId) {
     })
   );
   list.sort((a, b) => b.reach - a.reach);
-  return { circle: circle.data, me: user.id, members: list, index };
+  const proposal = await loadProposal(circleId, list);
+  return { circle: circle.data, me: user.id, members: list, index, proposal };
+}
+
+// ---------- Changing the circle's juz together ----------
+
+// The latest juz suggestion (open, or passed in the last 7 days), with who agreed. null if none.
+async function loadProposal(circleId, members) {
+  const { data, error } = await supabase
+    .from("juz_proposals")
+    .select("id, juz, proposed_by, created_at, expires_at, passed_at, juz_votes(user_id, created_at)")
+    .eq("circle_id", circleId)
+    .order("created_at", { ascending: false })
+    .limit(1);
+  if (error || !data?.length) return null; // also fine if the vote tables aren't set up yet
+  const p = data[0];
+  const open = !p.passed_at && new Date(p.expires_at) > new Date();
+  const recentlyPassed = p.passed_at && Date.now() - new Date(p.passed_at).getTime() < 7 * 24 * 3600 * 1000;
+  if (!open && !recentlyPassed) return null;
+  const nameOf = (id) => members.find((m) => m.id === id)?.name ?? "Someone";
+  const voters = [...p.juz_votes].sort((a, b) => a.created_at.localeCompare(b.created_at)).map((v) => v.user_id);
+  return {
+    id: p.id,
+    juz: p.juz,
+    by: nameOf(p.proposed_by),
+    agreed: voters.map(nameOf),
+    iAgreed: voters.includes(members.find((m) => m.isMe)?.id),
+    open,
+    passed: !!p.passed_at,
+    hoursLeft: Math.max(1, Math.round((new Date(p.expires_at) - Date.now()) / 3600000)),
+  };
+}
+
+export const VOTES_NEEDED = 2;
+
+export async function proposeJuz(circleId, juz) {
+  await ensureUser();
+  const { error } = await supabase.rpc("propose_juz", { c: circleId, new_juz: juz });
+  if (error) throw new Error(error.message);
+}
+
+// Returns true if your agreement made it pass.
+export async function agreeJuz(proposalId) {
+  await ensureUser();
+  const { data, error } = await supabase.rpc("agree_juz", { p: proposalId });
+  if (error) throw new Error(error.message);
+  return data;
+}
+
+// "Move with my companions": start the circle's new juz from its first ayah.
+// "1:0" is before every ayah, so you show at the start of the juz with nothing read yet.
+export async function moveToJuz(circleId, juz) {
+  await saveProgress(circleId, "1:0", juz);
 }
 
 // Tell your circle you have the app open. Errors are ignored: presence is a nice extra.
