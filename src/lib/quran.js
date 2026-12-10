@@ -3,7 +3,7 @@
 // Docs: https://api-docs.quran.foundation/docs/quickstart/
 //
 // Note: the prelive environment only has surahs 1 (Al-Fatihah) and 2 (Al-Baqarah).
-// Al-Mulk (67) only works once QF_ENV=production.
+// Everything else (all 114 surahs, 30 juz) needs QF_ENV=production.
 
 import "server-only";
 import { cacheLife } from "next/cache";
@@ -101,35 +101,66 @@ export async function getVerse(verseKey, translationId = 20) {
   return data.verse;
 }
 
-// All verses of one portion (e.g. 67:1-15), Arabic + translation, in one call.
-export async function getPortionVerses(chapter, from, to, translationId = 20) {
+// Map of the whole Quran from the API: all 114 surahs and all 30 juz.
+// Each verse also has a running number (1 to 6236), so we can say how far into a juz someone is.
+export async function getQuranIndex() {
   "use cache";
   cacheLife("days");
 
-  const data = await contentApi(`/verses/by_chapter/${chapter}`, {
+  const [{ chapters }, { juzs }] = await Promise.all([contentApi("/chapters"), contentApi("/juzs")]);
+  let offset = 0;
+  const surahs = chapters.map((c) => {
+    const s = { id: c.id, name: c.name_simple, arabic: c.name_arabic, meaning: c.translated_name?.name, count: c.verses_count, offset };
+    offset += c.verses_count;
+    return s;
+  });
+  const keyOf = (id) => {
+    const s = surahs.findLast((x) => x.offset < id);
+    return `${s.id}:${id - s.offset}`;
+  };
+  const seen = new Set();
+  const juz = juzs
+    .filter((j) => !seen.has(j.juz_number) && seen.add(j.juz_number))
+    .sort((a, b) => a.juz_number - b.juz_number)
+    .map((j) => ({
+      number: j.juz_number,
+      firstId: j.first_verse_id,
+      lastId: j.last_verse_id,
+      count: j.verses_count,
+      firstKey: keyOf(j.first_verse_id),
+      lastKey: keyOf(j.last_verse_id),
+      surahs: Object.keys(j.verse_mapping).map(Number),
+    }));
+  return { surahs, juz };
+}
+
+// Every verse of a juz or a whole surah, Arabic + translation, in one call.
+export async function getJuzVerses(juz, translationId = 20) {
+  "use cache";
+  cacheLife("days");
+  return fetchVerses(`/verses/by_juz/${juz}`, translationId);
+}
+
+export async function getSurahVerses(chapter, translationId = 20) {
+  "use cache";
+  cacheLife("days");
+  return fetchVerses(`/verses/by_chapter/${chapter}`, translationId);
+}
+
+async function fetchVerses(path, translationId) {
+  const data = await contentApi(path, {
     fields: "text_uthmani",
     translations: String(translationId),
     translation_fields: "resource_name",
-    per_page: "50",
+    per_page: "1000", // the longest juz has 564 ayat, the longest surah 286
   });
-  return data.verses
-    .filter((v) => v.verse_number >= from && v.verse_number <= to)
-    .map((v) => ({
-      key: v.verse_key,
-      number: v.verse_number,
-      arabic: v.text_uthmani,
-      translation: cleanText(v.translations?.[0]?.text ?? ""),
-      translationName: v.translations?.[0]?.resource_name ?? "Translation",
-    }));
-}
-
-// Surah info: name, English meaning, number of verses.
-export async function getChapter(chapter) {
-  "use cache";
-  cacheLife("days");
-
-  const { chapter: c } = await contentApi(`/chapters/${chapter}`);
-  return { id: c.id, name: c.name_simple, meaning: c.translated_name?.name, versesCount: c.verses_count };
+  return data.verses.map((v) => ({
+    key: v.verse_key,
+    number: v.verse_number,
+    arabic: v.text_uthmani,
+    translation: cleanText(v.translations?.[0]?.text ?? ""),
+    translationName: v.translations?.[0]?.resource_name ?? "Translation",
+  }));
 }
 
 // Tafsir for one ayah. 169 = Ibn Kathir (Abridged), English.

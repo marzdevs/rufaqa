@@ -1,16 +1,12 @@
-// Focused reading: one ayah at a time for today's portion.
-// This part runs on the server: it loads the verses from the Quran Foundation API
-// (cached for days, since the text never changes) and hands them to the interactive Reader.
+// The Quran: all 30 juz and all 114 surahs, from the Quran Foundation API.
+// Your circle's juz is at the top; tap any juz or surah to read it ayah by ayah.
 
-import { getChapter, getPortionVerses } from "@/lib/quran";
-import { PORTION } from "@/lib/portion";
-import Reader from "./Reader";
+import { getQuranIndex } from "@/lib/quran";
+import QuranHome from "./QuranHome";
 
 export const metadata = { title: "Read · Rufaqa" };
 
 export default async function ReadPage() {
-  const { chapter, from, to } = PORTION;
-  const [surah, verses] = await Promise.all([getChapter(chapter), getPortionVerses(chapter, from, to)]);
-
-  return <Reader surah={surah} verses={verses} />;
+  const index = await getQuranIndex();
+  return <QuranHome index={index} />;
 }

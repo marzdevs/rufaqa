@@ -11,6 +11,7 @@ export default function Welcome({ onJoined }) {
   const [name, setName] = useState("");
   const [mode, setMode] = useState(null); // null | "create" | "join"
   const [circleName, setCircleName] = useState("");
+  const [startJuz, setStartJuz] = useState(1);
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
@@ -45,7 +46,7 @@ export default function Welcome({ onJoined }) {
   const create = (e) => {
     e.preventDefault();
     if (!circleName.trim()) return setError("Give your circle a name.");
-    run(async () => (await createCircle(circleName, name)).circle_id);
+    run(async () => (await createCircle(circleName, name, startJuz)).circle_id);
   };
   const join = (e) => {
     e.preventDefault();
@@ -115,6 +116,21 @@ export default function Welcome({ onJoined }) {
               aria-label="Circle name"
               className="min-h-12 rounded-2xl border border-line px-4 text-base outline-none focus:border-teal"
             />
+            <label className="flex items-center justify-between gap-3 rounded-2xl border border-line px-4 py-1.5 text-sm">
+              <span className="text-muted">Start reading from</span>
+              <select
+                value={startJuz}
+                onChange={(e) => setStartJuz(Number(e.target.value))}
+                className="min-h-10 rounded-full bg-sand px-3 font-semibold text-ink"
+              >
+                {Array.from({ length: 30 }, (_, i) => (
+                  <option key={i + 1} value={i + 1}>
+                    Juz {i + 1}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <p className="px-1 text-xs text-[#6B7C80]">Everyone reads at their own pace and moves on to the next juz when they finish.</p>
             <button disabled={busy} className="min-h-12 rounded-full bg-coral font-bold text-white disabled:opacity-60">
               Create circle
             </button>
@@ -155,8 +171,8 @@ function TrackPreview() {
   return (
     <figure className="flex flex-col gap-3 rounded-[22px] bg-teal px-[18px] pb-4 pt-[18px] text-white">
       <figcaption className="flex items-baseline justify-between">
-        <span className="text-[15px] font-bold">Al-Mulk 67:1–15</span>
-        <span className="text-xs text-[#BFE0DC]">Today&apos;s portion</span>
+        <span className="text-[15px] font-bold">Juz 29</span>
+        <span className="text-xs text-[#BFE0DC]">Reading together</span>
       </figcaption>
       <div role="img" aria-label="Illustration: four friends' initials placed along today's portion, one of them reading now" className="relative mx-4 h-11">
         <div className="absolute inset-x-0 top-[30px] h-1.5 rounded-full bg-[#2A7A7E]" />

@@ -7,6 +7,7 @@ import { useMemo } from "react";
 import Link from "next/link";
 import { savedDays, todayKey, useStored, useToday } from "@/lib/private";
 import { DAY_PREFIX, GLASSES, MEALS, emptyDay } from "@/lib/day";
+import WaterGlasses from "../WaterGlasses";
 import BottomNav from "../BottomNav";
 import PrivateNote from "../my-day/PrivateNote";
 
@@ -36,17 +37,7 @@ export default function Nourish() {
             {day.water} of {GLASSES} glasses
           </span>
         </div>
-        <div className="grid grid-cols-8 gap-1.5">
-          {Array.from({ length: GLASSES }, (_, i) => (
-            <button
-              key={i}
-              onClick={() => setDay({ ...day, water: day.water === i + 1 ? i : i + 1 })}
-              aria-label={`${i + 1} ${i ? "glasses" : "glass"}`}
-              aria-pressed={i < day.water}
-              className={`h-11 rounded-b-xl rounded-t-md border-2 border-[#5AA6C8] ${i < day.water ? "bg-[#BFE0EE]" : "bg-white"}`}
-            />
-          ))}
-        </div>
+        <WaterGlasses water={day.water} onChange={(water) => setDay({ ...day, water })} />
         <div className="flex items-center justify-between gap-2.5">
           <span className="text-xs text-muted">Tap a glass to set the count</span>
           <button

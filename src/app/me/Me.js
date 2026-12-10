@@ -6,7 +6,6 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { getCurrentCircleId, loadCircle, loadMyJournal } from "@/lib/circle";
-import { PORTION } from "@/lib/portion";
 import { READ_DAYS, TAFSIR_SEEN, savedDays, todayKey, useToday } from "@/lib/private";
 import { DAY_PREFIX, PRAYERS } from "@/lib/day";
 import BottomNav from "../BottomNav";
@@ -30,13 +29,17 @@ export default function Me() {
       tafsirSeen: list(TAFSIR_SEEN).length,
       days: savedDays(DAY_PREFIX),
       duas: list("rufaqa:duas"),
-      spot: localStorage.getItem(`rufaqa:spot:${PORTION.chapter}`),
     });
 
     const id = getCurrentCircleId();
     if (id) {
       loadCircle(id)
-        .then(({ circle: c, members }) => setCircle({ name: c.name, me: members.find((m) => m.isMe) }))
+        .then(({ circle: c, members, index }) => {
+          const me = members.find((m) => m.isMe);
+          const j = me && index.juz[me.juz - 1];
+          const label = j && [index.surahs[j.surahs[0] - 1].name, index.surahs[j.surahs[j.surahs.length - 1] - 1].name];
+          setCircle({ name: c.name, me, label: label && (label[0] === label[1] ? label[0] : label.join(" to ")) });
+        })
         .catch(() => {});
     }
     loadMyJournal()
@@ -66,9 +69,9 @@ export default function Me() {
   const notes = journal?.filter((e) => e.kind === "note").length;
   const duasDone = local.duas.filter((d) => d.done).length;
 
-  const spotKey = circle?.me?.verseKey ?? local.spot;
-  const done = spotKey ? Number(spotKey.split(":")[1]) - PORTION.from + 1 : 0;
-  const total = PORTION.to - PORTION.from + 1;
+  const me = circle?.me;
+  const done = me?.done ?? 0;
+  const total = me?.total ?? 1;
 
   return (
     <main className="flex flex-col pb-24">
@@ -111,23 +114,28 @@ export default function Me() {
         <span>Today</span>
       </div>
 
-      <section className="mt-4 flex flex-col gap-2.5 rounded-[18px] bg-teal p-4 text-white">
-        <div className="flex justify-between text-sm">
-          <span className="font-bold">Today&apos;s portion</span>
-          <span className="text-xs text-[#BFE0DC]">
-            Al-Mulk {PORTION.chapter}:{PORTION.from}–{PORTION.to}
+      {me ? (
+        <section className="mt-4 flex flex-col gap-2.5 rounded-[18px] bg-teal p-4 text-white">
+          <div className="flex justify-between gap-2 text-sm">
+            <span className="font-bold">Juz {me.juz}</span>
+            <span className="truncate text-xs text-[#BFE0DC]">{circle.label}</span>
+          </div>
+          <div className="h-2 rounded-full bg-[#2A7A7E]">
+            <div className="h-2 rounded-full bg-gold" style={{ width: `${(done / total) * 100}%` }} />
+          </div>
+          <span className="text-xs text-[#D7ECE9]">
+            {done === 0 ? "Not started yet" : done === total ? `Finished Juz ${me.juz}` : `Stopped at ${me.verseKey} · ${done} of ${total} ayat`}
+            {me.lastFinish && ` · Finished Juz ${me.lastFinish.juz}`}
           </span>
-        </div>
-        <div className="h-2 rounded-full bg-[#2A7A7E]">
-          <div className="h-2 rounded-full bg-gold" style={{ width: `${(done / total) * 100}%` }} />
-        </div>
-        <span className="text-xs text-[#D7ECE9]">
-          {done === 0 ? "Not started yet" : done === total ? "Finished today's portion" : `Stopped at ${spotKey} · ${done} of ${total} ayat`}
-        </span>
-        <Link href="/read" className="flex min-h-11 items-center justify-center rounded-full bg-white text-sm font-bold text-teal">
-          {done === total ? "Read it again" : done === 0 ? "Start reading" : "Continue reading"}
+          <Link href={`/read/juz/${me.juz}`} className="flex min-h-11 items-center justify-center rounded-full bg-white text-sm font-bold text-teal">
+            {done === 0 ? `Start Juz ${me.juz}` : "Continue reading"}
+          </Link>
+        </section>
+      ) : (
+        <Link href="/read" className="mt-4 flex min-h-12 items-center justify-center rounded-full bg-teal text-sm font-bold text-white">
+          Read the Quran
         </Link>
-      </section>
+      )}
 
       <section className="mt-3 flex flex-col rounded-[18px] border border-line bg-white px-4 py-1">
         <Row label="Prayers" value={tracked.length ? `${prayed} of ${tracked.length * 5} on the ${tracked.length} ${tracked.length === 1 ? "day" : "days"} you tracked` : "Not tracked yet"} href="/my-day" />

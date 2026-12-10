@@ -4,11 +4,12 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import BottomNav from "../BottomNav";
 import { getCurrentCircleId, loadReflections, postReflection } from "@/lib/circle";
-import { PORTION } from "@/lib/portion";
+import { useMyJuz } from "@/lib/useMyJuz";
 import ReflectionCard from "../ReflectionCard";
 
 export default function CircleTalk() {
   const [circleId, setCircleId] = useState(undefined);
+  const mine = useMyJuz();
   const [items, setItems] = useState(null);
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
@@ -68,7 +69,7 @@ export default function CircleTalk() {
       </Link>
       <div className="mt-3 flex flex-col gap-0.5">
         <span className="text-[13px] text-muted">
-          Al-Mulk {PORTION.chapter}:{PORTION.from}–{PORTION.to}
+          {mine ? `${mine.circleName} · Juz ${mine.juz}` : "\u00a0"}
         </span>
         <h1 className="font-serif text-[31px] leading-tight">Circle talk</h1>
       </div>

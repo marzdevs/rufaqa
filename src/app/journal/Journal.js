@@ -14,8 +14,7 @@ const FILTERS = [
   ["free", "Free notes"],
 ];
 
-export default function Journal({ verses }) {
-  const byKey = useMemo(() => Object.fromEntries(verses.map((v) => [v.key, v])), [verses]);
+export default function Journal({ surahs }) {
   const [entries, setEntries] = useState(null);
   const [error, setError] = useState(null);
   const [query, setQuery] = useState("");
@@ -72,8 +71,7 @@ export default function Journal({ verses }) {
 
       {writing && (
         <NewEntry
-          verses={verses}
-          byKey={byKey}
+          surahs={surahs}
           circleId={circleId}
           onCancel={() => setWriting(false)}
           onSaved={() => {
@@ -138,7 +136,7 @@ export default function Journal({ verses }) {
                 </span>
               </div>
               {e.title && <span className="text-base font-bold">{e.title}</span>}
-              {byKey[e.verse_key] && <AyahPreview verse={byKey[e.verse_key]} compact />}
+              {e.verse_key && <LinkedAyah verseKey={e.verse_key} compact />}
               <p className="whitespace-pre-line text-[13px] leading-normal text-[#2E4B52]">{e.body}</p>
               <div className="flex items-center justify-between">
                 <span className="text-[11px] text-[#6B7C80]">{e.kind === "reflection" ? "Shared with circle · in Circle talk" : "Private"}</span>
@@ -154,10 +152,12 @@ export default function Journal({ verses }) {
   );
 }
 
-function NewEntry({ verses, byKey, circleId, onCancel, onSaved }) {
+function NewEntry({ surahs, circleId, onCancel, onSaved }) {
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
-  const [verseKey, setVerseKey] = useState("");
+  const [surah, setSurah] = useState("");
+  const [ayah, setAyah] = useState("1");
+  const verseKey = surah ? `${surah}:${ayah}` : "";
   const [shared, setShared] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
@@ -196,22 +196,42 @@ function NewEntry({ verses, byKey, circleId, onCancel, onSaved }) {
         aria-label="Entry"
         className="resize-none text-[15px] leading-normal outline-none"
       />
-      <label className="flex items-center justify-between gap-2 text-sm">
-        <span className="text-muted">Link to an ayah</span>
-        <select
-          value={verseKey}
-          onChange={(e) => setVerseKey(e.target.value)}
-          className="min-h-10 rounded-full border border-line bg-sand px-3 text-sm"
-        >
-          <option value="">None (free note)</option>
-          {verses.map((v) => (
-            <option key={v.key} value={v.key}>
-              Al-Mulk {v.key}
-            </option>
-          ))}
-        </select>
-      </label>
-      {byKey[verseKey] && <AyahPreview verse={byKey[verseKey]} />}
+      <div className="flex flex-col gap-2">
+        <span className="text-sm text-muted">Link to an ayah</span>
+        <div className="flex gap-2">
+          <select
+            value={surah}
+            onChange={(e) => {
+              setSurah(e.target.value);
+              setAyah("1");
+            }}
+            aria-label="Surah"
+            className="min-h-10 min-w-0 flex-grow rounded-full border border-line bg-sand px-3 text-sm"
+          >
+            <option value="">None (free note)</option>
+            {surahs.map((s) => (
+              <option key={s.id} value={s.id}>
+                {s.id}. {s.name}
+              </option>
+            ))}
+          </select>
+          {surah && (
+            <select
+              value={ayah}
+              onChange={(e) => setAyah(e.target.value)}
+              aria-label="Ayah"
+              className="min-h-10 w-24 rounded-full border border-line bg-sand px-3 text-sm"
+            >
+              {Array.from({ length: surahs[surah - 1].count }, (_, i) => (
+                <option key={i + 1} value={i + 1}>
+                  Ayah {i + 1}
+                </option>
+              ))}
+            </select>
+          )}
+        </div>
+      </div>
+      {verseKey && <LinkedAyah verseKey={verseKey} />}
       {circleId && (
         <label className="flex min-h-10 cursor-pointer items-center gap-2.5 text-sm">
           <input type="checkbox" checked={shared} onChange={(e) => setShared(e.target.checked)} className="h-5 w-5 accent-teal" />
@@ -237,6 +257,39 @@ function formatDate(iso) {
   if (days === 0) return "Today";
   if (days === 1) return "Yesterday";
   return d.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
+}
+
+// Fetch one ayah from our /api/verse route (which calls the Quran Foundation API). Each ayah is fetched once.
+const verseCache = new Map();
+function fetchVerse(key) {
+  if (!verseCache.has(key)) {
+    verseCache.set(
+      key,
+      fetch(`/api/verse?key=${key}`).then((r) => {
+        if (!r.ok) throw new Error();
+        return r.json();
+      })
+    );
+    verseCache.get(key).catch(() => verseCache.delete(key));
+  }
+  return verseCache.get(key);
+}
+
+function LinkedAyah({ verseKey, compact = false }) {
+  const [verse, setVerse] = useState(null);
+  useEffect(() => {
+    let live = true;
+    fetchVerse(verseKey)
+      .then((v) => live && setVerse(v))
+      .catch(() => live && setVerse(null));
+    return () => {
+      live = false;
+    };
+  }, [verseKey]);
+  if (!verse || verse.key !== verseKey) {
+    return <div className="h-14 animate-pulse rounded-2xl bg-[#F4EFE7]" aria-label={`Loading ${verseKey}`} />;
+  }
+  return <AyahPreview verse={verse} compact={compact} />;
 }
 
 // The linked ayah: Arabic, translation and citation, all from the Quran Foundation API.
