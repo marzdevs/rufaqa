@@ -5,7 +5,7 @@
 // Reading your circle's current juz saves your spot to the circle (friends see it on the track);
 // anything else you read is saved only in this browser.
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { finishJuz, getCurrentCircleId, loadCircle, loadReflections, saveProgress } from "@/lib/circle";
@@ -14,6 +14,7 @@ import ReflectPanel from "./ReflectPanel";
 import RubMark from "../RubMark";
 import { READ_DAYS, TAFSIR_SEEN, remember, todayKey, useStored } from "@/lib/private";
 import { TAJWEED, rulesIn } from "@/lib/tajweed";
+import { RECITATION } from "@/lib/recitation";
 
 export const spotKey = (place) => `rufaqa:spot:${place}`; // place = "juz:29" or "surah:67"
 const HEARTBEAT_MS = 2 * 60 * 1000; // keeps you "Reading now" for your circle while the reader is open
@@ -239,9 +240,12 @@ export default function Reader({ title, subtitle, place, juz = null, quarters = 
           </button>
         </div>
 
-        <span className="-mb-1 text-xs font-semibold text-teal">
-          {surahName} · {verse.key}
-        </span>
+        <div className="-mb-1 flex items-center justify-between gap-2">
+          <span className="text-xs font-semibold text-teal">
+            {surahName} · {verse.key}
+          </span>
+          {verse.audio && <AyahAudio src={verse.audio} verseKey={verse.key} />}
+        </div>
         <p dir="rtl" lang="ar" className="font-arabic text-right text-[27px] leading-[1.9]">
           {tajweed && verse.tajweed?.length
             ? verse.tajweed.map(([text, rule], i) =>
@@ -372,6 +376,64 @@ export default function Reader({ title, subtitle, place, juz = null, quarters = 
         {tracked ? "Your spot updates for your circle as you go" : "Your spot is saved on this device as you go"}
       </span>
     </main>
+  );
+}
+
+// Listen to this ayah. The card remounts for each ayah, so moving on stops the recitation.
+function AyahAudio({ src, verseKey }) {
+  const audio = useRef(null);
+  const [state, setState] = useState("idle"); // idle | loading | playing | error
+
+  useEffect(() => {
+    const el = audio.current;
+    return () => el?.pause();
+  }, []);
+
+  function toggle() {
+    const el = audio.current;
+    if (!el) return;
+    if (state === "playing" || state === "loading") {
+      el.pause();
+      return;
+    }
+    setState("loading");
+    el.play().catch(() => setState("error"));
+  }
+
+  return (
+    <span className="flex items-center gap-2">
+      {state === "playing" && <span className="text-[11px] text-subtle">{RECITATION.name}</span>}
+      {state === "error" && <span className="text-[11px] text-coral">Couldn&apos;t play</span>}
+      <button
+        onClick={toggle}
+        aria-label={state === "playing" ? `Pause the recitation of ${verseKey}` : `Listen to ${verseKey}, recited by ${RECITATION.name}`}
+        className={`flex h-10 w-10 items-center justify-center rounded-full border ${
+          state === "playing" ? "border-teal bg-teal text-white" : "border-tealline bg-tealsoft text-teal"
+        }`}
+      >
+        {state === "playing" ? (
+          <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+            <rect x="6" y="5" width="4" height="14" rx="1" />
+            <rect x="14" y="5" width="4" height="14" rx="1" />
+          </svg>
+        ) : state === "loading" ? (
+          <span aria-hidden="true" className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-current border-t-transparent" />
+        ) : (
+          <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" />
+          </svg>
+        )}
+      </button>
+      <audio
+        ref={audio}
+        src={src}
+        preload="none"
+        onPlaying={() => setState("playing")}
+        onPause={() => setState((s) => (s === "error" ? s : "idle"))}
+        onEnded={() => setState("idle")}
+        onError={() => setState("error")}
+      />
+    </span>
   );
 }
 

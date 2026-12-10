@@ -7,6 +7,7 @@
 
 import "server-only";
 import { cacheLife } from "next/cache";
+import { RECITATION } from "./recitation";
 
 const ENV = process.env.QF_ENV === "production" ? "production" : "prelive";
 
@@ -155,11 +156,20 @@ export async function getSurahVerses(chapter, translationId = 20) {
   return fetchVerses(`/verses/by_chapter/${chapter}`, translationId);
 }
 
+// The API gives an audio path like "Alafasy/mp3/067001.mp3"; the files are served from verses.quran.com.
+function audioUrl(path) {
+  if (!path) return null;
+  if (path.startsWith("http")) return path;
+  if (path.startsWith("//")) return `https:${path}`;
+  return `https://verses.quran.com/${path}`;
+}
+
 async function fetchVerses(path, translationId) {
   const data = await contentApi(path, {
     fields: "text_uthmani,text_uthmani_tajweed",
     translations: String(translationId),
     translation_fields: "resource_name",
+    audio: String(RECITATION.id), // a recorded recitation of each ayah
     per_page: "1000", // the longest juz has 564 ayat, the longest surah 286
   });
   return data.verses.map((v) => ({
@@ -167,6 +177,7 @@ async function fetchVerses(path, translationId) {
     number: v.verse_number,
     arabic: v.text_uthmani,
     tajweed: parseTajweed(v.text_uthmani_tajweed ?? ""),
+    audio: audioUrl(v.audio?.url),
     translation: cleanText(v.translations?.[0]?.text ?? ""),
     translationName: v.translations?.[0]?.resource_name ?? "Translation",
   }));
