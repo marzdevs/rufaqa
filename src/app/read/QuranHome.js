@@ -46,12 +46,12 @@ export default function QuranHome({ index }) {
       {mine && (
         <Link href={`/read/juz/${mine.juz}`} className="mt-4 flex flex-col gap-2.5 rounded-[22px] bg-teal p-[18px] text-white">
           <span className="flex items-baseline justify-between gap-2">
-            <span className="text-xs text-[#B9D0C6]">{mine.circle}</span>
-            <span className="text-xs text-[#B9D0C6]">{mine.done} of {mine.total} ayat</span>
+            <span className="text-xs text-tealline">{mine.circle}</span>
+            <span className="text-xs text-tealline">{mine.done} of {mine.total} ayat</span>
           </span>
           <span className="text-[21px] font-bold leading-tight">Juz {mine.juz}</span>
-          <span className="-mt-1.5 text-[13px] text-[#CFE0D8]">{label(index.juz[mine.juz - 1])}</span>
-          <span className="h-1.5 overflow-hidden rounded-full bg-[#3D7B6B]">
+          <span className="-mt-1.5 text-[13px] text-tealline">{label(index.juz[mine.juz - 1])}</span>
+          <span className="h-1.5 overflow-hidden rounded-full bg-teal2">
             <span className="block h-full rounded-full bg-gold" style={{ width: `${(mine.done / mine.total) * 100}%` }} />
           </span>
           <span className="mt-1 flex min-h-[46px] items-center justify-center rounded-xl bg-card text-[15px] font-bold text-teal">
@@ -60,7 +60,7 @@ export default function QuranHome({ index }) {
         </Link>
       )}
 
-      <div role="tablist" aria-label="Browse by" className="mt-5 flex gap-1.5 self-start rounded-full bg-[#EAE7DB] p-1">
+      <div role="tablist" aria-label="Browse by" className="mt-5 flex gap-1.5 self-start rounded-full bg-chip p-1">
         {[["juz", "Juz"], ["surah", "Surah"]].map(([v, l]) => (
           <button
             key={v}
@@ -77,7 +77,7 @@ export default function QuranHome({ index }) {
       {view === "juz" ? (
         <ul className="mt-3 flex flex-col rounded-[18px] border border-line bg-card px-3.5">
           {index.juz.map((j) => (
-            <li key={j.number} className="border-b border-[#EAE7DB] last:border-b-0">
+            <li key={j.number} className="border-b border-chip last:border-b-0">
               <Link href={`/read/juz/${j.number}`} className="flex min-h-[58px] items-center gap-3">
                 <Num n={j.number} on={mine?.juz === j.number} />
                 <span className="flex min-w-0 flex-grow flex-col">
@@ -87,7 +87,7 @@ export default function QuranHome({ index }) {
                   </span>
                   <span className="truncate text-xs text-muted">{label(j)}</span>
                 </span>
-                <span className="text-xs text-[#66746D]">{j.count} ayat</span>
+                <span className="text-xs text-subtle">{j.count} ayat</span>
               </Link>
             </li>
           ))}
@@ -103,7 +103,7 @@ export default function QuranHome({ index }) {
           />
           <ul className="mt-3 flex flex-col rounded-[18px] border border-line bg-card px-3.5">
             {surahs.map((s) => (
-              <li key={s.id} className="border-b border-[#EAE7DB] last:border-b-0">
+              <li key={s.id} className="border-b border-chip last:border-b-0">
                 <Link href={`/read/surah/${s.id}`} className="flex min-h-[58px] items-center gap-3">
                   <Num n={s.id} />
                   <span className="flex min-w-0 flex-grow flex-col">
@@ -122,7 +122,7 @@ export default function QuranHome({ index }) {
           </ul>
         </>
       )}
-      <p className="mt-3 text-center text-xs text-[#66746D]">Text, translation and tafsir from the Quran Foundation API.</p>
+      <p className="mt-3 text-center text-xs text-subtle">Text, translation and tafsir from the Quran Foundation API.</p>
     </main>
   );
 }
@@ -131,7 +131,7 @@ function Num({ n, on }) {
   return (
     <span
       className={`flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full text-xs font-bold ${
-        on ? "bg-teal text-white" : "bg-[#ECE9DD] text-teal"
+        on ? "bg-teal text-white" : "bg-chip text-teal"
       }`}
     >
       {n}

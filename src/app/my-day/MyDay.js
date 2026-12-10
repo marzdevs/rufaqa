@@ -57,7 +57,7 @@ export default function MyDay() {
               >
                 <span
                   aria-hidden="true"
-                  className={`flex h-[22px] w-[22px] items-center justify-center rounded-full ${on ? "bg-white/20" : "border-[1.5px] border-[#B4AF98]"}`}
+                  className={`flex h-[22px] w-[22px] items-center justify-center rounded-full ${on ? "bg-white/20" : "border-[1.5px] border-faint"}`}
                 >
                   {on && (
                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
@@ -70,7 +70,7 @@ export default function MyDay() {
             );
           })}
         </div>
-        {prayed === 0 && <p className="mt-2 text-xs text-[#66746D]">Tap a prayer once you&apos;ve prayed it.</p>}
+        {prayed === 0 && <p className="mt-2 text-xs text-subtle">Tap a prayer once you&apos;ve prayed it.</p>}
 
         <button
           role="switch"
@@ -78,14 +78,14 @@ export default function MyDay() {
           onClick={() => setDay({ ...day, tahajjud: !day.tahajjud })}
           className="mt-2 flex min-h-[60px] items-center gap-3 rounded-[18px] border border-line bg-card px-4 text-left"
         >
-          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1E5245" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" className="stroke-teal" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" />
           </svg>
           <span className="flex flex-grow flex-col gap-0.5">
             <span className="text-[15px] font-semibold">Tahajjud</span>
             <span className="text-xs text-muted">In the last third of the night</span>
           </span>
-          <span aria-hidden="true" className={`relative h-7 w-12 flex-shrink-0 rounded-full transition-colors ${day.tahajjud ? "bg-teal" : "bg-[#D9D6C6]"}`}>
+          <span aria-hidden="true" className={`relative h-7 w-12 flex-shrink-0 rounded-full transition-colors ${day.tahajjud ? "bg-teal" : "bg-line"}`}>
             <span className={`absolute top-1 h-5 w-5 rounded-full bg-card shadow-sm transition-[left] ${day.tahajjud ? "left-6" : "left-1"}`} />
           </span>
         </button>
@@ -94,14 +94,14 @@ export default function MyDay() {
       <Section title="Water" aside={day.water >= GLASSES ? "All 8 glasses" : `${day.water} of ${GLASSES} glasses`}>
         <div className="flex flex-col gap-2 rounded-[18px] border border-line bg-card p-3.5">
           <WaterGlasses water={day.water} onChange={(water) => setDay({ ...day, water })} />
-          <span className="text-xs text-[#66746D]">Between iftar and suhoor. Tap a glass to fill it.</span>
+          <span className="text-xs text-subtle">Between iftar and suhoor. Tap a glass to fill it.</span>
         </div>
       </Section>
 
       <Section title="My du'a list" aside={duas.length ? `${duas.filter((d) => d.done).length} of ${duas.length} made today` : null}>
         <div className="flex flex-col rounded-[18px] border border-line bg-card px-3.5">
           {duas.map((d) => (
-            <div key={d.id} className="flex min-h-[52px] items-center gap-3 border-b border-[#EAE7DB]">
+            <div key={d.id} className="flex min-h-[52px] items-center gap-3 border-b border-chip">
               <input
                 type="checkbox"
                 checked={d.done}
@@ -113,21 +113,21 @@ export default function MyDay() {
               <button
                 onClick={() => setDuas(duas.filter((x) => x.id !== d.id))}
                 aria-label={`Remove: ${d.text}`}
-                className="flex h-9 w-9 items-center justify-center text-[#66746D]"
+                className="flex h-9 w-9 items-center justify-center text-subtle"
               >
                 <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
               </button>
             </div>
           ))}
           <form onSubmit={addDua} className="flex min-h-[52px] items-center gap-2">
-            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1E5245" strokeWidth="2.2" strokeLinecap="round"><path d="M12 5v14M5 12h14" /></svg>
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" className="stroke-teal" strokeWidth="2.2" strokeLinecap="round"><path d="M12 5v14M5 12h14" /></svg>
             <input
               value={newDua}
               onChange={(e) => setNewDua(e.target.value)}
               maxLength={120}
               placeholder={duas.length ? "Add another du'a" : "Add a du'a to remember"}
               aria-label="New du'a"
-              className="min-h-10 flex-grow bg-transparent text-sm outline-none placeholder:text-[#8C978F]"
+              className="min-h-10 flex-grow bg-transparent text-sm outline-none placeholder:text-faint"
             />
             {newDua.trim() && <button className="min-h-9 rounded-xl bg-teal px-4 text-sm font-bold text-white">Add</button>}
           </form>
@@ -145,7 +145,7 @@ export default function MyDay() {
           </span>
         </Link>
         <Link href="/me" className="flex min-h-[96px] flex-col justify-between rounded-[18px] border border-line bg-card p-3.5">
-          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1E5245" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" className="stroke-teal" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <rect x="4" y="4" width="6" height="6" rx="1.5" /><rect x="14" y="4" width="6" height="6" rx="1.5" /><rect x="4" y="14" width="6" height="6" rx="1.5" /><rect x="14" y="14" width="6" height="6" rx="1.5" />
           </svg>
           <span className="flex flex-col gap-0.5">
@@ -177,9 +177,9 @@ function ReadingCard({ mine }) {
   return (
     <Link href={mine ? `/read/juz/${mine.juz}` : "/read"} className="mt-4 flex items-center gap-3.5 rounded-[18px] bg-teal p-4 text-white">
       <svg aria-hidden="true" width="44" height="44" viewBox="0 0 44 44" className="flex-shrink-0">
-        <circle cx="22" cy="22" r="18" fill="none" stroke="#3D7B6B" strokeWidth="5" />
+        <circle cx="22" cy="22" r="18" fill="none" className="stroke-teal2" strokeWidth="5" />
         <circle
-          cx="22" cy="22" r="18" fill="none" stroke="#B8913A" strokeWidth="5" strokeLinecap="round"
+          cx="22" cy="22" r="18" fill="none" className="stroke-gold" strokeWidth="5" strokeLinecap="round"
           strokeDasharray={`${(done / total) * 113.1} 113.1`} transform="rotate(-90 22 22)"
         />
       </svg>
@@ -187,7 +187,7 @@ function ReadingCard({ mine }) {
         <span className="text-[15px] font-bold">
           {!mine ? "Read the Quran" : done === 0 ? `Start Juz ${mine.juz}` : `Continue Juz ${mine.juz}`}
         </span>
-        <span className="truncate text-xs text-[#CFE0D8]">
+        <span className="truncate text-xs text-tealline">
           {mine ? `${mine.label} · ${done} of ${total} ayat` : "Any juz or surah, one ayah at a time"}
         </span>
       </span>

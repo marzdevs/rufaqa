@@ -22,7 +22,7 @@ export default function BottomNav({ active }) {
                 href={item.href}
                 aria-current={on ? "page" : undefined}
                 className={`flex min-h-12 flex-col items-center justify-center gap-[3px] text-[11px] ${
-                  on ? "font-bold text-teal" : "font-semibold text-[#66746D]"
+                  on ? "font-bold text-teal" : "font-semibold text-subtle"
                 }`}
               >
                 <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">

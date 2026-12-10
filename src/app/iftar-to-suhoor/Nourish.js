@@ -53,7 +53,7 @@ export default function Nourish() {
       <span className="mt-4 font-serif text-[17px] font-semibold text-ink">Tonight&apos;s meals</span>
       <div className="mt-2 flex flex-col rounded-[18px] border border-line bg-card px-3.5 py-1">
         {MEALS.map((m) => (
-          <label key={m.id} className="flex min-h-[50px] cursor-pointer items-center gap-3 border-b border-[#EAE7DB] py-1.5 last:border-b-0">
+          <label key={m.id} className="flex min-h-[50px] cursor-pointer items-center gap-3 border-b border-chip py-1.5 last:border-b-0">
             <input
               type="checkbox"
               checked={!!day.meals[m.id]}

@@ -1,18 +1,62 @@
 @import "tailwindcss";
 
-/* Rufaqa design tokens, taken from a printed mushaf page (see CLAUDE.md).
-   Token names are kept from the first design so the screens didn't need renaming:
-   "teal" is now mushaf green, "coral" is now the error color, "sand" is stone paper. */
+/* Rufaqa has two color themes. Pick one with data-theme on <html> in src/app/layout.js.
+   The token names come from the first design: "teal" is the main color, "gold" is progress,
+   "lapis" is reflections, "live" is presence, "coral" is errors. */
+
+/* "mushaf": stone paper, mushaf green, gold leaf, lapis (Dec 10). */
+:root,
+[data-theme="mushaf"] {
+  --sand: #F1F0E8;  --card: #FBFAF5;  --ink: #13261F;  --body: #2D4239;
+  --muted: #5C6B63; --subtle: #66746D; --faint: #B4AF98;
+  --line: #D9D6C6;  --hairline: #E6E1CF; --chip: #EAE7DB;
+  --teal: #1E5245;  --teal2: #3D7B6B; --tealline: #C3D6CC; --tealsoft: #E3EEE7; --tealmark: #7FA898;
+  --gold: #B8913A;  --goldink: #7A5B12; --goldsoft: #F3E6C2; --goldline: #D9C48E;
+  --lapis: #2F4C8A; --lapisink: #22345E; --lapissoft: #EEF1F8; --lapisline: #CCD5EA;
+  --live: #2F9E6A;  --liveink: #1D6B47; --liveglow: #8EE0B6;
+  --coral: #B4483A;
+}
+
+/* "night": night blue, rose pink, sea glass (Dec 10). */
+[data-theme="night"] {
+  --sand: #EDF0F6;  --card: #FAFBFD;  --ink: #16213A;  --body: #2B3552;
+  --muted: #5A6580; --subtle: #66718B; --faint: #A3ACBF;
+  --line: #D5DCE8;  --hairline: #E3E8F1; --chip: #E4E9F2;
+  --teal: #22386A;  --teal2: #3B5590; --tealline: #C5D0E6; --tealsoft: #E3E9F5; --tealmark: #7F92BE;
+  --gold: #4FB3A1;  --goldink: #1F6E62; --goldsoft: #DDF1EC; --goldline: #A6DACF;
+  --lapis: #C0587A; --lapisink: #7A2E48; --lapissoft: #FBEAF0; --lapisline: #F0C9D6;
+  --live: #2E9C88;  --liveink: #1D6658; --liveglow: #8FE3D1;
+  --coral: #B4483A;
+}
+
 @theme inline {
-  --color-sand: #F1F0E8;   /* stone paper: page background */
-  --color-card: #FBFAF5;   /* cards */
-  --color-ink: #13261F;    /* green-black ink: text */
-  --color-teal: #1E5245;   /* mushaf green: main color */
-  --color-gold: #B8913A;   /* gold leaf: progress and markers */
-  --color-lapis: #2F4C8A;  /* lapis: Reflect and friends' reflections */
-  --color-coral: #B4483A;  /* errors only */
-  --color-line: #D9D6C6;   /* borders */
-  --color-muted: #5C6B63;  /* secondary text */
+  --color-sand: var(--sand);
+  --color-card: var(--card);
+  --color-ink: var(--ink);
+  --color-body: var(--body);
+  --color-muted: var(--muted);
+  --color-subtle: var(--subtle);
+  --color-faint: var(--faint);
+  --color-line: var(--line);
+  --color-hairline: var(--hairline);
+  --color-chip: var(--chip);
+  --color-teal: var(--teal);
+  --color-teal2: var(--teal2);
+  --color-tealline: var(--tealline);
+  --color-tealsoft: var(--tealsoft);
+  --color-tealmark: var(--tealmark);
+  --color-gold: var(--gold);
+  --color-goldink: var(--goldink);
+  --color-goldsoft: var(--goldsoft);
+  --color-goldline: var(--goldline);
+  --color-lapis: var(--lapis);
+  --color-lapisink: var(--lapisink);
+  --color-lapissoft: var(--lapissoft);
+  --color-lapisline: var(--lapisline);
+  --color-live: var(--live);
+  --color-liveink: var(--liveink);
+  --color-liveglow: var(--liveglow);
+  --color-coral: var(--coral);
   --font-sans: var(--font-noto);
   --font-serif: var(--font-kufi);
   --font-arabic: var(--font-amiri-quran);
@@ -64,8 +108,8 @@ a:active {
 
 /* The green "Here now" dot breathes gently, so it reads as live. */
 @keyframes here-pulse {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(47, 175, 122, 0.5); }
-  50% { box-shadow: 0 0 0 5px rgba(47, 175, 122, 0); }
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--live) 50%, transparent); }
+  50% { box-shadow: 0 0 0 5px transparent; }
 }
 .here-pulse {
   animation: here-pulse 2s ease-in-out infinite;

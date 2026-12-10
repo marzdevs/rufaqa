@@ -23,6 +23,7 @@ The demo circle ("Sisters' circle") reads Juz 29 and is seeded with four simulat
 Also included:
 
 - **Change the juz together.** Anyone can suggest a juz; it changes when 2 people agree. Each person then chooses to move with their companions or finish their current juz first.
+- **Tajweed colors.** One tap in the reader colors the ayah by tajweed rule (madd in reds, ghunnah rules in greens, qalqalah in blue, silent letters in grey), with a key naming the rules in that ayah. Tap a rule for a one-line note on how to read it.
 - **The whole Quran.** The Read tab lists all 30 juz and all 114 surahs (with search). Any of them opens in the same one-ayah-at-a-time reader with translation and tafsir.
 - **Journal.** Notes linked to any ayah of the Quran (with its Arabic and translation), or free notes, with search and filters. Private by default, or shared with your circle.
 - **My day (private).** Your juz progress, five daily prayers, tahajjud, water glasses and a du'a list.
@@ -40,7 +41,8 @@ All Quran text, translation and tafsir in Rufaqa comes **only** from the [Quran 
 | App access token | `POST /oauth2/token` (client credentials) | Server-side authentication, token cached until it expires |
 | Surah list | `GET /content/api/v4/chapters` | All 114 surahs: names, Arabic names, meanings, ayah counts |
 | Juz list | `GET /content/api/v4/juzs` | All 30 juz: first and last ayah, ayah counts (used to place friends on the track) |
-| Juz verses | `GET /content/api/v4/verses/by_juz/{n}` with `fields=text_uthmani`, `translations=20` | Uthmani Arabic and Saheeh International for reading a juz |
+| Quarter marks | `GET /content/api/v4/rub_el_hizbs` | The real ۞ quarter-hizb positions drawn on the reading track and reader progress |
+| Juz verses | `GET /content/api/v4/verses/by_juz/{n}` with `fields=text_uthmani,text_uthmani_tajweed`, `translations=20` | Uthmani Arabic, tajweed marks and Saheeh International for reading a juz |
 | Surah verses | `GET /content/api/v4/verses/by_chapter/{n}` with the same fields | Reading a whole surah |
 | One verse | `GET /content/api/v4/verses/by_key/{key}` | The ayah linked to a journal note |
 | Tafsir | `GET /content/api/v4/tafsirs/169/by_ayah/{key}` | Ibn Kathir (Abridged), loaded when you open the Tafsir tab |

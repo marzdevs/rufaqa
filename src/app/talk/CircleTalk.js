@@ -88,7 +88,7 @@ export default function CircleTalk() {
           Share
         </button>
       </form>
-      <p className="mt-2 text-xs text-[#66746D]">
+      <p className="mt-2 text-xs text-subtle">
         To reflect on one ayah, tap <span className="font-semibold">Reflect</span> while reading.
       </p>
 

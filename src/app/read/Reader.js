@@ -12,7 +12,8 @@ import { finishJuz, getCurrentCircleId, loadCircle, loadReflections, saveProgres
 import ReflectionCard from "../ReflectionCard";
 import ReflectPanel from "./ReflectPanel";
 import RubMark from "../RubMark";
-import { READ_DAYS, TAFSIR_SEEN, remember, todayKey } from "@/lib/private";
+import { READ_DAYS, TAFSIR_SEEN, remember, todayKey, useStored } from "@/lib/private";
+import { TAJWEED, rulesIn } from "@/lib/tajweed";
 
 export const spotKey = (place) => `rufaqa:spot:${place}`; // place = "juz:29" or "surah:67"
 const HEARTBEAT_MS = 2 * 60 * 1000; // keeps you "Reading now" for your circle while the reader is open
@@ -20,6 +21,9 @@ const HEARTBEAT_MS = 2 * 60 * 1000; // keeps you "Reading now" for your circle w
 export default function Reader({ title, subtitle, place, juz = null, quarters = [], verses, surahNames }) {
   const [index, setIndex] = useState(0);
   const [tab, setTab] = useState("meaning");
+  // Tajweed colors: off by default, remembered on this device.
+  const [tajweed, setTajweed] = useStored("rufaqa:tajweed", false);
+  const [openRule, setOpenRule] = useState(null); // { key, rule }: the rule whose note is showing
   const [tafsirs, setTafsirs] = useState({}); // verse key -> { name, covers, paragraphs } or { error }
   const [circleId, setCircleId] = useState(null);
   const [tracked, setTracked] = useState(false); // true = this is your circle's juz, so your spot is shared
@@ -169,8 +173,8 @@ export default function Reader({ title, subtitle, place, juz = null, quarters = 
           <Chevron />
         </Link>
         {readingWith.length > 0 && (
-          <span className="flex items-center gap-1.5 rounded-full bg-[#E3EEE7] px-3 py-[7px] text-xs font-semibold text-teal">
-            <span className="h-2 w-2 rounded-full bg-[#2F9E6A]" />
+          <span className="flex items-center gap-1.5 rounded-full bg-tealsoft px-3 py-[7px] text-xs font-semibold text-teal">
+            <span className="h-2 w-2 rounded-full bg-live" />
             {readingWith.map((m) => m.name).join(", ")} {readingWith.length > 1 ? "are" : "is"} reading with you
           </span>
         )}
@@ -192,21 +196,22 @@ export default function Reader({ title, subtitle, place, juz = null, quarters = 
         aria-valuemin={0}
         aria-valuemax={total}
         aria-valuenow={index + 1}
-        className="relative mt-3 h-1.5 rounded-full bg-[#E2DFD2]"
+        className="relative mt-3 h-1.5 rounded-full bg-chip"
       >
         <div className="h-full rounded-full bg-teal transition-[width] duration-300" style={{ width: `${((index + 1) / total) * 100}%` }} />
         {quarters.map((q) => (
           <RubMark
             key={q}
             size={12}
-            className={`absolute -top-[3px] -translate-x-1/2 ${index >= q ? "text-teal" : "text-[#B4AF98]"}`}
+            className={`absolute -top-[3px] -translate-x-1/2 ${index >= q ? "text-teal" : "text-faint"}`}
             style={{ left: `${(q / total) * 100}%` }}
           />
         ))}
       </div>
 
-      <article key={verse.key} className="ayah-in mt-4 flex flex-col gap-3.5 rounded-[20px] border border-line bg-card px-[18px] py-5 outline outline-1 outline-offset-[-7px] outline-[#E6E1CF]">
-        <div role="tablist" className="flex gap-1.5 self-start rounded-full bg-[#ECE9DD] p-1">
+      <article key={verse.key} className="ayah-in mt-4 flex flex-col gap-3.5 rounded-[20px] border border-line bg-card px-[18px] py-5 outline outline-1 outline-offset-[-7px] outline-hairline">
+        <div className="flex items-center justify-between gap-2">
+        <div role="tablist" className="flex gap-1.5 self-start rounded-full bg-chip p-1">
           {["meaning", "tafsir"].map((t) => (
             <button
               key={t}
@@ -221,20 +226,50 @@ export default function Reader({ title, subtitle, place, juz = null, quarters = 
             </button>
           ))}
         </div>
+          <button
+            onClick={() => setTajweed(!tajweed)}
+            aria-pressed={tajweed}
+            className={`flex min-h-[34px] items-center gap-1.5 rounded-xl border px-3 text-xs font-semibold ${
+              tajweed ? "border-teal bg-tealsoft text-teal" : "border-line bg-card text-muted"
+            }`}
+          >
+            <TajweedDots />
+            Tajweed
+          </button>
+        </div>
 
         <span className="-mb-1 text-xs font-semibold text-teal">
           {surahName} · {verse.key}
         </span>
         <p dir="rtl" lang="ar" className="font-arabic text-right text-[27px] leading-[1.9]">
-          {verse.arabic}
+          {tajweed && verse.tajweed?.length
+            ? verse.tajweed.map(([text, rule], i) =>
+                rule && TAJWEED[rule] ? (
+                  <span key={i} style={{ color: TAJWEED[rule].color }}>
+                    {text}
+                  </span>
+                ) : (
+                  text
+                ),
+              )
+            : verse.arabic}
           <AyahMedal n={verse.number} />
         </p>
 
+        {tajweed && (
+          <TajweedKey
+            rules={rulesIn(verse.tajweed)}
+            open={openRule?.key === verse.key ? openRule.rule : null}
+            onOpen={(rule) => setOpenRule(rule ? { key: verse.key, rule } : null)}
+          />
+        )}
+
         {tab === "meaning" ? (
           <>
-            <p className="text-[15px] leading-relaxed text-[#2D4239]">{verse.translation}</p>
-            <span className="text-xs text-[#66746D]">
+            <p className="text-[15px] leading-relaxed text-body">{verse.translation}</p>
+            <span className="text-xs text-subtle">
               {verse.key} · {verse.translationName}
+              {tajweed && " · Tajweed marks: Quran Foundation"}
             </span>
           </>
         ) : !tafsir ? (
@@ -246,7 +281,7 @@ export default function Reader({ title, subtitle, place, juz = null, quarters = 
             {tafsir.covers !== verse.key && (
               <p className="text-xs font-semibold text-teal">This passage explains {tafsir.covers} together.</p>
             )}
-            <div className="flex max-h-[45dvh] flex-col gap-3 overflow-y-auto pr-1 text-[14px] leading-relaxed text-[#2D4239]">
+            <div className="flex max-h-[45dvh] flex-col gap-3 overflow-y-auto pr-1 text-[14px] leading-relaxed text-body">
               {tafsir.paragraphs.map((b, i) =>
                 b.heading ? (
                   <h3 key={i} className="pt-1 font-serif text-[17px] leading-snug text-ink">{b.text}</h3>
@@ -257,13 +292,13 @@ export default function Reader({ title, subtitle, place, juz = null, quarters = 
                 )
               )}
             </div>
-            <span className="text-xs text-[#66746D]">
+            <span className="text-xs text-subtle">
               Tafsir of {tafsir.covers} · {tafsir.name}
             </span>
           </>
         )}
 
-        <div className="flex items-center justify-between gap-2.5 border-t border-[#EAE7DB] pt-3">
+        <div className="flex items-center justify-between gap-2.5 border-t border-chip pt-3">
           {here.length > 0 ? (
             <button
               onClick={() => setShowReflections((v) => !v)}
@@ -287,7 +322,7 @@ export default function Reader({ title, subtitle, place, juz = null, quarters = 
               </span>
             </button>
           ) : (
-            <span className="text-xs text-[#66746D]">{circleId ? "No reflections here yet" : ""}</span>
+            <span className="text-xs text-subtle">{circleId ? "No reflections here yet" : ""}</span>
           )}
           <button
             onClick={() => setReflecting(true)}
@@ -330,10 +365,53 @@ export default function Reader({ title, subtitle, place, juz = null, quarters = 
           </button>
         )}
       </div>
-      <span className="mt-2 text-center text-xs text-[#66746D]">
+      <span className="mt-2 text-center text-xs text-subtle">
         {tracked ? "Your spot updates for your circle as you go" : "Your spot is saved on this device as you go"}
       </span>
     </main>
+  );
+}
+
+// The rules used in this ayah. Tap one to see what it means.
+function TajweedKey({ rules, open, onOpen }) {
+  if (!rules.length) return <p className="-mt-1 text-xs text-subtle">No tajweed rules marked in this ayah.</p>;
+  return (
+    <div className="-mt-1 flex flex-col gap-2">
+      <div className="flex flex-wrap gap-1.5">
+        {rules.map((r) => (
+          <button
+            key={r}
+            onClick={() => onOpen(open === r ? null : r)}
+            aria-expanded={open === r}
+            className={`flex min-h-[30px] items-center gap-1.5 rounded-lg border px-2.5 text-[11px] font-semibold ${
+              open === r ? "border-ink bg-card text-ink" : "border-line bg-sand text-body"
+            }`}
+          >
+            <span aria-hidden="true" className="h-2.5 w-2.5 rounded-full" style={{ background: TAJWEED[r].color }} />
+            {TAJWEED[r].name}
+          </button>
+        ))}
+      </div>
+      {open && (
+        <p className="rounded-lg bg-sand px-3 py-2 text-xs leading-normal text-body">
+          <span className="font-semibold" style={{ color: TAJWEED[open].color }}>
+            {TAJWEED[open].name}:
+          </span>{" "}
+          {TAJWEED[open].note}
+        </p>
+      )}
+    </div>
+  );
+}
+
+// Three small dots in tajweed colors, for the switch.
+function TajweedDots() {
+  return (
+    <span aria-hidden="true" className="flex gap-[3px]">
+      {["#D2263D", "#1E9455", "#2E6FD8"].map((c) => (
+        <span key={c} className="h-1.5 w-1.5 rounded-full" style={{ background: c }} />
+      ))}
+    </span>
   );
 }
 
@@ -366,7 +444,7 @@ function AyahMedal({ n }) {
 
   return (
     <svg role="img" aria-label={`Ayah ${n}`} viewBox="0 0 36 36" className="mx-1.5 inline-block h-9 w-9 align-middle">
-      <g fill="none" stroke="#B8913A" strokeWidth="1.3">
+      <g fill="none" className="stroke-gold" strokeWidth="1.3">
         <circle cx="18" cy="18" r="12.5" />
         <circle cx="18" cy="18" r="15.5" strokeDasharray="2 2.3" />
       </g>
@@ -375,7 +453,7 @@ function AyahMedal({ n }) {
         y={pos.y}
         textAnchor="middle"
         fontSize={MEDAL_SIZE}
-        fill="#1E5245"
+        className="fill-teal"
         style={{ fontFamily: "var(--font-amiri-quran), serif", direction: "ltr" }}
       >
         {label}

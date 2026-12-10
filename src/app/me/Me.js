@@ -109,7 +109,7 @@ export default function Me() {
           />
         ))}
       </div>
-      <div className="mt-1.5 flex justify-between text-[11px] text-[#66746D]">
+      <div className="mt-1.5 flex justify-between text-[11px] text-subtle">
         <span>{DAYS} days ago</span>
         <span>Today</span>
       </div>
@@ -118,12 +118,12 @@ export default function Me() {
         <section className="mt-4 flex flex-col gap-2.5 rounded-[18px] bg-teal p-4 text-white">
           <div className="flex justify-between gap-2 text-sm">
             <span className="font-bold">Juz {me.juz}</span>
-            <span className="truncate text-xs text-[#B9D0C6]">{circle.label}</span>
+            <span className="truncate text-xs text-tealline">{circle.label}</span>
           </div>
-          <div className="h-2 rounded-full bg-[#3D7B6B]">
+          <div className="h-2 rounded-full bg-teal2">
             <div className="h-2 rounded-full bg-gold" style={{ width: `${(done / total) * 100}%` }} />
           </div>
-          <span className="text-xs text-[#CFE0D8]">
+          <span className="text-xs text-tealline">
             {done === 0 ? "Not started yet" : done === total ? `Finished Juz ${me.juz}` : `Stopped at ${me.verseKey} · ${done} of ${total} ayat`}
             {me.lastFinish && ` · Finished Juz ${me.lastFinish.juz}`}
           </span>
@@ -144,7 +144,7 @@ export default function Me() {
         <Row label="Private journal notes" value={notes ?? "–"} href="/journal" />
       </section>
 
-      <p className="mt-3 text-center text-xs text-[#66746D]">
+      <p className="mt-3 text-center text-xs text-subtle">
         Prayers, du&apos;a and reading days are saved on this device only.
       </p>
     </main>
@@ -162,7 +162,7 @@ function Stat({ value, label }) {
 
 function Row({ label, value, href }) {
   return (
-    <Link href={href} className="flex min-h-[52px] items-center justify-between gap-3 border-b border-[#EAE7DB] last:border-b-0">
+    <Link href={href} className="flex min-h-[52px] items-center justify-between gap-3 border-b border-chip last:border-b-0">
       <span className="text-sm font-semibold">{label}</span>
       <span className="text-right text-xs text-muted">{value}</span>
     </Link>

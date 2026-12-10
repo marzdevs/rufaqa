@@ -81,7 +81,7 @@ export default function Journal({ surahs }) {
         />
       )}
 
-      <label className="mt-3.5 flex items-center gap-2.5 rounded-[18px] border border-line bg-card px-3.5 text-[#66746D]">
+      <label className="mt-3.5 flex items-center gap-2.5 rounded-[18px] border border-line bg-card px-3.5 text-subtle">
         <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
           <circle cx="11" cy="11" r="7" />
           <path d="M21 21l-4.3-4.3" />
@@ -126,10 +126,10 @@ export default function Journal({ surahs }) {
           shown.map((e) => (
             <article key={`${e.kind}-${e.id}`} className="flex flex-col gap-1.5 rounded-[18px] border border-line bg-card px-4 py-3.5">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-xs text-[#66746D]">{formatDate(e.created_at)}</span>
+                <span className="text-xs text-subtle">{formatDate(e.created_at)}</span>
                 <span
                   className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${
-                    e.verse_key ? "bg-[#E3EEE7] text-teal" : "bg-[#EEF1F8] text-[#2F4C8A]"
+                    e.verse_key ? "bg-tealsoft text-teal" : "bg-lapissoft text-lapis"
                   }`}
                 >
                   {e.verse_key ?? "Free note"}
@@ -137,9 +137,9 @@ export default function Journal({ surahs }) {
               </div>
               {e.title && <span className="text-base font-bold">{e.title}</span>}
               {e.verse_key && <LinkedAyah verseKey={e.verse_key} compact />}
-              <p className="whitespace-pre-line text-[13px] leading-normal text-[#2D4239]">{e.body}</p>
+              <p className="whitespace-pre-line text-[13px] leading-normal text-body">{e.body}</p>
               <div className="flex items-center justify-between">
-                <span className="text-[11px] text-[#66746D]">{e.kind === "reflection" ? "Shared with circle · in Circle talk" : "Private"}</span>
+                <span className="text-[11px] text-subtle">{e.kind === "reflection" ? "Shared with circle · in Circle talk" : "Private"}</span>
                 <button onClick={() => remove(e)} className="min-h-9 px-2 text-[11px] font-semibold text-muted underline">
                   Delete
                 </button>
@@ -184,7 +184,7 @@ function NewEntry({ surahs, circleId, onCancel, onSaved }) {
         maxLength={80}
         placeholder="Title (optional)"
         aria-label="Title"
-        className="min-h-11 border-b border-[#EAE7DB] text-base font-bold outline-none"
+        className="min-h-11 border-b border-chip text-base font-bold outline-none"
       />
       <textarea
         value={body}
@@ -287,7 +287,7 @@ function LinkedAyah({ verseKey, compact = false }) {
     };
   }, [verseKey]);
   if (!verse || verse.key !== verseKey) {
-    return <div className="h-14 animate-pulse rounded-2xl bg-[#ECE9DD]" aria-label={`Loading ${verseKey}`} />;
+    return <div className="h-14 animate-pulse rounded-2xl bg-chip" aria-label={`Loading ${verseKey}`} />;
   }
   return <AyahPreview verse={verse} compact={compact} />;
 }
@@ -295,12 +295,12 @@ function LinkedAyah({ verseKey, compact = false }) {
 // The linked ayah: Arabic, translation and citation, all from the Quran Foundation API.
 function AyahPreview({ verse, compact = false }) {
   return (
-    <div className="flex flex-col gap-1.5 rounded-2xl bg-[#ECE9DD] px-3.5 py-3">
+    <div className="flex flex-col gap-1.5 rounded-2xl bg-chip px-3.5 py-3">
       <p dir="rtl" lang="ar" className={`font-arabic text-right leading-[1.9] ${compact ? "text-lg" : "text-[22px]"}`}>
         {verse.arabic}
       </p>
-      {!compact && <p className="text-[13px] leading-normal text-[#2D4239]">{verse.translation}</p>}
-      <span className="text-[11px] text-[#66746D]">
+      {!compact && <p className="text-[13px] leading-normal text-body">{verse.translation}</p>}
+      <span className="text-[11px] text-subtle">
         {verse.key} · {verse.translationName}
       </span>
     </div>
