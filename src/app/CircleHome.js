@@ -6,7 +6,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import BottomNav from "./BottomNav";
-import { loadCircle, loadReflections, leaveCurrentCircle, timeAgo } from "@/lib/circle";
+import { CIRCLE_GONE, loadCircle, loadReflections, leaveCurrentCircle, timeAgo } from "@/lib/circle";
 import { PORTION } from "@/lib/portion";
 
 const STATUS_STYLE = {
@@ -28,11 +28,17 @@ export default function CircleHome({ circleId, onLeave }) {
         setData(d);
         setError(null);
       })
-      .catch((err) => setError(err.message));
+      .catch((err) => {
+        // Circle deleted or no longer yours: go back to the welcome screen instead of showing an error.
+        if (err.message === CIRCLE_GONE) {
+          leaveCurrentCircle();
+          onLeave();
+        } else setError(err.message);
+      });
     loadReflections(circleId)
       .then((r) => setTalkCount(r.length))
       .catch(() => {});
-  }, [circleId]);
+  }, [circleId, onLeave]);
 
   useEffect(() => {
     refresh();
@@ -61,9 +67,7 @@ export default function CircleHome({ circleId, onLeave }) {
     return (
       <div className="flex flex-col gap-3">
         <p className="text-sm text-coral">
-          {error.includes("JSON object requested")
-            ? "This circle isn't available anymore. Start or join another one."
-            : `Couldn't load your circle: ${error}`}
+          Couldn&apos;t load your circle: {error}
         </p>
         <button onClick={leave} className="min-h-11 rounded-full border border-line font-bold text-teal">
           Back to start
@@ -186,7 +190,7 @@ export default function CircleHome({ circleId, onLeave }) {
               <span className="truncate text-xs text-muted">{whereText(m)}</span>
             </div>
             <div className="flex flex-col items-end gap-1">
-              <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${STATUS_STYLE[m.status]}`}>{m.status}</span>
+              <span className={`whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-bold ${STATUS_STYLE[m.status]}`}>{m.status}</span>
               <span className="text-[11px] text-[#6B7C80]">
                 {m.done}/{m.total}
               </span>
@@ -194,6 +198,17 @@ export default function CircleHome({ circleId, onLeave }) {
           </li>
         ))}
       </ul>
+
+      {members.length === 1 && (
+        <div className="mt-3 flex flex-col gap-2.5 rounded-[18px] border border-dashed border-teal/40 bg-[#EEF5F4] p-4">
+          <p className="text-sm leading-snug text-[#2E4B52]">
+            Reading together starts with one friend. Send them your invite and their spot appears on the track.
+          </p>
+          <button onClick={invite} className="min-h-11 rounded-full bg-teal text-sm font-bold text-white">
+            {copied ? "Invite copied" : "Invite a friend"}
+          </button>
+        </div>
+      )}
 
       <p className="mt-4 text-center text-xs text-[#6B7C80]">
         Invite code <span className="font-mono font-bold tracking-widest text-ink">{circle.invite_code}</span>
@@ -251,7 +266,7 @@ function Avatar({ m, size, className = "", style }) {
 }
 
 function whereText(m) {
-  if (!m.verseKey) return "Hasn't started today's portion";
+  if (!m.verseKey) return "Not started yet";
   if (m.status === "Finished") return `Finished ${m.verseKey} · ${timeAgo(m.updatedAt)}`;
   if (m.status === "Reading now") return `Reading now at ${m.verseKey}`;
   return `Stopped at ${m.verseKey} · ${timeAgo(m.updatedAt)}`;

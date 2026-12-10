@@ -163,7 +163,10 @@ export default function Reader({ surah, verses }) {
       </div>
 
       <div className="mt-3.5 flex items-baseline justify-between">
-        <h1 className="font-serif text-[28px]">{surah.name}</h1>
+        <div className="flex flex-col">
+          <h1 className="font-serif text-[28px] leading-tight">{surah.name}</h1>
+          {surah.meaning && <span className="text-xs text-muted">{surah.meaning}</span>}
+        </div>
         <span className="text-[13px] text-muted">
           Ayah {verse.number} of {verses[total - 1].number}
         </span>
@@ -184,7 +187,7 @@ export default function Reader({ surah, verses }) {
         ))}
       </div>
 
-      <article className="mt-4 flex flex-col gap-3.5 rounded-3xl border border-line bg-white px-[18px] py-5 shadow-[0_6px_20px_rgba(16,52,61,0.06)]">
+      <article key={verse.key} className="ayah-in mt-4 flex flex-col gap-3.5 rounded-3xl border border-line bg-white px-[18px] py-5 shadow-[0_6px_20px_rgba(16,52,61,0.06)]">
         <div role="tablist" className="flex gap-1.5 self-start rounded-full bg-[#F4EFE7] p-1">
           {["meaning", "tafsir"].map((t) => (
             <button
@@ -222,9 +225,15 @@ export default function Reader({ surah, verses }) {
               <p className="text-xs font-semibold text-teal">This passage explains {tafsir.covers} together.</p>
             )}
             <div className="flex max-h-[45dvh] flex-col gap-3 overflow-y-auto pr-1 text-[14px] leading-relaxed text-[#2E4B52]">
-              {tafsir.paragraphs.map((p, i) => (
-                <p key={i}>{p}</p>
-              ))}
+              {tafsir.paragraphs.map((b, i) =>
+                b.heading ? (
+                  <h3 key={i} className="pt-1 font-serif text-[17px] leading-snug text-ink">{b.text}</h3>
+                ) : b.arabic ? (
+                  <p key={i} dir="rtl" lang="ar" className="font-arabic text-right text-lg leading-[1.9] text-ink">{b.text}</p>
+                ) : (
+                  <p key={i}>{b.text}</p>
+                )
+              )}
             </div>
             <span className="text-xs text-[#6B7C80]">
               Tafsir of {tafsir.covers} · {tafsir.name}

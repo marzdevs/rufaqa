@@ -56,7 +56,7 @@ export default function Welcome({ onJoined }) {
 
   return (
     <main className="flex flex-col gap-6">
-      <header className="flex flex-col gap-2 pt-6">
+      <header className="flex flex-col gap-2 pt-2">
         <span className="text-sm text-muted">Read, understand and reflect together</span>
         <h1 className="font-serif text-[40px] leading-none">Rufaqa</h1>
         <p className="text-[15px] leading-relaxed text-[#2E4B52]">
@@ -64,6 +64,8 @@ export default function Welcome({ onJoined }) {
           ayat together.
         </p>
       </header>
+
+      <TrackPreview />
 
       <label className="flex flex-col gap-2">
         <span className="text-xs font-bold uppercase tracking-[0.1em] text-muted">Your name</span>
@@ -139,5 +141,43 @@ export default function Welcome({ onJoined }) {
       {error && <p className="text-sm text-coral" role="alert">{error}</p>}
       <p className="text-center text-xs text-[#6B7C80]">No sign-up needed. Your circle only sees your name and reading spot.</p>
     </main>
+  );
+}
+
+// A small picture of the idea: friends' initials at their spots on today's portion.
+function TrackPreview() {
+  const people = [
+    { i: "S", at: 100, bg: "#F3E3BF" },
+    { i: "A", at: 86, bg: "#D6E8E6" },
+    { i: "H", at: 46, bg: "#E3DAF2", live: true },
+    { i: "You", at: 20, bg: "#F6D7CC", me: true },
+  ];
+  return (
+    <figure className="flex flex-col gap-3 rounded-[22px] bg-teal px-[18px] pb-4 pt-[18px] text-white">
+      <figcaption className="flex items-baseline justify-between">
+        <span className="text-[15px] font-bold">Al-Mulk 67:1–15</span>
+        <span className="text-xs text-[#BFE0DC]">Today&apos;s portion</span>
+      </figcaption>
+      <div role="img" aria-label="Illustration: four friends' initials placed along today's portion, one of them reading now" className="relative mx-4 h-11">
+        <div className="absolute inset-x-0 top-[30px] h-1.5 rounded-full bg-[#2A7A7E]" />
+        <div className="absolute left-0 top-[30px] h-1.5 w-[20%] rounded-full bg-gold" />
+        {people.map((p) => (
+          <span
+            key={p.i}
+            aria-hidden="true"
+            className={`absolute top-0 flex h-[26px] -translate-x-1/2 items-center justify-center rounded-full border-2 font-bold text-ink ${
+              p.me ? "w-auto border-white px-1.5 text-[10px]" : "w-[26px] text-[11px]"
+            } ${p.live ? "border-[#7CE0B0]" : p.me ? "" : "border-teal"}`}
+            style={{ left: `${p.at}%`, background: p.bg }}
+          >
+            {p.i}
+          </span>
+        ))}
+      </div>
+      <p className="flex items-center gap-1.5 text-xs text-[#D7ECE9]">
+        <span className="h-2 w-2 rounded-full bg-[#7CE0B0]" />
+        See where each friend stopped, and who is reading right now.
+      </p>
+    </figure>
   );
 }

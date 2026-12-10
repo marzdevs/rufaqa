@@ -152,12 +152,25 @@ function cleanText(html) {
   return decode(html.replace(/<sup[^>]*>.*?<\/sup>/g, "").replace(/<[^>]+>/g, "")).trim();
 }
 
+// Split the tafsir HTML into blocks, keeping headings (<h1>-<h6>) and noting which blocks are Arabic,
+// so the reader can show headings as headings and Arabic right-to-left.
 function htmlToParagraphs(html) {
-  return html
-    .replace(/<\/(p|h\d|div|li)>|<br\s*\/?>/gi, "\n")
-    .split("\n")
-    .map(cleanText)
-    .filter(Boolean);
+  const blocks = [];
+  const re = /<(h\d|p|div|li)[^>]*>([\s\S]*?)<\/\1>/gi;
+  let m;
+  while ((m = re.exec(html))) {
+    const text = cleanText(m[2]);
+    if (text) blocks.push({ text, heading: /^h\d$/i.test(m[1]), arabic: isMostlyArabic(text) });
+  }
+  // Fallback if the HTML had no block tags at all.
+  if (blocks.length === 0 && cleanText(html)) blocks.push({ text: cleanText(html), heading: false, arabic: false });
+  return blocks;
+}
+
+function isMostlyArabic(text) {
+  const letters = text.replace(/[^\p{L}]/gu, "");
+  const arabic = letters.replace(/[^\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]/g, "");
+  return letters.length > 0 && arabic.length / letters.length > 0.6;
 }
 
 function decode(s) {
