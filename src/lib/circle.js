@@ -167,6 +167,24 @@ export async function saveJournalEntry({ circleId = null, verseKey = null, title
   const user = await ensureUser();
   const { error } = await supabase
     .from("journal_entries")
-    .insert({ user_id: user.id, circle_id: circleId, verse_key: verseKey, title, body: body.trim(), visibility });
+    // Private notes aren't tied to a circle; only entries shared with a circle store it.
+    .insert({ user_id: user.id, circle_id: visibility === "circle" ? circleId : null, verse_key: verseKey, title, body: body.trim(), visibility });
+  if (error) throw error;
+}
+
+// Your own journal entries, newest first.
+export async function loadMyJournal() {
+  const user = await ensureUser();
+  const { data, error } = await supabase
+    .from("journal_entries")
+    .select("id, circle_id, verse_key, title, body, visibility, created_at")
+    .eq("user_id", user.id)
+    .order("created_at", { ascending: false });
+  if (error) throw error;
+  return data;
+}
+
+export async function deleteJournalEntry(id) {
+  const { error } = await supabase.from("journal_entries").delete().eq("id", id);
   if (error) throw error;
 }
