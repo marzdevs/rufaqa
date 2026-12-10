@@ -25,11 +25,14 @@ export default function ReadingCalendar() {
   // Dates and the current circle are only known in the browser.
   useEffect(() => {
     const t = todayKey();
+    // Opened from a day on Circle home (/calendar?day=2026-12-08): start on that day.
+    const asked = new URLSearchParams(window.location.search).get("day");
+    const start = /^\d{4}-\d{2}-\d{2}$/.test(asked ?? "") && asked <= t ? asked : t;
     /* eslint-disable react-hooks/set-state-in-effect -- localStorage and the local date are only readable after mount */
     setCircleId(getCurrentCircleId());
     setToday(t);
-    setSelected(t);
-    setMonth({ y: Number(t.slice(0, 4)), m: Number(t.slice(5, 7)) - 1 });
+    setSelected(start);
+    setMonth({ y: Number(start.slice(0, 4)), m: Number(start.slice(5, 7)) - 1 });
     /* eslint-enable react-hooks/set-state-in-effect */
   }, []);
 
