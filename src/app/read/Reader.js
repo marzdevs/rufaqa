@@ -24,6 +24,7 @@ export default function Reader({ title, subtitle, place, juz = null, quarters = 
   // Tajweed colors: off by default, remembered on this device.
   const [tajweed, setTajweed] = useStored("rufaqa:tajweed", false);
   const [openRule, setOpenRule] = useState(null); // { key, rule }: the rule whose note is showing
+  const [showKey, setShowKey] = useState(false); // the color key stays folded until you ask for it
   const [tafsirs, setTafsirs] = useState({}); // verse key -> { name, covers, paragraphs } or { error }
   const [circleId, setCircleId] = useState(null);
   const [tracked, setTracked] = useState(false); // true = this is your circle's juz, so your spot is shared
@@ -258,6 +259,8 @@ export default function Reader({ title, subtitle, place, juz = null, quarters = 
 
         {tajweed && (
           <TajweedKey
+            shown={showKey}
+            onToggle={() => setShowKey(!showKey)}
             rules={rulesIn(verse.tajweed)}
             open={openRule?.key === verse.key ? openRule.rule : null}
             onOpen={(rule) => setOpenRule(rule ? { key: verse.key, rule } : null)}
@@ -372,28 +375,40 @@ export default function Reader({ title, subtitle, place, juz = null, quarters = 
   );
 }
 
-// The rules used in this ayah. Tap one to see what it means.
-function TajweedKey({ rules, open, onOpen }) {
-  if (!rules.length) return <p className="-mt-1 text-xs text-subtle">No tajweed rules marked in this ayah.</p>;
+// The rules used in this ayah, folded behind a small "Color key" toggle. Tap a rule to see what it means.
+function TajweedKey({ shown, onToggle, rules, open, onOpen }) {
+  if (!rules.length) return <p className="-mt-2 text-[11px] text-subtle">No tajweed rules marked in this ayah.</p>;
   return (
-    <div className="-mt-1 flex flex-col gap-2">
-      <div className="flex flex-wrap gap-1.5">
-        {rules.map((r) => (
-          <button
-            key={r}
-            onClick={() => onOpen(open === r ? null : r)}
-            aria-expanded={open === r}
-            className={`flex min-h-[30px] items-center gap-1.5 rounded-lg border px-2.5 text-[11px] font-semibold ${
-              open === r ? "border-ink bg-card text-ink" : "border-line bg-sand text-body"
-            }`}
-          >
-            <span aria-hidden="true" className="h-2.5 w-2.5 rounded-full" style={{ background: TAJWEED[r].color }} />
-            {TAJWEED[r].name}
-          </button>
-        ))}
-      </div>
-      {open && (
-        <p className="rounded-lg bg-sand px-3 py-2 text-xs leading-normal text-body">
+    <div className="-mt-2 flex flex-col gap-1.5">
+      <button
+        onClick={onToggle}
+        aria-expanded={shown}
+        className="flex min-h-[28px] items-center gap-1 self-start text-[11px] font-semibold text-muted"
+      >
+        Color key · {rules.length} {rules.length === 1 ? "rule" : "rules"}
+        <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" className={shown ? "rotate-180" : ""}>
+          <path d="M6 9l6 6 6-6" />
+        </svg>
+      </button>
+      {shown && (
+        <div className="flex flex-wrap gap-1">
+          {rules.map((r) => (
+            <button
+              key={r}
+              onClick={() => onOpen(open === r ? null : r)}
+              aria-expanded={open === r}
+              className={`flex min-h-[24px] items-center gap-1 rounded-md border px-1.5 text-[10px] font-semibold ${
+                open === r ? "border-ink bg-card text-ink" : "border-line bg-sand text-body"
+              }`}
+            >
+              <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full" style={{ background: TAJWEED[r].color }} />
+              {TAJWEED[r].name}
+            </button>
+          ))}
+        </div>
+      )}
+      {shown && open && (
+        <p className="rounded-md bg-sand px-2.5 py-1.5 text-[11px] leading-normal text-body">
           <span className="font-semibold" style={{ color: TAJWEED[open].color }}>
             {TAJWEED[open].name}:
           </span>{" "}
