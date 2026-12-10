@@ -57,3 +57,12 @@ a:active {
     transition: none !important;
   }
 }
+
+/* The green "Here now" dot breathes gently, so it reads as live. */
+@keyframes here-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(47, 175, 122, 0.5); }
+  50% { box-shadow: 0 0 0 5px rgba(47, 175, 122, 0); }
+}
+.here-pulse {
+  animation: here-pulse 2s ease-in-out infinite;
+}

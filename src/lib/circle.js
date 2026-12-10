@@ -1,20 +1,21 @@
 // Everything about circles, members and reading progress (runs in the browser).
 
 import { supabase, ensureUser } from "./supabase";
-import { PORTION } from "./portion";
+import { doneInJuz, loadQuranIndex } from "./quranIndex";
 
 const CURRENT_CIRCLE = "rufaqa:circle";
 export const DEMO_CODE = "DEMO";
 export const CIRCLE_GONE = "CIRCLE_GONE";
+const HERE_NOW_MS = 2 * 60 * 1000;
 const READING_NOW_MS = 5 * 60 * 1000; // "Reading now" = moved within the last 5 minutes
 
 export const getCurrentCircleId = () => localStorage.getItem(CURRENT_CIRCLE);
 export const setCurrentCircleId = (id) => localStorage.setItem(CURRENT_CIRCLE, id);
 export const leaveCurrentCircle = () => localStorage.removeItem(CURRENT_CIRCLE);
 
-export async function createCircle(circleName, myName) {
+export async function createCircle(circleName, myName, startJuz = 1) {
   await ensureUser();
-  const { data, error } = await supabase.rpc("create_circle", { circle_name: circleName, member_name: myName });
+  const { data, error } = await supabase.rpc("create_circle", { circle_name: circleName, member_name: myName, start_juz: startJuz });
   if (error) throw error;
   setCurrentCircleId(data[0].circle_id);
   return data[0];
@@ -28,51 +29,96 @@ export async function joinCircle(code, myName) {
   return data;
 }
 
-// The circle, its members, and where each one stopped.
+// The circle, its members, which juz each one is on and how far they've read.
+// Members are sorted by how far they've read (furthest first).
 export async function loadCircle(circleId) {
   const user = await ensureUser();
-  const [circle, members, progress] = await Promise.all([
-    supabase.from("circles").select("id, name, invite_code, portion_start, portion_end").eq("id", circleId).maybeSingle(),
+  const [circle, members, progress, finishes, index] = await Promise.all([
+    supabase.from("circles").select("id, name, invite_code, juz").eq("id", circleId).maybeSingle(),
     supabase.from("circle_members").select("user_id, display_name, joined_at").eq("circle_id", circleId).order("joined_at"),
-    supabase.from("progress").select("user_id, verse_key, updated_at").eq("circle_id", circleId),
+    supabase.from("progress").select("user_id, verse_key, juz, updated_at").eq("circle_id", circleId),
+    supabase.from("juz_finishes").select("user_id, juz, finished_at").eq("circle_id", circleId).order("finished_at"),
+    loadQuranIndex(),
   ]);
-  const error = circle.error || members.error || progress.error;
+  // Who has the app open. Kept separate so the circle still loads if presence isn't set up.
+  const seen = await supabase.from("circle_members").select("user_id, last_seen").eq("circle_id", circleId);
+  const lastSeen = seen.error ? {} : Object.fromEntries(seen.data.map((m) => [m.user_id, m.last_seen]));
+
+  const error = circle.error || members.error || progress.error || finishes.error;
   if (error) throw error;
   // The circle was deleted, or you're no longer a member: let the screen send you back to the start.
   if (!circle.data) throw new Error(CIRCLE_GONE);
 
+  // The first current member to finish each juz.
+  const memberIds = new Set(members.data.map((m) => m.user_id));
+  const firstBy = {};
+  for (const f of finishes.data) if (memberIds.has(f.user_id) && !firstBy[f.juz]) firstBy[f.juz] = f.user_id;
+
   const spots = Object.fromEntries(progress.data.map((p) => [p.user_id, p]));
-  return {
-    circle: circle.data,
-    me: user.id,
-    members: members.data.map((m) => describeMember(m, spots[m.user_id], user.id)),
-  };
+  const list = members.data.map((m) =>
+    describeMember({
+      member: m,
+      spot: spots[m.user_id],
+      myId: user.id,
+      lastSeen: lastSeen[m.user_id],
+      circleJuz: circle.data.juz,
+      index,
+      finished: finishes.data.filter((f) => f.user_id === m.user_id),
+      firstBy,
+    })
+  );
+  list.sort((a, b) => b.reach - a.reach);
+  return { circle: circle.data, me: user.id, members: list, index };
+}
+
+// Tell your circle you have the app open. Errors are ignored: presence is a nice extra.
+export async function touchPresence(circleId) {
+  await ensureUser();
+  await supabase.rpc("touch_presence", { c: circleId });
+}
+
+// Finished a juz: record it, tell the circle in Circle talk, and move on to the next juz.
+export async function finishJuz(circleId, juz, lastKey) {
+  const user = await ensureUser();
+  const { error } = await supabase.from("juz_finishes").insert({ circle_id: circleId, user_id: user.id, juz });
+  if (error && error.code !== "23505") throw error; // 23505 = already recorded
+  if (!error) {
+    await postReflection(
+      circleId,
+      lastKey,
+      juz < 30 ? `Finished Juz ${juz} and moving on to Juz ${juz + 1}.` : "Finished Juz 30, the last juz of the Quran.",
+      `Finished Juz ${juz}`
+    ).catch(() => {});
+  }
+  if (juz < 30) await saveProgress(circleId, lastKey, juz + 1);
 }
 
 // Save your spot. Also used as a heartbeat for "reading now".
-export async function saveProgress(circleId, verseKey) {
+export async function saveProgress(circleId, verseKey, juz) {
   const user = await ensureUser();
   const { error } = await supabase.from("progress").upsert({
     circle_id: circleId,
     user_id: user.id,
     verse_key: verseKey,
+    juz,
     updated_at: new Date().toISOString(),
   });
   if (error) throw error;
 }
 
 // Turn a member + their progress row into what the screens show.
-function describeMember(member, spot, myId) {
-  const total = PORTION.to - PORTION.from + 1;
-  const ayah = spot ? Number(spot.verse_key.split(":")[1]) : null;
-  const inPortion = spot && Number(spot.verse_key.split(":")[0]) === PORTION.chapter && ayah >= PORTION.from && ayah <= PORTION.to;
-  const done = inPortion ? ayah - PORTION.from + 1 : 0;
+function describeMember({ member, spot, myId, lastSeen, circleJuz, index, finished, firstBy }) {
+  const juz = spot?.juz ?? circleJuz;
+  const total = index.juz[juz - 1].count;
+  const done = doneInJuz(index, juz, spot?.verse_key);
   const recent = spot && Date.now() - new Date(spot.updated_at).getTime() < READING_NOW_MS;
+  const lastFinish = finished[finished.length - 1] ?? null;
 
   let status = "Not started";
-  if (inPortion && done === total) status = "Finished";
-  else if (inPortion && recent) status = "Reading now";
-  else if (inPortion) status = "Reading";
+  if (done === total) status = "Finished";
+  else if (done > 0 && recent) status = "Reading now";
+  else if (done > 0) status = "Reading";
+  else if (lastFinish) status = "Finished";
 
   return {
     id: member.user_id,
@@ -80,11 +126,20 @@ function describeMember(member, spot, myId) {
     isMe: member.user_id === myId,
     initial: member.display_name.trim().charAt(0).toUpperCase() || "?",
     color: colorFor(member.user_id),
-    verseKey: inPortion ? spot.verse_key : null,
+    juz,
+    verseKey: done > 0 ? spot.verse_key : null,
     updatedAt: spot?.updated_at ?? null,
     done,
     total,
     status,
+    // How far into the Quran they've read, for sorting (juz start + ayat read).
+    reach: index.juz[juz - 1].firstId + done,
+    lastFinish: lastFinish && { juz: lastFinish.juz, at: lastFinish.finished_at, first: firstBy[lastFinish.juz] === member.user_id },
+    // Here now: has the app open (seen in the last 2 minutes), or is reading right now.
+    online:
+      member.user_id === myId ||
+      status === "Reading now" ||
+      (!!lastSeen && Date.now() - new Date(lastSeen).getTime() < HERE_NOW_MS),
   };
 }
 

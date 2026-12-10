@@ -29,7 +29,7 @@ This file briefs Claude Code on the project. Read it fully at the start of every
 - General BuildGood judging: Useful, Works, Clear demo, Creative, plus the track question. No points for code polish.
 
 ## What Rufaqa is
-A small private circle of friends reads the same daily Quran portion. Everyone can see where each person stopped, read one ayah at a time with translation and tafsir, pin reflections to verses for the circle, keep a journal, and keep a private "My day" page.
+A small private circle of friends reads the Quran one juz at a time, each at their own pace (finish a juz, move straight on to the next). Everyone can see where each person stopped, read one ayah at a time with translation and tafsir, pin reflections to verses for the circle, keep a journal, and keep a private "My day" page.
 
 **What makes it different (lead with these in the demo):**
 1. The shared **reading track**: everyone's spot on today's portion (e.g. "Stopped at 67:9").
@@ -52,9 +52,11 @@ A small private circle of friends reads the same daily Quran portion. Everyone c
 
 ## Data model
 See `supabase/schema.sql` (tables + RLS). Summary:
-- `circles` (name, invite_code, portion_start, portion_end)
+- `circles` (name, invite_code, juz = starting juz 1–30; portion_start/portion_end are old and unused)
 - `circle_members` (circle_id, user_id, display_name)
-- `progress` (user_id, circle_id, verse_key like `67:9`, updated_at) — one row per member per circle
+- `progress` (user_id, circle_id, verse_key like `67:9`, juz = the juz they're on now, updated_at) — one row per member per circle
+- `juz_finishes` (circle_id, user_id, juz, finished_at) — first to finish = earliest row per juz
+- `circle_members.last_seen` — "Here now" = seen in the last 2 minutes (`touch_presence()` once a minute)
 - `reflections` (circle_id, user_id, verse_key, body)
 - `journal_entries` (user_id, circle_id nullable, verse_key nullable, title, body, visibility `private` | `circle`)
 - "Reading now" = a member whose `progress.updated_at` is within the last 5 minutes.

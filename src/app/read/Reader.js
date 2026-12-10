@@ -1,25 +1,27 @@
 "use client";
 
 // The interactive part of the reader: which ayah you're on, the Meaning/Tafsir tabs, next/previous.
-// Your spot = the last ayah you finished. It's saved to your circle (Supabase) so friends see it
-// on the reading track, and in this browser as a backup.
+// Works for a juz or a whole surah. Your spot = the last ayah you finished.
+// Reading your circle's current juz saves your spot to the circle (friends see it on the track);
+// anything else you read is saved only in this browser.
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { getCurrentCircleId, loadCircle, loadReflections, saveProgress } from "@/lib/circle";
+import { finishJuz, getCurrentCircleId, loadCircle, loadReflections, saveProgress } from "@/lib/circle";
 import ReflectionCard from "../ReflectionCard";
 import ReflectPanel from "./ReflectPanel";
 import { READ_DAYS, TAFSIR_SEEN, remember, todayKey } from "@/lib/private";
 
-const storageKey = (chapter) => `rufaqa:spot:${chapter}`;
+export const spotKey = (place) => `rufaqa:spot:${place}`; // place = "juz:29" or "surah:67"
 const HEARTBEAT_MS = 2 * 60 * 1000; // keeps you "Reading now" for your circle while the reader is open
 
-export default function Reader({ surah, verses }) {
+export default function Reader({ title, subtitle, place, juz = null, verses, surahNames }) {
   const [index, setIndex] = useState(0);
   const [tab, setTab] = useState("meaning");
   const [tafsirs, setTafsirs] = useState({}); // verse key -> { name, covers, paragraphs } or { error }
   const [circleId, setCircleId] = useState(null);
+  const [tracked, setTracked] = useState(false); // true = this is your circle's juz, so your spot is shared
   const [spot, setSpot] = useState(null); // last ayah finished, e.g. "67:3"
   const [readingWith, setReadingWith] = useState([]); // friends reading right now
   const [reflections, setReflections] = useState([]); // the circle's reflections, all ayat
@@ -44,12 +46,18 @@ export default function Reader({ surah, verses }) {
     const id = getCurrentCircleId();
     // eslint-disable-next-line react-hooks/set-state-in-effect -- localStorage is only readable after mount
     setCircleId(id);
-    const local = localStorage.getItem(storageKey(surah.id));
-    if (!id) return openAfter(local);
+    const local = localStorage.getItem(spotKey(place));
+    if (!id || !juz) return openAfter(local);
     loadCircle(id)
-      .then(({ members }) => openAfter(members.find((m) => m.isMe)?.verseKey ?? local))
+      .then(({ members }) => {
+        const me = members.find((m) => m.isMe);
+        if (me?.juz === juz) {
+          setTracked(true);
+          openAfter(me.verseKey ?? local);
+        } else openAfter(local);
+      })
       .catch(() => openAfter(local));
-  }, [surah.id, verses]);
+  }, [place, juz, verses]);
 
   // Every 20 seconds: who else is reading right now?
   useEffect(() => {
@@ -71,21 +79,21 @@ export default function Reader({ surah, verses }) {
 
   // Heartbeat: while the reader is open and visible, refresh your spot so you show as "Reading now".
   useEffect(() => {
-    if (!circleId || !spot) return;
+    if (!circleId || !spot || !tracked) return;
     const timer = setInterval(() => {
-      if (document.visibilityState === "visible") saveProgress(circleId, spot).catch(() => {});
+      if (document.visibilityState === "visible") saveProgress(circleId, spot, juz).catch(() => {});
     }, HEARTBEAT_MS);
     return () => clearInterval(timer);
-  }, [circleId, spot]);
+  }, [circleId, spot, tracked, juz]);
 
   const markRead = useCallback(
     (key) => {
       setSpot(key);
-      localStorage.setItem(storageKey(surah.id), key);
+      localStorage.setItem(spotKey(place), key);
       remember(READ_DAYS, todayKey()); // private history for your profile
-      if (circleId) saveProgress(circleId, key).catch(() => {});
+      if (circleId && tracked) saveProgress(circleId, key, juz).catch(() => {});
     },
-    [circleId, surah.id]
+    [circleId, place, tracked, juz]
   );
 
   // Load the tafsir only when someone opens the Tafsir tab (passages are long).
@@ -114,11 +122,16 @@ export default function Reader({ surah, verses }) {
 
   async function finish() {
     setSpot(verse.key);
-    localStorage.setItem(storageKey(surah.id), verse.key);
+    localStorage.setItem(spotKey(place), verse.key);
     remember(READ_DAYS, todayKey());
-    if (circleId) await saveProgress(circleId, verse.key).catch(() => {});
-    router.push("/");
+    if (circleId && tracked) {
+      // Finished your circle's juz: record it, tell the circle, and move on to the next juz.
+      await finishJuz(circleId, juz, verse.key).catch(() => {});
+      router.push("/");
+    } else router.push("/read");
   }
+
+  const surahName = surahNames[verse.key.split(":")[0]];
 
   const tafsir = tafsirs[verse.key];
   const here = reflections.filter((r) => r.verse_key === verse.key);
@@ -128,7 +141,7 @@ export default function Reader({ surah, verses }) {
       <main>
         <ReflectPanel
           verse={verse}
-          surahName={surah.name}
+          surahName={surahName}
           circleId={circleId}
           onCancel={() => setReflecting(false)}
           onDone={(visibility) => {
@@ -148,8 +161,8 @@ export default function Reader({ surah, verses }) {
     <main className="flex min-h-[calc(100dvh-48px)] flex-col">
       <div className="flex items-center justify-between">
         <Link
-          href="/"
-          aria-label="Back to circle"
+          href={tracked ? "/" : "/read"}
+          aria-label={tracked ? "Back to circle" : "Back to the Quran"}
           className="flex h-11 w-11 items-center justify-center rounded-full border border-line bg-white text-teal"
         >
           <Chevron />
@@ -164,27 +177,23 @@ export default function Reader({ surah, verses }) {
 
       <div className="mt-3.5 flex items-baseline justify-between">
         <div className="flex flex-col">
-          <h1 className="font-serif text-[28px] leading-tight">{surah.name}</h1>
-          {surah.meaning && <span className="text-xs text-muted">{surah.meaning}</span>}
+          <h1 className="font-serif text-[28px] leading-tight">{title}</h1>
+          {subtitle && <span className="text-xs text-muted">{subtitle}</span>}
         </div>
         <span className="text-[13px] text-muted">
-          Ayah {verse.number} of {verses[total - 1].number}
+          {index + 1} of {total}
         </span>
       </div>
 
-      {/* Your progress through today's portion. Friday: friends' initials sit on this track. */}
       <div
-        role="img"
-        aria-label={`You are on ayah ${index + 1} of ${total} in today's portion`}
-        className="mt-3 grid gap-[3px]"
-        style={{ gridTemplateColumns: `repeat(${total}, minmax(0, 1fr))` }}
+        role="progressbar"
+        aria-label="How far you are"
+        aria-valuemin={0}
+        aria-valuemax={total}
+        aria-valuenow={index + 1}
+        className="mt-3 h-1.5 overflow-hidden rounded-full bg-[#EFE8DC]"
       >
-        {verses.map((v, i) => (
-          <span
-            key={v.key}
-            className={`h-1.5 rounded-full ${i < index ? "bg-teal" : i === index ? "bg-gold" : "bg-[#EFE8DC]"}`}
-          />
-        ))}
+        <div className="h-full rounded-full bg-teal transition-[width] duration-300" style={{ width: `${((index + 1) / total) * 100}%` }} />
       </div>
 
       <article key={verse.key} className="ayah-in mt-4 flex flex-col gap-3.5 rounded-3xl border border-line bg-white px-[18px] py-5 shadow-[0_6px_20px_rgba(16,52,61,0.06)]">
@@ -204,6 +213,9 @@ export default function Reader({ surah, verses }) {
           ))}
         </div>
 
+        <span className="-mb-1 text-xs font-semibold text-teal">
+          {surahName} · {verse.key}
+        </span>
         <p dir="rtl" lang="ar" className="font-arabic text-right text-[27px] leading-[1.9]">
           {verse.arabic}
         </p>
@@ -297,7 +309,7 @@ export default function Reader({ surah, verses }) {
         </button>
         {isLast ? (
           <button onClick={finish} className="min-h-14 rounded-full bg-teal text-base font-bold text-white">
-            Done · finish today&apos;s portion
+            {tracked ? `Done · finish Juz ${juz}` : "Done"}
           </button>
         ) : (
           <button
@@ -309,7 +321,7 @@ export default function Reader({ surah, verses }) {
         )}
       </div>
       <span className="mt-2 text-center text-xs text-[#6B7C80]">
-        {circleId ? "Your spot updates for your circle as you go" : "Your spot is saved as you go"}
+        {tracked ? "Your spot updates for your circle as you go" : "Your spot is saved on this device as you go"}
       </span>
     </main>
   );

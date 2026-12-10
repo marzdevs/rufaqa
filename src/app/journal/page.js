@@ -1,13 +1,12 @@
-// The server loads today's portion from the Quran Foundation API (cached for days),
-// so the journal can show the Arabic and translation of the ayah an entry is linked to.
+// The server loads the list of surahs from the Quran Foundation API (cached for days),
+// so a journal entry can be linked to any ayah of the Quran.
 
-import { getPortionVerses } from "@/lib/quran";
-import { PORTION } from "@/lib/portion";
+import { getQuranIndex } from "@/lib/quran";
 import Journal from "./Journal";
 
 export const metadata = { title: "Journal · Rufaqa" };
 
 export default async function JournalPage() {
-  const verses = await getPortionVerses(PORTION.chapter, PORTION.from, PORTION.to);
-  return <Journal verses={verses} />;
+  const { surahs } = await getQuranIndex();
+  return <Journal surahs={surahs} />;
 }

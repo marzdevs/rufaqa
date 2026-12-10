@@ -2,11 +2,12 @@
 
 // My day: prayers, tahajjud and your du'a list. Private: saved only in this browser, never shown to the circle.
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
-import { READ_DAYS, useStored, useToday } from "@/lib/private";
-import { PORTION } from "@/lib/portion";
+import { useStored, useToday } from "@/lib/private";
+import { useMyJuz } from "@/lib/useMyJuz";
 import { DAY_PREFIX, GLASSES, PRAYERS, emptyDay } from "@/lib/day";
+import WaterGlasses from "../WaterGlasses";
 import BottomNav from "../BottomNav";
 import PrivateNote from "./PrivateNote";
 
@@ -15,16 +16,7 @@ export default function MyDay() {
   const [day, setDay] = useStored(today && DAY_PREFIX + today, emptyDay());
   const [duas, setDuas] = useStored("rufaqa:duas", []);
   const [newDua, setNewDua] = useState("");
-  const [reading, setReading] = useState(null); // { spot, readToday }
-
-  useEffect(() => {
-    if (!today) return;
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- localStorage is only readable after mount
-    setReading({
-      spot: localStorage.getItem(`rufaqa:spot:${PORTION.chapter}`),
-      readToday: JSON.parse(localStorage.getItem(READ_DAYS) ?? "[]").includes(today),
-    });
-  }, [today]);
+  const mine = useMyJuz();
 
   const prayed = PRAYERS.filter((p) => day.prayers[p]).length;
   const togglePrayer = (p) => setDay({ ...day, prayers: { ...day.prayers, [p]: !day.prayers[p] } });
@@ -48,7 +40,7 @@ export default function MyDay() {
       </div>
       <PrivateNote>Private. Only you see this page, on this device.</PrivateNote>
 
-      <ReadingCard reading={reading} />
+      <ReadingCard mine={mine} />
 
       <Section title="Prayers" aside={prayed === 5 ? "All five, alhamdulillah" : `${prayed} of 5`}>
         <div className="grid grid-cols-5 gap-1.5">
@@ -99,6 +91,13 @@ export default function MyDay() {
         </button>
       </Section>
 
+      <Section title="Water" aside={day.water >= GLASSES ? "All 8 glasses" : `${day.water} of ${GLASSES} glasses`}>
+        <div className="flex flex-col gap-2 rounded-[18px] border border-line bg-white p-3.5">
+          <WaterGlasses water={day.water} onChange={(water) => setDay({ ...day, water })} />
+          <span className="text-xs text-[#6B7C80]">Between iftar and suhoor. Tap a glass to fill it.</span>
+        </div>
+      </Section>
+
       <Section title="My du'a list" aside={duas.length ? `${duas.filter((d) => d.done).length} of ${duas.length} made today` : null}>
         <div className="flex flex-col rounded-[18px] border border-line bg-white px-3.5">
           {duas.map((d) => (
@@ -142,7 +141,7 @@ export default function MyDay() {
           </svg>
           <span className="flex flex-col gap-0.5">
             <span className="text-sm font-bold">Iftar to suhoor</span>
-            <span className="text-xs">{day.water} of {GLASSES} glasses · {meals} of 4 habits</span>
+            <span className="text-xs">{meals} of 4 meal habits</span>
           </span>
         </Link>
         <Link href="/me" className="flex min-h-[96px] flex-col justify-between rounded-[18px] border border-line bg-white p-3.5">
@@ -171,13 +170,12 @@ function Section({ title, aside, children }) {
   );
 }
 
-// Today's Quran reading, so My day starts with the portion.
-function ReadingCard({ reading }) {
-  const total = PORTION.to - PORTION.from + 1;
-  const done = reading?.spot ? Number(reading.spot.split(":")[1]) - PORTION.from + 1 : 0;
-  const finished = done >= total;
+// Your Quran reading, so My day starts with it. Without a circle it opens the Quran list.
+function ReadingCard({ mine }) {
+  const done = mine?.done ?? 0;
+  const total = mine?.total ?? 1;
   return (
-    <Link href="/read" className="mt-4 flex items-center gap-3.5 rounded-[18px] bg-teal p-4 text-white">
+    <Link href={mine ? `/read/juz/${mine.juz}` : "/read"} className="mt-4 flex items-center gap-3.5 rounded-[18px] bg-teal p-4 text-white">
       <svg aria-hidden="true" width="44" height="44" viewBox="0 0 44 44" className="flex-shrink-0">
         <circle cx="22" cy="22" r="18" fill="none" stroke="#2A7A7E" strokeWidth="5" />
         <circle
@@ -185,12 +183,12 @@ function ReadingCard({ reading }) {
           strokeDasharray={`${(done / total) * 113.1} 113.1`} transform="rotate(-90 22 22)"
         />
       </svg>
-      <span className="flex flex-grow flex-col gap-0.5">
+      <span className="flex min-w-0 flex-grow flex-col gap-0.5">
         <span className="text-[15px] font-bold">
-          {finished ? "Today's portion is done" : done ? `Continue at ${PORTION.chapter}:${PORTION.from + done}` : "Start today's portion"}
+          {!mine ? "Read the Quran" : done === 0 ? `Start Juz ${mine.juz}` : `Continue Juz ${mine.juz}`}
         </span>
-        <span className="text-xs text-[#D7ECE9]">
-          Al-Mulk {PORTION.chapter}:{PORTION.from}–{PORTION.to} · {done} of {total} ayat
+        <span className="truncate text-xs text-[#D7ECE9]">
+          {mine ? `${mine.label} · ${done} of ${total} ayat` : "Any juz or surah, one ayah at a time"}
         </span>
       </span>
       <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 6l6 6-6 6" /></svg>

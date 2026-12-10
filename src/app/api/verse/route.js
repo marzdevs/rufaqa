@@ -16,7 +16,8 @@ export async function GET(request) {
     return Response.json({
       key,
       arabic: verse.text_uthmani,
-      translation: verse.translations?.[0]?.text ?? null,
+      // Drop footnote markers and any HTML tags; keep the translation text itself.
+      translation: (verse.translations?.[0]?.text ?? "").replace(/<sup[^>]*>.*?<\/sup>/g, "").replace(/<[^>]+>/g, "").trim(),
       translationName: verse.translations?.[0]?.resource_name ?? "Translation",
     });
   } catch (err) {

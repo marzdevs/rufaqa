@@ -7,7 +7,7 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import BottomNav from "./BottomNav";
 import { CIRCLE_GONE, loadCircle, loadReflections, leaveCurrentCircle, timeAgo } from "@/lib/circle";
-import { PORTION } from "@/lib/portion";
+import { juzLabel } from "@/lib/quranIndex";
 
 const STATUS_STYLE = {
   Finished: "bg-[#E3F0EE] text-teal",
@@ -77,14 +77,12 @@ export default function CircleHome({ circleId, onLeave }) {
   }
   if (!data) return <p className="text-sm text-muted">Loading your circle…</p>;
 
-  const { circle, members } = data;
+  const { circle, members, index } = data;
   const me = members.find((m) => m.isMe);
-  const readingNow = members.filter((m) => m.status === "Reading now" && !m.isMe);
-  const myNext =
-    !me?.verseKey ? `${PORTION.chapter}:${PORTION.from}` : me.done < me.total ? nextKey(me.verseKey) : null;
-  const firstKey = `${PORTION.chapter}:${PORTION.from}`;
-  const midKey = `${PORTION.chapter}:${Math.round((PORTION.from + PORTION.to) / 2)}`;
-  const lastKey = `${PORTION.chapter}:${PORTION.to}`;
+  const juz = me?.juz ?? circle.juz; // the track shows the juz you're on
+  const hereNow = members.filter((m) => m.online && !m.isMe);
+  const j = index.juz[juz - 1];
+  const myDone = me?.done ?? 0;
 
   return (
     <main className="flex flex-col pb-24">
@@ -124,34 +122,35 @@ export default function CircleHome({ circleId, onLeave }) {
 
       <section className="mt-3 flex flex-col gap-3.5 rounded-[22px] bg-teal px-[18px] pb-4 pt-[18px] text-white">
         <div className="flex flex-col gap-0.5">
-          <span className="text-xs text-[#BFE0DC]">Today&apos;s portion</span>
-          <span className="text-[21px] font-bold">
-            Al-Mulk {PORTION.chapter}:{PORTION.from}–{PORTION.to}
-          </span>
+          <span className="text-xs text-[#BFE0DC]">Reading together</span>
+          <span className="text-[21px] font-bold">Juz {juz}</span>
+          <span className="text-[13px] text-[#D7ECE9]">{juzLabel(index, juz)}</span>
         </div>
 
         <div className="flex flex-col gap-1.5">
-          <Track members={members} />
+          <Track members={members} juz={juz} />
           <div className="flex justify-between text-[11px] text-[#BFE0DC]">
-            <span>{firstKey}</span>
-            <span>{midKey}</span>
-            <span>{lastKey}</span>
+            <span>{j.firstKey}</span>
+            <span>{j.count} ayat</span>
+            <span>{j.lastKey}</span>
           </div>
         </div>
 
-        {myNext ? (
+        {myDone < j.count ? (
           <Link
-            href="/read"
+            href={`/read/juz/${juz}`}
             className="flex min-h-[46px] items-center justify-center rounded-full bg-white text-[15px] font-bold text-teal"
           >
-            {me?.verseKey ? `Continue from ${myNext}` : `Start at ${myNext}`}
+            {me?.verseKey ? `Continue after ${me.verseKey}` : `Start Juz ${juz} at ${j.firstKey}`}
           </Link>
         ) : (
           <div className="flex min-h-[46px] items-center justify-center rounded-full bg-[#2A7A7E] text-[15px] font-bold">
-            You finished today&apos;s portion
+            You finished the whole Quran, alhamdulillah
           </div>
         )}
       </section>
+
+      <HereNow people={hereNow} />
 
       <Link
         href="/talk"
@@ -170,29 +169,36 @@ export default function CircleHome({ circleId, onLeave }) {
 
       <div className="mt-4 flex items-baseline justify-between gap-2">
         <span className="text-[11px] font-bold uppercase tracking-[0.1em] text-muted">Where everyone is</span>
-        {readingNow.length > 0 && (
-          <span className="flex items-center gap-1.5 text-xs font-semibold text-teal">
-            <span className="h-2 w-2 rounded-full bg-[#2FAF7A]" />
-            {readingNow.map((m) => m.name).join(", ")} {readingNow.length > 1 ? "are" : "is"} reading now
-          </span>
-        )}
       </div>
 
       <ul className="mt-2 flex flex-col rounded-[18px] border border-line bg-white px-3.5 py-1">
         {members.map((m) => (
           <li key={m.id} className="flex min-h-[60px] items-center gap-3 border-b border-[#F0EAE0] last:border-b-0">
-            <Avatar m={m} size={36} />
+            <span className="relative flex-shrink-0">
+              <Avatar m={m} size={36} />
+              {m.online && !m.isMe && (
+                <span aria-label="Here now" className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-white bg-[#2FAF7A]" />
+              )}
+            </span>
             <div className="flex min-w-0 flex-grow flex-col gap-0.5">
               <span className="text-sm font-semibold">
                 {m.name}
                 {m.isMe && " (you)"}
               </span>
               <span className="truncate text-xs text-muted">{whereText(m)}</span>
+              {m.lastFinish && (
+                <span className="flex items-center gap-1.5 text-[11px] text-[#6B7C80]">
+                  Finished Juz {m.lastFinish.juz}
+                  {m.lastFinish.first && (
+                    <span className="rounded-full bg-[#FBF0D9] px-1.5 py-px text-[10px] font-bold text-[#8A6418]">First to finish</span>
+                  )}
+                </span>
+              )}
             </div>
             <div className="flex flex-col items-end gap-1">
               <span className={`whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-bold ${STATUS_STYLE[m.status]}`}>{m.status}</span>
               <span className="text-[11px] text-[#6B7C80]">
-                {m.done}/{m.total}
+                Juz {m.juz} · {Math.floor((m.done / m.total) * 100)}%
               </span>
             </div>
           </li>
@@ -221,28 +227,60 @@ export default function CircleHome({ circleId, onLeave }) {
   );
 }
 
-// Each member's initial sits at their spot on the portion.
-function Track({ members }) {
+// Friends who have the app open right now, and what they're doing.
+function HereNow({ people }) {
+  if (people.length === 0) return null;
+  const reading = people.filter((m) => m.status === "Reading now");
+  const others = people.filter((m) => m.status !== "Reading now");
+  const parts = [
+    ...reading.map((m) => `${m.name} is reading ${m.verseKey}`),
+    others.length ? `${names(others)} ${others.length > 1 ? "are" : "is"} here` : null,
+  ].filter(Boolean);
+  return (
+    <section aria-label="Here now" className="mt-3 flex items-center gap-3 rounded-[18px] border border-[#BFE6D3] bg-[#EEF8F3] px-4 py-3">
+      <div className="flex flex-shrink-0">
+        {people.slice(0, 4).map((m, i) => (
+          <span key={m.id} className={`relative ${i ? "-ml-2" : ""}`}>
+            <Avatar m={m} size={30} className="border-2 border-[#EEF8F3]" />
+            <span className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-[#EEF8F3] bg-[#2FAF7A]" />
+          </span>
+        ))}
+      </div>
+      <div className="flex min-w-0 flex-col">
+        <span className="flex items-center gap-1.5 text-[13px] font-bold text-[#16754B]">
+          <span className="here-pulse h-2 w-2 rounded-full bg-[#2FAF7A]" />
+          Here now
+        </span>
+        <span className="text-xs leading-snug text-[#2E4B52]">{parts.join(" · ")}</span>
+      </div>
+    </section>
+  );
+}
+
+function names(list) {
+  const n = list.map((m) => m.name);
+  return n.length <= 2 ? n.join(" and ") : `${n.slice(0, 2).join(", ")} and ${n.length - 2} more`;
+}
+
+// Each member's initial sits at their spot in the juz you're on.
+// Friends already on a later juz sit past the end with a small "Juz 30" tag; friends on an earlier one sit at the start.
+function Track({ members, juz }) {
   const me = members.find((m) => m.isMe);
-  const pct = (m) => (m.done / m.total) * 100;
+  const where = (m) => (m.juz > juz ? 100 : m.juz < juz ? 0 : (m.done / m.total) * 100);
   const label = members
-    .map((m) => `${m.name}: ${m.done === 0 ? "not started" : m.done === m.total ? "finished" : `at ${m.verseKey}`}`)
+    .map((m) => `${m.name}: ${m.juz !== juz ? `on Juz ${m.juz}` : m.done === 0 ? "not started" : `at ${m.verseKey}`}`)
     .join(", ");
 
   return (
-    <div role="img" aria-label={`Where each member stopped. ${label}`} className="relative mx-[13px] h-11">
+    <div role="img" aria-label={`Where each member is in Juz ${juz}. ${label}`} className="relative mx-[13px] h-12">
       <div className="absolute inset-x-0 top-[30px] h-1.5 rounded-full bg-[#2A7A7E]" />
-      <div className="absolute left-0 top-[30px] h-1.5 rounded-full bg-gold" style={{ width: `${me ? pct(me) : 0}%` }} />
-      {spots(members).map(({ done, people }) => {
+      <div className="absolute left-0 top-[30px] h-1.5 rounded-full bg-gold" style={{ width: `${me ? where(me) : 0}%` }} />
+      {spots(members, where).map(({ at, people }) => {
         // One avatar per spot: you first, then whoever is reading now. The rest become a "+2" badge.
         const lead = people.find((m) => m.isMe) ?? people.find((m) => m.status === "Reading now") ?? people[0];
         const extra = people.length - 1;
         return (
-          <div
-            key={done}
-            className={`absolute top-0 -translate-x-1/2 ${lead.isMe ? "z-10" : ""}`}
-            style={{ left: `${(done / lead.total) * 100}%` }}
-          >
+          <div key={at} className={`absolute top-0 -translate-x-1/2 ${lead.isMe ? "z-10" : ""}`} style={{ left: `${at}%` }}>
             <Avatar
               m={lead}
               size={26}
@@ -255,6 +293,11 @@ function Track({ members }) {
                 +{extra}
               </span>
             )}
+            {lead.juz !== juz && (
+              <span className="absolute left-1/2 top-[40px] -translate-x-1/2 whitespace-nowrap text-[9px] font-bold text-gold">
+                Juz {lead.juz}
+              </span>
+            )}
           </div>
         );
       })}
@@ -263,10 +306,16 @@ function Track({ members }) {
 }
 
 // Group members who stopped at the same ayah.
-function spots(members) {
-  const byDone = new Map();
-  for (const m of members) byDone.set(m.done, [...(byDone.get(m.done) ?? []), m]);
-  return [...byDone].map(([done, people]) => ({ done, people }));
+function spots(members, where) {
+  // Friends close together (within about one avatar's width) share one spot, so initials never overlap.
+  const sorted = [...members].sort((a, b) => where(a) - where(b));
+  const groups = [];
+  for (const m of sorted) {
+    const last = groups[groups.length - 1];
+    if (last && where(m) - last.at < 9) last.people.push(m);
+    else groups.push({ at: where(m), people: [m] });
+  }
+  return groups;
 }
 
 function Avatar({ m, size, className = "", style }) {
@@ -282,13 +331,8 @@ function Avatar({ m, size, className = "", style }) {
 }
 
 function whereText(m) {
-  if (!m.verseKey) return "Not started yet";
-  if (m.status === "Finished") return `Finished ${m.verseKey} · ${timeAgo(m.updatedAt)}`;
+  if (m.done === m.total) return `Finished Juz ${m.juz} · ${timeAgo(m.updatedAt)}`;
+  if (!m.verseKey) return m.lastFinish ? `Starting Juz ${m.juz}` : "Not started yet";
   if (m.status === "Reading now") return `Reading now at ${m.verseKey}`;
   return `Stopped at ${m.verseKey} · ${timeAgo(m.updatedAt)}`;
-}
-
-function nextKey(key) {
-  const [c, a] = key.split(":").map(Number);
-  return `${c}:${a + 1}`;
 }

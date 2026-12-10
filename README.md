@@ -2,7 +2,7 @@
 
 **Read, understand and reflect on the Quran together.**
 
-*Rufaqa* means "companions" (plural of *rafiq*). It is for a small, private circle of friends who read the same daily portion of the Quran. Everyone can see where each friend stopped, read one ayah at a time with its translation and tafsir, and leave reflections on the verses for the circle.
+*Rufaqa* means "companions" (plural of *rafiq*). It is for a small, private circle of friends who read the Quran together, one juz at a time, each at their own pace. Everyone can see where each friend stopped and who is here right now, read one ayah at a time with its translation and tafsir, and leave reflections on the verses for the circle.
 
 Built for **BuildGood, the Ramadan Global Buildathon** (Quran track), December 2026.
 
@@ -12,21 +12,23 @@ Built for **BuildGood, the Ramadan Global Buildathon** (Quran track), December 2
 - **No sign-in needed.** Type your name and tap **Try the demo circle**.
 - Best on a phone. On a laptop the app shows as a phone-width column.
 
-The demo circle ("Sisters' circle") is seeded with four simulated members (Aisha, Sara, Huda and Noor) at different points in today's portion, plus a few reflections. A small scheduled job keeps Huda "reading now" so the live features are visible at any time of day. Everything you do in the demo is real: your spot, your reflections and your Benefited marks are saved for the circle.
+The demo circle ("Sisters' circle") reads Juz 29 and is seeded with four simulated members: Aisha and Sara have finished Juz 29 and moved on to Juz 30, Huda is reading in Juz 29, and Noor hasn't started. Small scheduled jobs keep Huda "reading now" and Sara "here now", so the live features are visible at any time of day. Visitors are cleared from the demo 6 hours after their last activity. Everything you do in the demo is real: your spot, your reflections and your Benefited marks are saved for the circle.
 
 ## What makes it different
 
-1. **A shared reading track.** Today's portion (Al-Mulk 67:1–15) is drawn as a track, and each friend's initial sits where they stopped. "Continue from 67:5" takes you straight back to your place.
+1. **A shared reading track, by juz.** The circle picks a juz to start from. The juz is drawn as a track and each friend's initial sits where they stopped; friends who have already moved on show a small "Juz 30" tag. Whoever finishes moves straight on to the next juz, with no waiting. "Where everyone is" is sorted by how far each person has read, shows "Finished Juz 29", and marks who was first to finish. Finishing a juz also posts a note in Circle talk.
 2. **Reflections pinned to each ayah.** Tap **Reflect** on any ayah and share it with your circle. Friends see "2 friends reflected here" on that ayah, and every reflection also shows in **Circle talk**, where people can mark it **Benefited**.
-3. **"Reading with you", right now.** If a friend is reading at the same time, you see "Huda is reading with you" in the reader and "Reading now" on the circle home.
+3. **Here now.** The circle home shows who has the app open right now and what they're doing ("Huda is reading 73:7 · Sara is here"). In the reader you see "Huda is reading with you".
 
 Also included:
 
-- **Journal.** Notes linked to an ayah, or free notes, with search and filters. Private by default, or shared with your circle.
-- **My day (private).** Five daily prayers, tahajjud and a du'a list.
+- **The whole Quran.** The Read tab lists all 30 juz and all 114 surahs (with search). Any of them opens in the same one-ayah-at-a-time reader with translation and tafsir.
+- **Journal.** Notes linked to any ayah of the Quran (with its Arabic and translation), or free notes, with search and filters. Private by default, or shared with your circle.
+- **My day (private).** Your juz progress, five daily prayers, tahajjud, water glasses and a du'a list.
+- **Me (private).** Days read over the last 30 days, reflections shared, tafsir passages read, prayers and tahajjud.
 - **Iftar to suhoor (private).** Water glasses, meal habits and a morning check-in, with a simple insight based only on the days you recorded. Habits only: no calories, no weight.
 
-What Rufaqa deliberately does **not** do: no global leaderboards, no points or streak pressure, no live audio or video, and no AI answers about verses. Prayers, tahajjud, du'a and meals are never shown to the circle.
+What Rufaqa deliberately does **not** do: no global leaderboards, no points, ranks or streak pressure (just a quiet "First to finish" mark within your own circle), no live audio or video, and no AI answers about verses. Prayers, tahajjud, du'a and meals are never shown to the circle.
 
 ## How it uses the Quran Foundation API
 
@@ -35,15 +37,18 @@ All Quran text, translation and tafsir in Rufaqa comes **only** from the [Quran 
 | What | Endpoint | Used for |
 |---|---|---|
 | App access token | `POST /oauth2/token` (client credentials) | Server-side authentication, token cached until it expires |
-| Portion verses | `GET /content/api/v4/verses/by_chapter/67` with `fields=text_uthmani`, `translations=20` | Uthmani Arabic and Saheeh International for the reader |
-| Surah info | `GET /content/api/v4/chapters/67` | Surah name in the reader |
+| Surah list | `GET /content/api/v4/chapters` | All 114 surahs: names, Arabic names, meanings, ayah counts |
+| Juz list | `GET /content/api/v4/juzs` | All 30 juz: first and last ayah, ayah counts (used to place friends on the track) |
+| Juz verses | `GET /content/api/v4/verses/by_juz/{n}` with `fields=text_uthmani`, `translations=20` | Uthmani Arabic and Saheeh International for reading a juz |
+| Surah verses | `GET /content/api/v4/verses/by_chapter/{n}` with the same fields | Reading a whole surah |
+| One verse | `GET /content/api/v4/verses/by_key/{key}` | The ayah linked to a journal note |
 | Tafsir | `GET /content/api/v4/tafsirs/169/by_ayah/{key}` | Ibn Kathir (Abridged), loaded when you open the Tafsir tab |
 
-The Quran Foundation client secret never reaches the browser. All calls go through server code (`src/lib/quran.js`, `/read`, `/api/tafsir`), and the results are cached because the text never changes.
+The Quran Foundation client secret never reaches the browser. All calls go through server code (`src/lib/quran.js`, the `/read` pages, `/api/tafsir`, `/api/verse`, `/api/quran-index`), and the results are cached because the text never changes.
 
 ## Privacy
 
-- **No accounts, no email.** Each device gets an anonymous Supabase session. Your circle only sees the name you type, your reading spot and the reflections you choose to share.
+- **No accounts, no email.** Each device gets an anonymous Supabase session. Your circle only sees the name you type, your reading spot, whether you have the app open, and the reflections you choose to share.
 - **Circles are private.** Postgres Row Level Security means you can only read a circle's members, progress and reflections if you are a member, and you can only join with the invite code.
 - **My day and Iftar to suhoor never leave your device.** They are stored in your browser's localStorage only.
 
@@ -64,10 +69,12 @@ src/lib/quran.js            Quran Foundation API client (server only)
 src/lib/supabase.js         Supabase browser client and anonymous sign-in
 src/lib/circle.js           Circles, members, progress, reflections, journal
 src/app/page.js             Welcome screen or Circle home
-src/app/read/               Focused reader, Reflect screen
+src/lib/quranIndex.js       Surah and juz map in the browser (where each friend is in a juz)
+src/app/read/               The Quran (all juz and surahs), the reader, Reflect screen
 src/app/talk/               Circle talk
 src/app/journal/            Journal
 src/app/my-day/             My day (private)
+src/app/me/                 Me: your progress (private)
 src/app/iftar-to-suhoor/    Iftar to suhoor (private)
 supabase/                   Database schema, policies and demo data
 scripts/seed-demo.mjs       Creates the demo circle
@@ -80,6 +87,9 @@ scripts/seed-demo.mjs       Creates the demo circle
 3. Create a free [Supabase](https://supabase.com) project. In **SQL Editor**, run these files in order:
    1. `supabase/schema.sql`
    2. `supabase/02_reflections.sql`
+   3. `supabase/04_reflection_titles.sql`
+   4. `supabase/06_presence.sql`
+   5. `supabase/07_juz.sql`
 4. In Supabase, turn on **Authentication → Sign In / Providers → Allow anonymous sign-ins**.
 5. Copy `.env.example` to `.env.local` and fill in:
    - `QF_CLIENT_ID`, `QF_CLIENT_SECRET`, `QF_ENV=production` (server only)
@@ -87,7 +97,7 @@ scripts/seed-demo.mjs       Creates the demo circle
 6. Run `npm run dev` and open http://localhost:3000.
 7. Optional, for the demo circle:
    1. Run `node --env-file=.env.local scripts/seed-demo.mjs` and run the SQL line it prints.
-   2. Run `supabase/demo-reflections.sql` and `supabase/03_demo_keep_alive.sql` in the SQL Editor.
+   2. Run `supabase/demo-reflections.sql`, `supabase/03_demo_keep_alive.sql` and `supabase/05_demo_visitors.sql` in the SQL Editor, then run `supabase/06_presence.sql` and `supabase/07_juz.sql` again so the demo moves to Juz 29.
 
 To deploy, import the repository at [vercel.com](https://vercel.com) and add the same environment variables.
 
