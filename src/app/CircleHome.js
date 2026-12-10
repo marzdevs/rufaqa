@@ -99,9 +99,21 @@ export default function CircleHome({ circleId, onLeave }) {
           </div>
           <span className="truncate text-[13px] text-muted">{circle.name}</span>
         </div>
-        <button onClick={invite} className="min-h-10 rounded-full border border-line bg-white px-3.5 text-[13px] font-bold text-teal">
-          {copied ? "Copied" : "Invite"}
-        </button>
+        <div className="flex flex-shrink-0 items-center gap-2">
+          <button onClick={invite} className="min-h-10 rounded-full border border-line bg-white px-3.5 text-[13px] font-bold text-teal">
+            {copied ? "Copied" : "Invite"}
+          </button>
+          {me && (
+            <Link
+              href="/me"
+              aria-label="Your profile and progress"
+              className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-white text-sm font-bold shadow-[0_0_0_1px_#E6DED2]"
+              style={{ background: me.color }}
+            >
+              {me.initial}
+            </Link>
+          )}
+        </div>
       </div>
 
       <h1 className="mt-2.5 font-serif text-[31px] leading-tight">Today together</h1>

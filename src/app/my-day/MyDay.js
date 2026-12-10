@@ -132,6 +132,11 @@ export default function MyDay() {
         </span>
         <span className="text-[13px] font-bold text-teal">Open</span>
       </Link>
+
+      <Link href="/me" className="mt-3 flex min-h-12 items-center justify-between rounded-2xl border border-line bg-white px-3.5">
+        <span className="text-sm font-bold">Your progress</span>
+        <span className="text-xs text-muted">Days read, prayers, reflections</span>
+      </Link>
     </main>
   );
 }

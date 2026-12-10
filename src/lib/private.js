@@ -51,3 +51,12 @@ export function savedDays(prefix) {
     .reverse()
     .map((k) => ({ date: k.slice(prefix.length), ...JSON.parse(localStorage.getItem(k)) }));
 }
+
+// Add a value to a list saved in localStorage (no duplicates). Used for days read and tafsir opened.
+export function remember(key, value) {
+  const list = JSON.parse(localStorage.getItem(key) ?? "[]");
+  if (!list.includes(value)) localStorage.setItem(key, JSON.stringify([...list, value]));
+}
+
+export const READ_DAYS = "rufaqa:readDays"; // ["2026-12-09", ...] days you read at least one ayah
+export const TAFSIR_SEEN = "rufaqa:tafsirSeen"; // ["67:1–5", ...] tafsir passages you opened

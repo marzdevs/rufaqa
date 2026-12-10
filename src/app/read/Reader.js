@@ -10,6 +10,7 @@ import { useRouter } from "next/navigation";
 import { getCurrentCircleId, loadCircle, loadReflections, saveProgress } from "@/lib/circle";
 import ReflectionCard from "../ReflectionCard";
 import ReflectPanel from "./ReflectPanel";
+import { READ_DAYS, TAFSIR_SEEN, remember, todayKey } from "@/lib/private";
 
 const storageKey = (chapter) => `rufaqa:spot:${chapter}`;
 const HEARTBEAT_MS = 2 * 60 * 1000; // keeps you "Reading now" for your circle while the reader is open
@@ -81,6 +82,7 @@ export default function Reader({ surah, verses }) {
     (key) => {
       setSpot(key);
       localStorage.setItem(storageKey(surah.id), key);
+      remember(READ_DAYS, todayKey()); // private history for your profile
       if (circleId) saveProgress(circleId, key).catch(() => {});
     },
     [circleId, surah.id]
@@ -91,7 +93,10 @@ export default function Reader({ surah, verses }) {
     if (tab !== "tafsir" || tafsirs[verse.key]) return;
     fetch(`/api/tafsir?key=${verse.key}`)
       .then((r) => r.json())
-      .then((data) => setTafsirs((t) => ({ ...t, [verse.key]: data })))
+      .then((data) => {
+        setTafsirs((t) => ({ ...t, [verse.key]: data }));
+        if (data.covers) remember(TAFSIR_SEEN, data.covers);
+      })
       .catch(() => setTafsirs((t) => ({ ...t, [verse.key]: { error: "Couldn't load the tafsir." } })));
   }, [tab, verse.key, tafsirs]);
 
@@ -110,6 +115,7 @@ export default function Reader({ surah, verses }) {
   async function finish() {
     setSpot(verse.key);
     localStorage.setItem(storageKey(surah.id), verse.key);
+    remember(READ_DAYS, todayKey());
     if (circleId) await saveProgress(circleId, verse.key).catch(() => {});
     router.push("/");
   }

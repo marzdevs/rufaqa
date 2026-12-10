@@ -110,7 +110,7 @@ export async function loadReflections(circleId) {
   const [refl, members] = await Promise.all([
     supabase
       .from("reflections")
-      .select("id, user_id, verse_key, body, created_at")
+      .select("id, user_id, verse_key, title, body, created_at")
       .eq("circle_id", circleId)
       .order("created_at", { ascending: false })
       .limit(100),
@@ -140,11 +140,11 @@ export async function loadReflections(circleId) {
   });
 }
 
-export async function postReflection(circleId, verseKey, body) {
+export async function postReflection(circleId, verseKey, body, title = null) {
   const user = await ensureUser();
   const { error } = await supabase
     .from("reflections")
-    .insert({ circle_id: circleId, user_id: user.id, verse_key: verseKey, body: body.trim() });
+    .insert({ circle_id: circleId, user_id: user.id, verse_key: verseKey, title: title?.trim() || null, body: body.trim() });
   if (error) throw error;
 }
 
@@ -172,16 +172,18 @@ export async function saveJournalEntry({ circleId = null, verseKey = null, title
   if (error) throw error;
 }
 
-// Your own journal entries, newest first.
+// Your journal = your private notes + everything you shared with your circle, newest first.
 export async function loadMyJournal() {
   const user = await ensureUser();
-  const { data, error } = await supabase
-    .from("journal_entries")
-    .select("id, circle_id, verse_key, title, body, visibility, created_at")
-    .eq("user_id", user.id)
-    .order("created_at", { ascending: false });
-  if (error) throw error;
-  return data;
+  const [notes, shared] = await Promise.all([
+    supabase.from("journal_entries").select("id, verse_key, title, body, visibility, created_at").eq("user_id", user.id),
+    supabase.from("reflections").select("id, verse_key, title, body, created_at").eq("user_id", user.id),
+  ]);
+  if (notes.error || shared.error) throw notes.error || shared.error;
+  return [
+    ...notes.data.map((n) => ({ ...n, kind: "note" })),
+    ...shared.data.map((r) => ({ ...r, kind: "reflection", visibility: "circle" })),
+  ].sort((a, b) => b.created_at.localeCompare(a.created_at));
 }
 
 export async function deleteJournalEntry(id) {
