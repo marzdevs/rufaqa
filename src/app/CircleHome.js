@@ -5,6 +5,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import BottomNav from "./BottomNav";
 import { loadCircle, loadReflections, leaveCurrentCircle, timeAgo } from "@/lib/circle";
 import { PORTION } from "@/lib/portion";
 
@@ -59,7 +60,11 @@ export default function CircleHome({ circleId, onLeave }) {
   if (error) {
     return (
       <div className="flex flex-col gap-3">
-        <p className="text-sm text-coral">Couldn&apos;t load your circle: {error}</p>
+        <p className="text-sm text-coral">
+          {error.includes("JSON object requested")
+            ? "This circle isn't available anymore. Start or join another one."
+            : `Couldn't load your circle: ${error}`}
+        </p>
         <button onClick={leave} className="min-h-11 rounded-full border border-line font-bold text-teal">
           Back to start
         </button>
@@ -78,7 +83,8 @@ export default function CircleHome({ circleId, onLeave }) {
   const lastKey = `${PORTION.chapter}:${PORTION.to}`;
 
   return (
-    <main className="flex flex-col">
+    <main className="flex flex-col pb-24">
+      <BottomNav active="/" />
       <div className="flex items-center justify-between">
         <div className="flex min-w-0 items-center gap-2.5">
           <div className="flex">

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import BottomNav from "../BottomNav";
 import { getCurrentCircleId, loadReflections, postReflection } from "@/lib/circle";
 import { PORTION } from "@/lib/portion";
 import ReflectionCard from "../ReflectionCard";
@@ -54,7 +55,8 @@ export default function CircleTalk() {
   }
 
   return (
-    <main className="flex flex-col">
+    <main className="flex flex-col pb-24">
+      <BottomNav active="/" />
       <Link
         href="/"
         aria-label="Back to circle"
