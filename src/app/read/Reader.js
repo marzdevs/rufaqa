@@ -1,30 +1,78 @@
 "use client";
 
 // The interactive part of the reader: which ayah you're on, the Meaning/Tafsir tabs, next/previous.
-// Tonight your spot is saved in this browser (localStorage). Friday it moves to Supabase
-// so your circle can see it on the reading track.
+// Your spot = the last ayah you finished. It's saved to your circle (Supabase) so friends see it
+// on the reading track, and in this browser as a backup.
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { getCurrentCircleId, loadCircle, saveProgress } from "@/lib/circle";
 
 const storageKey = (chapter) => `rufaqa:spot:${chapter}`;
+const HEARTBEAT_MS = 2 * 60 * 1000; // keeps you "Reading now" for your circle while the reader is open
 
 export default function Reader({ surah, verses }) {
   const [index, setIndex] = useState(0);
   const [tab, setTab] = useState("meaning");
   const [tafsirs, setTafsirs] = useState({}); // verse key -> { name, covers, paragraphs } or { error }
+  const [circleId, setCircleId] = useState(null);
+  const [spot, setSpot] = useState(null); // last ayah finished, e.g. "67:3"
+  const [readingWith, setReadingWith] = useState([]); // friends reading right now
+  const router = useRouter();
 
   const verse = verses[index];
   const isLast = index === verses.length - 1;
   const total = verses.length;
 
-  // On first load, jump back to where you stopped last time.
+  // Open at the ayah after your spot: from your circle if you're in one, else from this browser.
   useEffect(() => {
-    const saved = localStorage.getItem(storageKey(surah.id));
-    const i = verses.findIndex((v) => v.key === saved);
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- reading localStorage is only possible after mount
-    if (i > 0) setIndex(i);
+    const openAfter = (key) => {
+      const i = verses.findIndex((v) => v.key === key);
+      if (i >= 0) {
+        setSpot(key);
+        setIndex(Math.min(i + 1, verses.length - 1));
+      }
+    };
+    const id = getCurrentCircleId();
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- localStorage is only readable after mount
+    setCircleId(id);
+    const local = localStorage.getItem(storageKey(surah.id));
+    if (!id) return openAfter(local);
+    loadCircle(id)
+      .then(({ members }) => openAfter(members.find((m) => m.isMe)?.verseKey ?? local))
+      .catch(() => openAfter(local));
   }, [surah.id, verses]);
+
+  // Every 20 seconds: who else is reading right now?
+  useEffect(() => {
+    if (!circleId) return;
+    const check = () =>
+      loadCircle(circleId)
+        .then(({ members }) => setReadingWith(members.filter((m) => !m.isMe && m.status === "Reading now")))
+        .catch(() => {});
+    check();
+    const timer = setInterval(check, 20_000);
+    return () => clearInterval(timer);
+  }, [circleId]);
+
+  // Heartbeat: while the reader is open and visible, refresh your spot so you show as "Reading now".
+  useEffect(() => {
+    if (!circleId || !spot) return;
+    const timer = setInterval(() => {
+      if (document.visibilityState === "visible") saveProgress(circleId, spot).catch(() => {});
+    }, HEARTBEAT_MS);
+    return () => clearInterval(timer);
+  }, [circleId, spot]);
+
+  const markRead = useCallback(
+    (key) => {
+      setSpot(key);
+      localStorage.setItem(storageKey(surah.id), key);
+      if (circleId) saveProgress(circleId, key).catch(() => {});
+    },
+    [circleId, surah.id]
+  );
 
   // Load the tafsir only when someone opens the Tafsir tab (passages are long).
   useEffect(() => {
@@ -37,8 +85,19 @@ export default function Reader({ surah, verses }) {
 
   function goTo(i) {
     setIndex(i);
-    localStorage.setItem(storageKey(surah.id), verses[i].key);
     window.scrollTo({ top: 0 });
+  }
+
+  function next() {
+    markRead(verse.key);
+    goTo(index + 1);
+  }
+
+  async function finish() {
+    setSpot(verse.key);
+    localStorage.setItem(storageKey(surah.id), verse.key);
+    if (circleId) await saveProgress(circleId, verse.key).catch(() => {});
+    router.push("/");
   }
 
   const tafsir = tafsirs[verse.key];
@@ -48,11 +107,17 @@ export default function Reader({ surah, verses }) {
       <div className="flex items-center justify-between">
         <Link
           href="/"
-          aria-label="Back to home"
+          aria-label="Back to circle"
           className="flex h-11 w-11 items-center justify-center rounded-full border border-line bg-white text-teal"
         >
           <Chevron />
         </Link>
+        {readingWith.length > 0 && (
+          <span className="flex items-center gap-1.5 rounded-full bg-[#E3F0EE] px-3 py-[7px] text-xs font-semibold text-teal">
+            <span className="h-2 w-2 rounded-full bg-[#2FAF7A]" />
+            {readingWith.map((m) => m.name).join(", ")} {readingWith.length > 1 ? "are" : "is"} reading with you
+          </span>
+        )}
       </div>
 
       <div className="mt-3.5 flex items-baseline justify-between">
@@ -136,22 +201,21 @@ export default function Reader({ surah, verses }) {
           <Chevron />
         </button>
         {isLast ? (
-          <Link
-            href="/"
-            className="flex min-h-14 items-center justify-center rounded-full bg-teal text-base font-bold text-white"
-          >
-            Finished today&apos;s portion
-          </Link>
+          <button onClick={finish} className="min-h-14 rounded-full bg-teal text-base font-bold text-white">
+            Done · finish today&apos;s portion
+          </button>
         ) : (
           <button
-            onClick={() => goTo(index + 1)}
+            onClick={next}
             className="min-h-14 rounded-full bg-teal text-base font-bold text-white"
           >
             Read · next ayah
           </button>
         )}
       </div>
-      <span className="mt-2 text-center text-xs text-[#6B7C80]">Your spot is saved as you go</span>
+      <span className="mt-2 text-center text-xs text-[#6B7C80]">
+        {circleId ? "Your spot updates for your circle as you go" : "Your spot is saved as you go"}
+      </span>
     </main>
   );
 }

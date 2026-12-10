@@ -1,0 +1,23 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { supabase } from "@/lib/supabase";
+import { getCurrentCircleId } from "@/lib/circle";
+import Welcome from "./Welcome";
+import CircleHome from "./CircleHome";
+
+export default function HomeApp() {
+  const [circleId, setCircleId] = useState(undefined); // undefined = still checking
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- localStorage is only readable after mount
+    setCircleId(getCurrentCircleId());
+  }, []);
+
+  if (!supabase) {
+    return <p className="text-sm text-coral">Supabase isn&apos;t set up yet: add the NEXT_PUBLIC_SUPABASE_* values.</p>;
+  }
+  if (circleId === undefined) return <p className="text-sm text-muted">Loading…</p>;
+  if (!circleId) return <Welcome onJoined={setCircleId} />;
+  return <CircleHome circleId={circleId} onLeave={() => setCircleId(null)} />;
+}
