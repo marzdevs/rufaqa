@@ -5,7 +5,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { loadCircle, leaveCurrentCircle, timeAgo } from "@/lib/circle";
+import { loadCircle, loadReflections, leaveCurrentCircle, timeAgo } from "@/lib/circle";
 import { PORTION } from "@/lib/portion";
 
 const STATUS_STYLE = {
@@ -19,6 +19,7 @@ export default function CircleHome({ circleId, onLeave }) {
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
   const [copied, setCopied] = useState(false);
+  const [talkCount, setTalkCount] = useState(null);
 
   const refresh = useCallback(() => {
     loadCircle(circleId)
@@ -27,6 +28,9 @@ export default function CircleHome({ circleId, onLeave }) {
         setError(null);
       })
       .catch((err) => setError(err.message));
+    loadReflections(circleId)
+      .then((r) => setTalkCount(r.length))
+      .catch(() => {});
   }, [circleId]);
 
   useEffect(() => {
@@ -126,6 +130,21 @@ export default function CircleHome({ circleId, onLeave }) {
           </div>
         )}
       </section>
+
+      <Link
+        href="/talk"
+        className="mt-3 flex min-h-14 items-center justify-between rounded-[18px] border border-line bg-white px-4"
+      >
+        <span className="flex flex-col">
+          <span className="text-sm font-bold">Circle talk</span>
+          <span className="text-xs text-muted">
+            {talkCount === null ? "Reflections from your circle" : talkCount === 0 ? "No reflections yet" : `${talkCount} ${talkCount === 1 ? "reflection" : "reflections"} from your circle`}
+          </span>
+        </span>
+        <span aria-hidden="true" className="text-teal">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 18l6-6-6-6" /></svg>
+        </span>
+      </Link>
 
       <div className="mt-4 flex items-baseline justify-between gap-2">
         <span className="text-[11px] font-bold uppercase tracking-[0.1em] text-muted">Where everyone is</span>

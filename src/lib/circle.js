@@ -101,3 +101,72 @@ export function timeAgo(iso) {
   if (hr < 24) return `${hr} hr ago`;
   return hr < 48 ? "yesterday" : `${Math.round(hr / 24)} days ago`;
 }
+
+// ---------- Reflections ----------
+
+// All reflections in the circle (newest first), with author, "Benefited" count and whether you benefited.
+export async function loadReflections(circleId) {
+  const user = await ensureUser();
+  const [refl, members] = await Promise.all([
+    supabase
+      .from("reflections")
+      .select("id, user_id, verse_key, body, created_at")
+      .eq("circle_id", circleId)
+      .order("created_at", { ascending: false })
+      .limit(100),
+    supabase.from("circle_members").select("user_id, display_name").eq("circle_id", circleId),
+  ]);
+  if (refl.error || members.error) throw refl.error || members.error;
+
+  const ids = refl.data.map((r) => r.id);
+  const benefits = ids.length
+    ? await supabase.from("reflection_benefits").select("reflection_id, user_id").in("reflection_id", ids)
+    : { data: [] };
+  if (benefits.error) throw benefits.error;
+
+  const names = Object.fromEntries(members.data.map((m) => [m.user_id, m.display_name]));
+  return refl.data.map((r) => {
+    const mine = benefits.data.filter((b) => b.reflection_id === r.id);
+    const name = names[r.user_id] ?? "Former member";
+    return {
+      ...r,
+      name,
+      isMe: r.user_id === user.id,
+      initial: name.charAt(0).toUpperCase(),
+      color: colorFor(r.user_id),
+      benefited: mine.length,
+      iBenefited: mine.some((b) => b.user_id === user.id),
+    };
+  });
+}
+
+export async function postReflection(circleId, verseKey, body) {
+  const user = await ensureUser();
+  const { error } = await supabase
+    .from("reflections")
+    .insert({ circle_id: circleId, user_id: user.id, verse_key: verseKey, body: body.trim() });
+  if (error) throw error;
+}
+
+export async function deleteReflection(id) {
+  const { error } = await supabase.from("reflections").delete().eq("id", id);
+  if (error) throw error;
+}
+
+export async function setBenefited(reflectionId, on) {
+  const user = await ensureUser();
+  const { error } = on
+    ? await supabase.from("reflection_benefits").insert({ reflection_id: reflectionId, user_id: user.id })
+    : await supabase.from("reflection_benefits").delete().eq("reflection_id", reflectionId).eq("user_id", user.id);
+  if (error && error.code !== "23505") throw error; // 23505 = already benefited (double tap)
+}
+
+// ---------- Journal ----------
+
+export async function saveJournalEntry({ circleId = null, verseKey = null, title = null, body, visibility = "private" }) {
+  const user = await ensureUser();
+  const { error } = await supabase
+    .from("journal_entries")
+    .insert({ user_id: user.id, circle_id: circleId, verse_key: verseKey, title, body: body.trim(), visibility });
+  if (error) throw error;
+}
