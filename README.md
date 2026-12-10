@@ -22,7 +22,7 @@ The demo circle ("Sisters' circle") reads Juz 29 and is seeded with four simulat
 
 Also included:
 
-- **Your color.** When you join, you pick one of 16 colors (8 light, 8 deep). Each color belongs to one person per circle; if yours is taken you get its other shade. With your name it's how your circle sees you: on the track, avatars, reflections and the calendar. Change it any time from Circle home.
+- **Your color.** When you join, you pick one of 16 colors (8 light, 8 deep). Each color belongs to one person per circle; if yours is taken you get its other shade. With your name it's how your circle sees you: on the track, avatars, reflections and the calendar. Change it any time under Settings on your profile (tap your avatar at the top of Circle home).
 - **Reading calendar.** A month view of the circle: each day shows who read and, when you tap it, how many ayat and from where to where. Listed A to Z, with no totals race.
 - **Host controls.** Whoever made the circle can remove someone who wasn't invited (they're blocked from rejoining) and make a new invite code so the old one stops working. Enforced in the database.
 - **Change the juz together.** Anyone can suggest a juz; it changes when 2 people agree. Each person then chooses to move with their companions or finish their current juz first.

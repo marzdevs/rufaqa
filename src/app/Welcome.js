@@ -101,7 +101,7 @@ export default function Welcome({ onJoined }) {
           )}
         </span>
         <ColorPicker value={color} onChange={setColor} />
-        <span className="text-xs text-muted">Your circle sees you by your name and this color. If someone already has it, you get its other shade. You can change it later.</span>
+        <span className="text-xs text-muted">Your circle sees you by your name and this color. If someone already has it, you get its other shade. Change it any time in your profile.</span>
       </div>
 
       <button
