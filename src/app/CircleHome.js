@@ -198,6 +198,19 @@ export default function CircleHome({ circleId, onLeave }) {
         </span>
       </Link>
 
+      <Link
+        href="/calendar"
+        className="mt-2 flex min-h-14 items-center justify-between rounded-[18px] border border-line bg-card px-4"
+      >
+        <span className="flex flex-col">
+          <span className="text-sm font-bold">Reading calendar</span>
+          <span className="text-xs text-muted">Who read each day, and how much</span>
+        </span>
+        <span aria-hidden="true" className="text-teal">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 18l6-6-6-6" /></svg>
+        </span>
+      </Link>
+
       <div className="mt-4 flex items-baseline justify-between gap-2">
         <span className="font-serif text-[17px] font-semibold text-ink">Where everyone is</span>
         {data.isHost && (
