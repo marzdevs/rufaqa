@@ -12,7 +12,7 @@ Built for **BuildGood, the Ramadan Global Buildathon** (Quran track), December 2
 - **No sign-in needed.** Type your name and tap **Try the demo circle**.
 - Best on a phone. On a laptop the app shows as a phone-width column.
 
-The demo circle ("Sisters' circle") reads Juz 29 and is seeded with four simulated members: Aisha and Sara have finished Juz 29 and moved on to Juz 30, Huda is reading in Juz 29, and Noor hasn't started. Small scheduled jobs keep Huda "reading now" and Sara "here now", so the live features are visible at any time of day. Visitors are cleared from the demo 6 hours after their last activity. Everything you do in the demo is real: your spot, your reflections and your Benefited marks are saved for the circle.
+The demo circle ("Sisters' circle") reads Juz 29 and is seeded with four simulated members: Aisha and Sara have finished Juz 29 and moved on to Juz 30, Huda is reading in Juz 29, and Noor hasn't started. Small scheduled jobs keep Huda "reading now" and Sara "here now", so the live features are visible at any time of day. Visitors are cleared from the demo 6 hours after their last activity. Sara always has an open suggestion to move the demo to Juz 30: tap **Agree** to see the circle change juz together. The demo goes back to Juz 29 about 10 minutes later. Everything you do in the demo is real: your spot, your reflections and your Benefited marks are saved for the circle.
 
 ## What makes it different
 
@@ -22,6 +22,7 @@ The demo circle ("Sisters' circle") reads Juz 29 and is seeded with four simulat
 
 Also included:
 
+- **Change the juz together.** Anyone can suggest a juz; it changes when 2 people agree. Each person then chooses to move with their companions or finish their current juz first.
 - **The whole Quran.** The Read tab lists all 30 juz and all 114 surahs (with search). Any of them opens in the same one-ayah-at-a-time reader with translation and tafsir.
 - **Journal.** Notes linked to any ayah of the Quran (with its Arabic and translation), or free notes, with search and filters. Private by default, or shared with your circle.
 - **My day (private).** Your juz progress, five daily prayers, tahajjud, water glasses and a du'a list.
@@ -90,6 +91,7 @@ scripts/seed-demo.mjs       Creates the demo circle
    3. `supabase/04_reflection_titles.sql`
    4. `supabase/06_presence.sql`
    5. `supabase/07_juz.sql`
+   6. `supabase/08_juz_vote.sql`
 4. In Supabase, turn on **Authentication → Sign In / Providers → Allow anonymous sign-ins**.
 5. Copy `.env.example` to `.env.local` and fill in:
    - `QF_CLIENT_ID`, `QF_CLIENT_SECRET`, `QF_ENV=production` (server only)
@@ -97,7 +99,7 @@ scripts/seed-demo.mjs       Creates the demo circle
 6. Run `npm run dev` and open http://localhost:3000.
 7. Optional, for the demo circle:
    1. Run `node --env-file=.env.local scripts/seed-demo.mjs` and run the SQL line it prints.
-   2. Run `supabase/demo-reflections.sql`, `supabase/03_demo_keep_alive.sql` and `supabase/05_demo_visitors.sql` in the SQL Editor, then run `supabase/06_presence.sql` and `supabase/07_juz.sql` again so the demo moves to Juz 29.
+   2. Run `supabase/demo-reflections.sql`, `supabase/03_demo_keep_alive.sql` and `supabase/05_demo_visitors.sql` in the SQL Editor, then run `supabase/06_presence.sql` and `supabase/07_juz.sql` again so the demo moves to Juz 29, and finally `supabase/09_demo_vote.sql`.
 
 To deploy, import the repository at [vercel.com](https://vercel.com) and add the same environment variables.
 
