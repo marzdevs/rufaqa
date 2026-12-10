@@ -24,7 +24,11 @@ export async function createCircle(circleName, myName, startJuz = 1) {
 export async function joinCircle(code, myName) {
   await ensureUser();
   const { data, error } = await supabase.rpc("join_circle", { code, member_name: myName });
-  if (error) throw new Error(error.message.includes("No circle") ? "No circle with that code. Check it and try again." : error.message);
+  if (error) {
+    if (error.message.includes("No circle")) throw new Error("No circle with that code. Check it and try again.");
+    if (error.message.includes("can't join")) throw new Error("You can't join this circle. Ask the person who invited you.");
+    throw new Error(error.message);
+  }
   setCurrentCircleId(data);
   return data;
 }
@@ -34,7 +38,7 @@ export async function joinCircle(code, myName) {
 export async function loadCircle(circleId) {
   const user = await ensureUser();
   const [circle, members, progress, finishes, index] = await Promise.all([
-    supabase.from("circles").select("id, name, invite_code, juz").eq("id", circleId).maybeSingle(),
+    supabase.from("circles").select("id, name, invite_code, juz, created_by").eq("id", circleId).maybeSingle(),
     supabase.from("circle_members").select("user_id, display_name, joined_at").eq("circle_id", circleId).order("joined_at"),
     supabase.from("progress").select("user_id, verse_key, juz, updated_at").eq("circle_id", circleId),
     supabase.from("juz_finishes").select("user_id, juz, finished_at").eq("circle_id", circleId).order("finished_at"),
@@ -69,7 +73,9 @@ export async function loadCircle(circleId) {
   );
   list.sort((a, b) => b.reach - a.reach);
   const proposal = await loadProposal(circleId, list);
-  return { circle: circle.data, me: user.id, members: list, index, proposal };
+  // The host is whoever made the circle: they can remove members and make a new invite code.
+  const isHost = circle.data.created_by === user.id && circle.data.invite_code !== DEMO_CODE;
+  return { circle: circle.data, me: user.id, members: list, index, proposal, isHost };
 }
 
 // ---------- Changing the circle's juz together ----------
@@ -124,6 +130,21 @@ export async function moveToJuz(circleId, juz) {
 }
 
 // Tell your circle you have the app open. Errors are ignored: presence is a nice extra.
+// Host only (checked in the database too): remove a member and block them from rejoining this circle.
+export async function removeMember(circleId, userId) {
+  await ensureUser();
+  const { error } = await supabase.rpc("remove_member", { c: circleId, member: userId });
+  if (error) throw new Error(error.message);
+}
+
+// Host only: a fresh invite code. The old one stops working.
+export async function newInviteCode(circleId) {
+  await ensureUser();
+  const { data, error } = await supabase.rpc("new_invite_code", { c: circleId });
+  if (error) throw new Error(error.message);
+  return data;
+}
+
 export async function touchPresence(circleId) {
   await ensureUser();
   await supabase.rpc("touch_presence", { c: circleId });

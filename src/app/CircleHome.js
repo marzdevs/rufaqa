@@ -17,6 +17,8 @@ import {
   leaveCurrentCircle,
   moveToJuz,
   proposeJuz,
+  newInviteCode,
+  removeMember,
   timeAgo,
 } from "@/lib/circle";
 import { juzLabel } from "@/lib/quranIndex";
@@ -33,6 +35,11 @@ export default function CircleHome({ circleId, onLeave }) {
   const [error, setError] = useState(null);
   const [copied, setCopied] = useState(false);
   const [talkCount, setTalkCount] = useState(null);
+  // Host tools: "Manage" shows Remove on each member and a "New code" button.
+  const [managing, setManaging] = useState(false);
+  const [confirming, setConfirming] = useState(null); // the member we're asking about
+  const [hostBusy, setHostBusy] = useState(false);
+  const [hostNote, setHostNote] = useState(null);
 
   const refresh = useCallback(() => {
     loadCircle(circleId)
@@ -193,6 +200,18 @@ export default function CircleHome({ circleId, onLeave }) {
 
       <div className="mt-4 flex items-baseline justify-between gap-2">
         <span className="font-serif text-[17px] font-semibold text-ink">Where everyone is</span>
+        {data.isHost && (
+          <button
+            onClick={() => {
+              setManaging(!managing);
+              setConfirming(null);
+              setHostNote(null);
+            }}
+            className="min-h-9 px-1 text-xs font-semibold text-teal underline-offset-2 hover:underline"
+          >
+            {managing ? "Done" : "Manage"}
+          </button>
+        )}
       </div>
 
       <ul className="mt-2 flex flex-col rounded-[18px] border border-line bg-card px-3.5 py-1">
@@ -219,15 +238,93 @@ export default function CircleHome({ circleId, onLeave }) {
                 </span>
               )}
             </div>
+            {managing && !m.isMe ? (
+              <button
+                onClick={() => setConfirming(m)}
+                className="min-h-9 rounded-xl border border-line bg-sand px-3 text-xs font-semibold text-coral"
+              >
+                Remove
+              </button>
+            ) : (
             <div className="flex flex-col items-end gap-1">
               <span className={`whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-bold ${STATUS_STYLE[m.status]}`}>{m.status}</span>
               <span className="text-[11px] text-subtle">
                 Juz {m.juz} · {Math.floor((m.done / m.total) * 100)}%
               </span>
             </div>
+            )}
           </li>
         ))}
       </ul>
+
+      {managing && confirming && (
+        <div role="alertdialog" aria-label={`Remove ${confirming.name}?`} className="mt-3 flex flex-col gap-2.5 rounded-[18px] border border-coral/40 bg-card p-4">
+          <p className="text-sm font-semibold text-ink">Remove {confirming.name} from the circle?</p>
+          <p className="text-xs leading-normal text-body">
+            Their spot and their reflections in this circle are removed, and they can&apos;t rejoin from this account. To be
+            sure no one else gets in, make a new invite code below too.
+          </p>
+          <div className="flex gap-2">
+            <button
+              disabled={hostBusy}
+              onClick={async () => {
+                setHostBusy(true);
+                try {
+                  await removeMember(circle.id, confirming.id);
+                  setHostNote(`${confirming.name} was removed.`);
+                  setConfirming(null);
+                  refresh();
+                } catch (err) {
+                  setHostNote(err.message);
+                }
+                setHostBusy(false);
+              }}
+              className="min-h-11 flex-1 rounded-xl bg-coral text-sm font-bold text-white disabled:opacity-60"
+            >
+              {hostBusy ? "Removing" : "Remove"}
+            </button>
+            <button onClick={() => setConfirming(null)} className="min-h-11 flex-1 rounded-xl border border-line bg-sand text-sm font-semibold">
+              Cancel
+            </button>
+          </div>
+        </div>
+      )}
+
+      {managing && (
+        <div className="mt-3 flex flex-col gap-2 rounded-[18px] border border-line bg-card p-4">
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex flex-col">
+              <span className="text-sm font-semibold">
+                Invite code <span className="font-mono tracking-widest">{circle.invite_code}</span>
+              </span>
+              <span className="text-xs text-muted">A new code stops the old one working. Friends already here stay.</span>
+            </div>
+            <button
+              disabled={hostBusy}
+              onClick={async () => {
+                setHostBusy(true);
+                try {
+                  const code = await newInviteCode(circle.id);
+                  setHostNote(`New code: ${code}. Share it only with friends you invite.`);
+                  refresh();
+                } catch (err) {
+                  setHostNote(err.message);
+                }
+                setHostBusy(false);
+              }}
+              className="min-h-10 flex-shrink-0 rounded-xl bg-teal px-3 text-xs font-bold text-white disabled:opacity-60"
+            >
+              New code
+            </button>
+          </div>
+        </div>
+      )}
+
+      {managing && hostNote && (
+        <p role="status" className="mt-2 text-center text-xs text-body">
+          {hostNote}
+        </p>
+      )}
 
       {members.length === 1 && (
         <div className="mt-3 flex flex-col gap-2.5 rounded-[18px] border border-dashed border-teal/40 bg-tealsoft p-4">
