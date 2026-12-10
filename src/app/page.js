@@ -2,6 +2,7 @@
 // Tomorrow this becomes the focused reader; Friday it becomes Circle home.
 
 import { Suspense } from "react";
+import Link from "next/link";
 import { connection } from "next/server";
 import { getVerse } from "@/lib/quran";
 
@@ -61,6 +62,13 @@ export default function Home() {
           <VerseCard verseKey={SAMPLE.key} surah={SAMPLE.surah} />
         </Suspense>
       </section>
+
+      <Link
+        href="/read"
+        className="flex min-h-14 items-center justify-center rounded-full bg-teal text-base font-bold text-white"
+      >
+        Start reading · Al-Mulk 1–15
+      </Link>
     </main>
   );
 }

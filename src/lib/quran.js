@@ -100,3 +100,72 @@ export async function getVerse(verseKey, translationId = 20) {
   });
   return data.verse;
 }
+
+// All verses of one portion (e.g. 67:1-15), Arabic + translation, in one call.
+export async function getPortionVerses(chapter, from, to, translationId = 20) {
+  "use cache";
+  cacheLife("days");
+
+  const data = await contentApi(`/verses/by_chapter/${chapter}`, {
+    fields: "text_uthmani",
+    translations: String(translationId),
+    translation_fields: "resource_name",
+    per_page: "50",
+  });
+  return data.verses
+    .filter((v) => v.verse_number >= from && v.verse_number <= to)
+    .map((v) => ({
+      key: v.verse_key,
+      number: v.verse_number,
+      arabic: v.text_uthmani,
+      translation: cleanText(v.translations?.[0]?.text ?? ""),
+      translationName: v.translations?.[0]?.resource_name ?? "Translation",
+    }));
+}
+
+// Surah info: name, English meaning, number of verses.
+export async function getChapter(chapter) {
+  "use cache";
+  cacheLife("days");
+
+  const { chapter: c } = await contentApi(`/chapters/${chapter}`);
+  return { id: c.id, name: c.name_simple, meaning: c.translated_name?.name, versesCount: c.verses_count };
+}
+
+// Tafsir for one ayah. 169 = Ibn Kathir (Abridged), English.
+// Ibn Kathir often explains several ayat together, so we also return which ones this passage covers.
+export async function getTafsir(verseKey, tafsirId = 169) {
+  "use cache";
+  cacheLife("days");
+
+  const { tafsir } = await contentApi(`/tafsirs/${tafsirId}/by_ayah/${verseKey}`);
+  const keys = Object.keys(tafsir.verses ?? {});
+  return {
+    name: tafsir.resource_name,
+    covers: keys.length > 1 ? `${keys[0]}–${keys[keys.length - 1].split(":")[1]}` : verseKey,
+    paragraphs: htmlToParagraphs(tafsir.text ?? ""),
+  };
+}
+
+// The API returns small bits of HTML (footnote <sup> tags, <p>, <h2>). We show plain text only.
+function cleanText(html) {
+  return decode(html.replace(/<sup[^>]*>.*?<\/sup>/g, "").replace(/<[^>]+>/g, "")).trim();
+}
+
+function htmlToParagraphs(html) {
+  return html
+    .replace(/<\/(p|h\d|div|li)>|<br\s*\/?>/gi, "\n")
+    .split("\n")
+    .map(cleanText)
+    .filter(Boolean);
+}
+
+function decode(s) {
+  return s
+    .replace(/&nbsp;/g, " ")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;|&apos;/g, "'")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&amp;/g, "&");
+}
