@@ -1,36 +1,42 @@
 "use client";
 
-// Pick your color: one swatch per palette color. `taken` (optional) shows who in the circle already has it.
+// Pick your color: light shades on the first row, deep shades below.
+// `taken` (optional) maps a color id to the name of who has it in this circle: those swatches are locked
+// and show that person's initial, because each color belongs to one person per circle.
 import { MEMBER_COLORS } from "@/lib/colors";
 
 export default function ColorPicker({ value, onChange, taken = {}, label = "Your color" }) {
   return (
-    <div role="radiogroup" aria-label={label} className="grid grid-cols-8 gap-1.5">
+    <div role="radiogroup" aria-label={label} className="grid grid-cols-8 gap-x-1.5 gap-y-1">
       {MEMBER_COLORS.map((c) => {
         const on = value === c.id;
-        const others = taken[c.id] ?? [];
+        const owner = on ? null : taken[c.id];
         return (
           <button
             key={c.id}
             type="button"
             role="radio"
             aria-checked={on}
-            aria-label={others.length ? `${c.name}, also ${others.join(", ")}` : c.name}
+            aria-label={owner ? `${c.name}, taken by ${owner}` : c.name}
+            disabled={Boolean(owner)}
             onClick={() => onChange(c.id)}
-            className="flex min-h-11 flex-col items-center justify-center gap-0.5"
+            className="flex min-h-11 items-center justify-center"
           >
             <span
-              className="flex h-8 w-8 items-center justify-center rounded-full"
-              style={{ background: c.soft, boxShadow: on ? `0 0 0 2px var(--card), 0 0 0 4px ${c.strong}` : `inset 0 0 0 1.5px ${c.strong}` }}
+              className={`flex h-8 w-8 items-center justify-center rounded-full text-[11px] font-bold ${owner ? "opacity-45" : ""}`}
+              style={{
+                background: c.soft,
+                color: c.strong,
+                boxShadow: on ? `0 0 0 2px var(--card), 0 0 0 4px ${c.strong}` : `inset 0 0 0 1.5px ${c.strong}`,
+              }}
             >
-              {on && (
-                <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke={c.strong} strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round">
+              {on ? (
+                <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M5 12.5l4.5 4.5L19 7.5" />
                 </svg>
-              )}
-            </span>
-            <span aria-hidden="true" className="h-3 text-[9px] font-semibold leading-3 text-subtle">
-              {others.length ? others.map((n) => n.charAt(0)).join("") : ""}
+              ) : owner ? (
+                <span aria-hidden="true">{owner.charAt(0).toUpperCase()}</span>
+              ) : null}
             </span>
           </button>
         );

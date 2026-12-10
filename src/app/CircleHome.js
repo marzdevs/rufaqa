@@ -43,6 +43,7 @@ export default function CircleHome({ circleId, onLeave }) {
   const [hostBusy, setHostBusy] = useState(false);
   const [hostNote, setHostNote] = useState(null);
   const [pickingColor, setPickingColor] = useState(false);
+  const [colorNote, setColorNote] = useState(null);
 
   const refresh = useCallback(() => {
     loadCircle(circleId)
@@ -242,19 +243,21 @@ export default function CircleHome({ circleId, onLeave }) {
 
       {pickingColor && me && (
         <div className="mt-2 flex flex-col gap-1.5 rounded-[18px] border border-line bg-card p-3.5">
-          <span className="text-xs text-muted">Your color in {circle.name}. Letters show who else has one.</span>
+          <span className="text-xs text-muted">
+            Your color in {circle.name}. Each color is one person&apos;s, so colors with a letter are taken. Light
+            shades on top, deep shades below.
+          </span>
           <ColorPicker
             value={me.colorId}
-            taken={members.reduce((t, m) => {
-              if (!m.isMe) (t[m.colorId] ??= []).push(m.name);
-              return t;
-            }, {})}
+            taken={Object.fromEntries(members.filter((m) => !m.isMe).map((m) => [m.colorId, m.name]))}
             onChange={async (id) => {
               localStorage.setItem("rufaqa:color", id);
-              await setMyColor(circle.id, id).catch(() => {});
+              const got = await setMyColor(circle.id, id).catch(() => null);
+              setColorNote(got && got !== id ? "Someone took that color just now, so you got the closest free one." : null);
               refresh();
             }}
           />
+          {colorNote && <p role="status" className="text-xs text-body">{colorNote}</p>}
         </div>
       )}
 
