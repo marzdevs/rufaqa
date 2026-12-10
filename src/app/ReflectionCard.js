@@ -48,6 +48,7 @@ export default function ReflectionCard({ r, showVerse = true, onChange }) {
           </span>
         )}
       </div>
+      {r.title && <span className="text-[15px] font-bold">{r.title}</span>}
       <p className="whitespace-pre-line text-sm leading-normal text-[#2E4B52]">{r.body}</p>
       <div className="flex gap-2">
         <button

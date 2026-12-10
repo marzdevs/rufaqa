@@ -1,11 +1,11 @@
 "use client";
 
-// Your journal: notes linked to an ayah or free notes. Private by default; you can share one with your circle.
-// "Just me" reflections from the reader land here too.
+// Your journal: notes linked to an ayah or free notes. Private by default.
+// "Share with my circle" posts the note as a circle reflection (Circle talk, pinned to its ayah),
+// and it stays listed here as "Shared with circle". Reflections from the reader show here too.
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { deleteJournalEntry, getCurrentCircleId, loadMyJournal, saveJournalEntry } from "@/lib/circle";
-import { PORTION } from "@/lib/portion";
+import { deleteJournalEntry, deleteReflection, getCurrentCircleId, loadMyJournal, postReflection, saveJournalEntry } from "@/lib/circle";
 import BottomNav from "../BottomNav";
 
 const FILTERS = [
@@ -14,7 +14,8 @@ const FILTERS = [
   ["free", "Free notes"],
 ];
 
-export default function Journal() {
+export default function Journal({ verses }) {
+  const byKey = useMemo(() => Object.fromEntries(verses.map((v) => [v.key, v])), [verses]);
   const [entries, setEntries] = useState(null);
   const [error, setError] = useState(null);
   const [query, setQuery] = useState("");
@@ -43,9 +44,12 @@ export default function Journal() {
     );
   }, [entries, query, filter]);
 
-  async function remove(id) {
-    if (!confirm("Delete this journal entry? This can't be undone.")) return;
-    await deleteJournalEntry(id).catch((err) => setError(err.message));
+  async function remove(entry) {
+    const msg = entry.kind === "reflection"
+      ? "Delete this reflection? Your circle won't see it anymore."
+      : "Delete this journal entry? This can't be undone.";
+    if (!confirm(msg)) return;
+    await (entry.kind === "reflection" ? deleteReflection(entry.id) : deleteJournalEntry(entry.id)).catch((err) => setError(err.message));
     refresh();
   }
 
@@ -68,6 +72,8 @@ export default function Journal() {
 
       {writing && (
         <NewEntry
+          verses={verses}
+          byKey={byKey}
           circleId={circleId}
           onCancel={() => setWriting(false)}
           onSaved={() => {
@@ -120,7 +126,7 @@ export default function Journal() {
           </p>
         ) : (
           shown.map((e) => (
-            <article key={e.id} className="flex flex-col gap-1.5 rounded-[18px] border border-line bg-white px-4 py-3.5">
+            <article key={`${e.kind}-${e.id}`} className="flex flex-col gap-1.5 rounded-[18px] border border-line bg-white px-4 py-3.5">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xs text-[#6B7C80]">{formatDate(e.created_at)}</span>
                 <span
@@ -132,10 +138,11 @@ export default function Journal() {
                 </span>
               </div>
               {e.title && <span className="text-base font-bold">{e.title}</span>}
+              {byKey[e.verse_key] && <AyahPreview verse={byKey[e.verse_key]} compact />}
               <p className="whitespace-pre-line text-[13px] leading-normal text-[#2E4B52]">{e.body}</p>
               <div className="flex items-center justify-between">
-                <span className="text-[11px] text-[#6B7C80]">{e.visibility === "circle" ? "Shared with circle" : "Private"}</span>
-                <button onClick={() => remove(e.id)} className="min-h-9 px-2 text-[11px] font-semibold text-muted underline">
+                <span className="text-[11px] text-[#6B7C80]">{e.kind === "reflection" ? "Shared with circle · in Circle talk" : "Private"}</span>
+                <button onClick={() => remove(e)} className="min-h-9 px-2 text-[11px] font-semibold text-muted underline">
                   Delete
                 </button>
               </div>
@@ -147,27 +154,21 @@ export default function Journal() {
   );
 }
 
-function NewEntry({ circleId, onCancel, onSaved }) {
+function NewEntry({ verses, byKey, circleId, onCancel, onSaved }) {
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
   const [verseKey, setVerseKey] = useState("");
   const [shared, setShared] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
-  const ayat = Array.from({ length: PORTION.to - PORTION.from + 1 }, (_, i) => `${PORTION.chapter}:${PORTION.from + i}`);
 
   async function save(e) {
     e.preventDefault();
     if (!body.trim()) return setError("Write something first.");
     setBusy(true);
     try {
-      await saveJournalEntry({
-        circleId,
-        verseKey: verseKey || null,
-        title: title.trim() || null,
-        body,
-        visibility: shared && circleId ? "circle" : "private",
-      });
+      if (shared && circleId) await postReflection(circleId, verseKey || null, body, title);
+      else await saveJournalEntry({ verseKey: verseKey || null, title: title.trim() || null, body, visibility: "private" });
       onSaved();
     } catch (err) {
       setError(err.message);
@@ -203,17 +204,18 @@ function NewEntry({ circleId, onCancel, onSaved }) {
           className="min-h-10 rounded-full border border-line bg-sand px-3 text-sm"
         >
           <option value="">None (free note)</option>
-          {ayat.map((k) => (
-            <option key={k} value={k}>
-              Al-Mulk {k}
+          {verses.map((v) => (
+            <option key={v.key} value={v.key}>
+              Al-Mulk {v.key}
             </option>
           ))}
         </select>
       </label>
+      {byKey[verseKey] && <AyahPreview verse={byKey[verseKey]} />}
       {circleId && (
         <label className="flex min-h-10 cursor-pointer items-center gap-2.5 text-sm">
           <input type="checkbox" checked={shared} onChange={(e) => setShared(e.target.checked)} className="h-5 w-5 accent-teal" />
-          Share this entry with my circle
+          Share with my circle (shows in Circle talk)
         </label>
       )}
       {error && <p role="alert" className="text-sm text-coral">{error}</p>}
@@ -235,4 +237,19 @@ function formatDate(iso) {
   if (days === 0) return "Today";
   if (days === 1) return "Yesterday";
   return d.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
+}
+
+// The linked ayah: Arabic, translation and citation, all from the Quran Foundation API.
+function AyahPreview({ verse, compact = false }) {
+  return (
+    <div className="flex flex-col gap-1.5 rounded-2xl bg-[#F4EFE7] px-3.5 py-3">
+      <p dir="rtl" lang="ar" className={`font-arabic text-right leading-[1.9] ${compact ? "text-lg" : "text-[22px]"}`}>
+        {verse.arabic}
+      </p>
+      {!compact && <p className="text-[13px] leading-normal text-[#2E4B52]">{verse.translation}</p>}
+      <span className="text-[11px] text-[#6B7C80]">
+        {verse.key} · {verse.translationName}
+      </span>
+    </div>
+  );
 }
