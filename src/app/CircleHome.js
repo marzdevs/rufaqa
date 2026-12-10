@@ -233,24 +233,40 @@ function Track({ members }) {
     <div role="img" aria-label={`Where each member stopped. ${label}`} className="relative mx-[13px] h-11">
       <div className="absolute inset-x-0 top-[30px] h-1.5 rounded-full bg-[#2A7A7E]" />
       <div className="absolute left-0 top-[30px] h-1.5 rounded-full bg-gold" style={{ width: `${me ? pct(me) : 0}%` }} />
-      {members.map((m) => {
-        // Several people at the same spot: step each extra one sideways (inward) so all initials show.
-        const sameSpotBefore = members.filter((o) => o.done === m.done && members.indexOf(o) < members.indexOf(m)).length;
-        const shift = sameSpotBefore * 16 * (m.done === m.total ? -1 : 1);
+      {spots(members).map(({ done, people }) => {
+        // One avatar per spot: you first, then whoever is reading now. The rest become a "+2" badge.
+        const lead = people.find((m) => m.isMe) ?? people.find((m) => m.status === "Reading now") ?? people[0];
+        const extra = people.length - 1;
         return (
-          <Avatar
-            key={m.id}
-            m={m}
-            size={26}
-            className={`absolute top-0 -translate-x-1/2 border-2 ${
-              m.status === "Reading now" ? "border-[#7CE0B0]" : m.isMe ? "border-white" : "border-teal"
-            } ${m.isMe ? "z-10" : ""}`}
-            style={{ left: `calc(${pct(m)}% + ${shift}px)` }}
-          />
+          <div
+            key={done}
+            className={`absolute top-0 -translate-x-1/2 ${lead.isMe ? "z-10" : ""}`}
+            style={{ left: `${(done / lead.total) * 100}%` }}
+          >
+            <Avatar
+              m={lead}
+              size={26}
+              className={`border-2 ${
+                lead.status === "Reading now" ? "border-[#7CE0B0]" : lead.isMe ? "border-white" : "border-teal"
+              }`}
+            />
+            {extra > 0 && (
+              <span className="absolute -right-2.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-white px-1 text-[9px] font-bold text-teal">
+                +{extra}
+              </span>
+            )}
+          </div>
         );
       })}
     </div>
   );
+}
+
+// Group members who stopped at the same ayah.
+function spots(members) {
+  const byDone = new Map();
+  for (const m of members) byDone.set(m.done, [...(byDone.get(m.done) ?? []), m]);
+  return [...byDone].map(([done, people]) => ({ done, people }));
 }
 
 function Avatar({ m, size, className = "", style }) {
