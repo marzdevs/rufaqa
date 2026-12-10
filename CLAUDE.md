@@ -1,0 +1,90 @@
+# Rufaqa — read, understand and reflect on the Quran together
+
+@AGENTS.md
+
+This file briefs Claude Code on the project. Read it fully at the start of every session.
+
+## The name
+- **Rufaqa** means "companions" (plural of rafiq): a circle of friends reading together.
+
+## Who I am and how to help me
+- I'm Marwa, a freelance web developer (React background, newer to Next.js and Supabase).
+- Teach step by step. Explain the **why** before the code, and give me a clear list of what changed and in which files.
+- Prefer small, working steps I can test in the browser over big rewrites.
+- Don't take control of my computer's apps; ask me for screenshots when you need to see something.
+
+## The hackathon (hard rules)
+- **BuildGood, the Ramadan Global Buildathon** (LaunchGood, with Replit). Quran track, judged by Quran Foundation.
+- **Deadline: Sunday Dec 13, 2026, 11:59 PM EST (10:59 PM my time, Central).** Aim to submit Sunday evening.
+- Submit: a **live public link**, a **way for judges to get in** (we use no login + a "Try the demo circle" button), a **demo video ≤ 4 min**, a short note, the **GitHub link**, and the tools used.
+- **Fresh project** started this week. Don't paste in old code from other projects.
+- **No changes after the deadline** until winners are announced (Vercel redeploys on every push, so stop pushing).
+- **No hidden instructions** aimed at the AI that screens projects, anywhere in code, README or site.
+- **Quran text, translations and tafsir come only from the Quran Foundation API**, never from AI or other sites. Always show the citation (surah:ayah, translation name). Never present AI text as religious explanation or rulings.
+- Credit everything in the README "Built with" section.
+
+## Quran track judging (Quran Foundation weights)
+- 30% community impact · 25% use of Quran Foundation APIs (Content API, Quran ID, user features) · 25% product quality · 20% innovation.
+- Content API (or the MCP server) is **required**. Quran ID and User APIs are optional but score points.
+- General BuildGood judging: Useful, Works, Clear demo, Creative, plus the track question. No points for code polish.
+
+## What Rufaqa is
+A small private circle of friends reads the same daily Quran portion. Everyone can see where each person stopped, read one ayah at a time with translation and tafsir, pin reflections to verses for the circle, keep a journal, and keep a private "My day" page.
+
+**What makes it different (lead with these in the demo):**
+1. The shared **reading track**: everyone's spot on today's portion (e.g. "Stopped at 67:9").
+2. **Reflections pinned to each verse**, visible to your circle.
+3. **"Reading with you" right now** when a friend is reading at the same time.
+
+**What we deliberately don't do:** no global leaderboards, no points or gamification, no live audio/video (Quran Space does that), no AI answers about verses (Maani/Tazkiya do that). Prayers, tahajjud, du'a and meals are **private** and never shown to the circle.
+
+## Stack
+- **Next.js (App Router, JavaScript)** + Tailwind, deployed on **Vercel** (free).
+- **Supabase** (free): Postgres, **anonymous sign-in** (`supabase.auth.signInAnonymously()`), Row Level Security.
+- **Quran Foundation Content API**, called **only from server code** (`src/lib/quran.js`, API routes). The client secret must never reach the browser.
+- Optional later: **Quran ID** (OAuth2 + PKCE) as "Sign in to sync with Quran.com".
+- Private "My day" data (prayers, tahajjud, du'a, water, meals, morning check-in) lives in **localStorage** only.
+
+## Environment variables (see `.env.example`)
+- `QF_CLIENT_ID`, `QF_CLIENT_SECRET`, `QF_ENV` (`prelive` first, then `production`) — server only.
+- `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` — safe for the browser (RLS protects the data).
+- Never commit `.env.local`.
+
+## Data model
+See `supabase/schema.sql` (tables + RLS). Summary:
+- `circles` (name, invite_code, portion_start, portion_end)
+- `circle_members` (circle_id, user_id, display_name)
+- `progress` (user_id, circle_id, verse_key like `67:9`, updated_at) — one row per member per circle
+- `reflections` (circle_id, user_id, verse_key, body)
+- `journal_entries` (user_id, circle_id nullable, verse_key nullable, title, body, visibility `private` | `circle`)
+- "Reading now" = a member whose `progress.updated_at` is within the last 5 minutes.
+
+## Screens (designs: https://claude.ai/artifact/Mx2V9639BGvRdYcqkAFHUP — "Rufaqa (read together)" page)
+1. **Circle home** — circle name + avatars + Invite; teal hero card with today's portion and a reading track showing each member's initial at their spot; "Continue from 67:10"; "Where everyone is" list (stopping point, x/15, Finished / Reading / Reading now / Not started).
+2. **Focused reading** — one ayah per card, Meaning / Tafsir tabs, Arabic + translation + citation, "2 friends reflected here", bookmark, Reflect, big "Read · next ayah" button that updates progress.
+3. **Reflect** — prompt from the verse, text box, visibility (Just me / My circle / QuranReflect group later).
+4. **Circle talk** — today's reflections from the circle, "Benefited" and reply.
+5. **My day (private)** — 5 prayers, tahajjud toggle, du'a list, link to Iftar to suhoor.
+6. **Progress** — days read, reflections, 30-day grid, circle journey, private prayer count.
+7. **Iftar to suhoor (private)** — 8 water glasses, meal checklist, morning check-in (Tired / Okay / Energized), simple insight. Habits only: no calories or weight.
+8. **Journal** — entries list with search and filters, New entry (free notes or verse-linked).
+- Plus a first screen: enter your name → create a circle, join with a code, or **Try the demo circle**.
+
+## Design tokens
+- Background `#FAF7F2`, ink `#10343D`, teal `#0F5E63`, coral `#E07A5F`, gold `#E9B44C`, card `#FFFFFF` with border `#E6DED2`, muted text `#5F7377`.
+- Headings: **DM Serif Display**. Body: **Inter**. Arabic: **Amiri**, `dir="rtl"`.
+- Rounded cards (18–24px), pill buttons, min touch target 44px. Mobile-first; on desktop, center a ~430px column.
+- No emoji, no gradient washes, no 3D gems. Calm and flat.
+
+## Build plan (stop wherever time runs out; each step leaves a working app)
+1. **Wed night:** Next.js app runs, deployed to Vercel, `/api/verse` returns one verse from the Content API (prelive).
+2. **Thu:** focused reader for a portion (e.g. Al-Mulk 67:1–15): Arabic, translation, tafsir tab, next/previous.
+3. **Fri:** Supabase: anonymous sign-in with a name, create/join circle by invite code, save progress, Circle home with reading track.
+4. **Sat:** reflections on verses, journal, circle talk. Quran ID if Friday finished cleanly.
+5. **Sun:** My day + Iftar to suhoor (localStorage), seed the demo circle, polish, deploy, README, demo video, submit by evening, tag the commit, stop pushing.
+
+**Cut order if behind:** circle talk → Quran ID → journal → Progress screen. Never cut the reader and the reading track.
+
+## Demo / judges
+- "Try the demo circle" joins a seeded circle: 5 members at different verses, a few reflections, a 9-day streak.
+- Submission note: "No sign-in needed. Tap Try the demo circle."
