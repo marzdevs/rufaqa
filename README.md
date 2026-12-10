@@ -22,6 +22,7 @@ The demo circle ("Sisters' circle") reads Juz 29 and is seeded with four simulat
 
 Also included:
 
+- **Your color.** When you join, you pick a color. With your name it's how your circle sees you: on the track, avatars, reflections and the calendar. Change it any time from Circle home.
 - **Reading calendar.** A month view of the circle: each day shows who read and, when you tap it, how many ayat and from where to where. Listed A to Z, with no totals race.
 - **Host controls.** Whoever made the circle can remove someone who wasn't invited (they're blocked from rejoining) and make a new invite code so the old one stops working. Enforced in the database.
 - **Change the juz together.** Anyone can suggest a juz; it changes when 2 people agree. Each person then chooses to move with their companions or finish their current juz first.
@@ -99,6 +100,7 @@ scripts/seed-demo.mjs       Creates the demo circle
    6. `supabase/08_juz_vote.sql`
    7. `supabase/10_host_controls.sql`
    8. `supabase/11_reading_days.sql`
+   9. `supabase/12_member_colors.sql`
 4. In Supabase, turn on **Authentication → Sign In / Providers → Allow anonymous sign-ins**.
 5. Copy `.env.example` to `.env.local` and fill in:
    - `QF_CLIENT_ID`, `QF_CLIENT_SECRET`, `QF_ENV=production` (server only)

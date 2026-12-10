@@ -179,18 +179,8 @@ function MonthCells({ month, today, selected, onSelect, byDay }) {
   return cells;
 }
 
-// Avatar pastels are too soft for tiny dots, so each one has a stronger partner color (same hue).
-const DOT = {
-  "#F6D7CC": "#E07F62", // peach
-  "#D6E8E6": "#3FA79B", // aqua
-  "#F3E3BF": "#D3A23A", // sand
-  "#E3DAF2": "#8F78D2", // lilac
-  "#D9D6C6": "#8D8670", // stone
-  "#DCE8D3": "#6FA756", // sage
-};
-function dotColor(member) {
-  return DOT[member.color?.toUpperCase()] ?? "var(--muted)";
-}
+// Each companion's own color, in its strong shade so tiny dots stay readable.
+const dotColor = (member) => member.dot ?? "var(--muted)";
 
 function DayDetail({ day, today, rows, loading }) {
   const [y, m, d] = day.split("-").map(Number);

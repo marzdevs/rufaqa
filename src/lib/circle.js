@@ -2,6 +2,7 @@
 
 import { supabase, ensureUser } from "./supabase";
 import { doneInJuz, loadQuranIndex } from "./quranIndex";
+import { isMemberColor, memberColor } from "./colors";
 
 const CURRENT_CIRCLE = "rufaqa:circle";
 export const DEMO_CODE = "DEMO";
@@ -39,7 +40,7 @@ export async function loadCircle(circleId) {
   const user = await ensureUser();
   const [circle, members, progress, finishes, index] = await Promise.all([
     supabase.from("circles").select("id, name, invite_code, juz, created_by").eq("id", circleId).maybeSingle(),
-    supabase.from("circle_members").select("user_id, display_name, joined_at").eq("circle_id", circleId).order("joined_at"),
+    supabase.from("circle_members").select("user_id, display_name, joined_at, color").eq("circle_id", circleId).order("joined_at"),
     supabase.from("progress").select("user_id, verse_key, juz, updated_at").eq("circle_id", circleId),
     supabase.from("juz_finishes").select("user_id, juz, finished_at").eq("circle_id", circleId).order("finished_at"),
     loadQuranIndex(),
@@ -166,6 +167,14 @@ export async function loadReadingDays(circleId, from, to) {
   return data;
 }
 
+// Your color in this circle (one of MEMBER_COLORS' ids).
+export async function setMyColor(circleId, colorId) {
+  if (!isMemberColor(colorId)) return;
+  await ensureUser();
+  const { error } = await supabase.rpc("set_my_color", { c: circleId, new_color: colorId });
+  if (error) throw error;
+}
+
 export async function touchPresence(circleId) {
   await ensureUser();
   await supabase.rpc("touch_presence", { c: circleId });
@@ -219,7 +228,10 @@ function describeMember({ member, spot, myId, lastSeen, circleJuz, index, finish
     name: member.display_name,
     isMe: member.user_id === myId,
     initial: member.display_name.trim().charAt(0).toUpperCase() || "?",
-    color: colorFor(member.user_id),
+    // Their color: chosen by them, or automatic. color = soft (avatars), dot = strong (dots and lines).
+    colorId: memberColor(member.user_id, member.color).id,
+    color: memberColor(member.user_id, member.color).soft,
+    dot: memberColor(member.user_id, member.color).strong,
     juz,
     verseKey: done > 0 ? spot.verse_key : null,
     updatedAt: spot?.updated_at ?? null,
@@ -237,12 +249,6 @@ function describeMember({ member, spot, myId, lastSeen, circleJuz, index, finish
   };
 }
 
-const COLORS = ["#F6D7CC", "#D6E8E6", "#F3E3BF", "#E3DAF2", "#D9D6C6", "#DCE8D3"];
-function colorFor(id) {
-  let h = 0;
-  for (const ch of id) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
-  return COLORS[h % COLORS.length];
-}
 
 // "20 min ago", "2 hr ago", "yesterday"
 export function timeAgo(iso) {
@@ -266,7 +272,7 @@ export async function loadReflections(circleId) {
       .eq("circle_id", circleId)
       .order("created_at", { ascending: false })
       .limit(100),
-    supabase.from("circle_members").select("user_id, display_name").eq("circle_id", circleId),
+    supabase.from("circle_members").select("user_id, display_name, color").eq("circle_id", circleId),
   ]);
   if (refl.error || members.error) throw refl.error || members.error;
 
@@ -277,6 +283,7 @@ export async function loadReflections(circleId) {
   if (benefits.error) throw benefits.error;
 
   const names = Object.fromEntries(members.data.map((m) => [m.user_id, m.display_name]));
+  const colors = Object.fromEntries(members.data.map((m) => [m.user_id, m.color]));
   return refl.data.map((r) => {
     const mine = benefits.data.filter((b) => b.reflection_id === r.id);
     const name = names[r.user_id] ?? "Former member";
@@ -285,7 +292,8 @@ export async function loadReflections(circleId) {
       name,
       isMe: r.user_id === user.id,
       initial: name.charAt(0).toUpperCase(),
-      color: colorFor(r.user_id),
+      color: memberColor(r.user_id, colors[r.user_id]).soft,
+      dot: memberColor(r.user_id, colors[r.user_id]).strong,
       benefited: mine.length,
       iBenefited: mine.some((b) => b.user_id === user.id),
     };
