@@ -28,7 +28,7 @@ export default function ReflectionCard({ r, showVerse = true, onChange }) {
   }
 
   return (
-    <article className="flex flex-col gap-2 rounded-[18px] border border-line bg-white px-4 py-3.5">
+    <article className="flex flex-col gap-2 rounded-[18px] border border-line bg-card px-4 py-3.5">
       <div className="flex items-center gap-2.5">
         <span
           aria-hidden="true"
@@ -41,21 +41,22 @@ export default function ReflectionCard({ r, showVerse = true, onChange }) {
           {r.name}
           {r.isMe && " (you)"}
         </span>
-        <span className="text-[11px] text-[#6B7C80]">{timeAgo(r.created_at)}</span>
+        <span className="text-[11px] text-[#66746D]">{timeAgo(r.created_at)}</span>
         {showVerse && (
-          <span className="ml-auto rounded-full border border-[#BFDAD7] px-2 py-0.5 text-[11px] font-bold text-teal">
+          <span className="ml-auto rounded-full border border-[#C3D6CC] px-2 py-0.5 text-[11px] font-bold text-teal">
             {r.verse_key ?? "Circle note"}
           </span>
         )}
       </div>
       {r.title && <span className="text-[15px] font-bold">{r.title}</span>}
-      <p className="whitespace-pre-line text-sm leading-normal text-[#2E4B52]">{r.body}</p>
+      {/* A friend's words: set off with a lapis margin line, like a note beside the text. */}
+      <p className="whitespace-pre-line border-l-[3px] border-lapis pl-3 text-sm leading-relaxed text-[#22345E]">{r.body}</p>
       <div className="flex gap-2">
         <button
           onClick={toggle}
           aria-pressed={benefited.on}
-          className={`min-h-[34px] rounded-full border px-3 text-xs font-semibold ${
-            benefited.on ? "border-teal bg-[#E3F0EE] text-teal" : "border-line bg-sand text-ink"
+          className={`min-h-[34px] rounded-xl border px-3 text-xs font-semibold ${
+            benefited.on ? "border-lapis bg-[#EEF1F8] text-lapis" : "border-line bg-sand text-ink"
           }`}
         >
           Benefited{benefited.count > 0 && ` · ${benefited.count}`}
@@ -64,7 +65,7 @@ export default function ReflectionCard({ r, showVerse = true, onChange }) {
           <button
             onClick={remove}
             disabled={busy}
-            className="min-h-[34px] rounded-full border border-line bg-sand px-3 text-xs font-semibold text-muted"
+            className="min-h-[34px] rounded-xl border border-line bg-sand px-3 text-xs font-semibold text-muted"
           >
             Delete
           </button>

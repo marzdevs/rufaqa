@@ -60,34 +60,34 @@ export default function Welcome({ onJoined }) {
       <header className="flex flex-col gap-2 pt-2">
         <span className="text-sm text-muted">Read, understand and reflect together</span>
         <h1 className="font-serif text-[40px] leading-none">Rufaqa</h1>
-        <p className="text-[15px] leading-relaxed text-[#2E4B52]">
-          A small circle of friends reading the same portion each day. See where everyone stopped, and reflect on the
-          ayat together.
+        <p className="text-[15px] leading-relaxed text-[#2D4239]">
+          A small circle of friends reading the Quran together, one juz at a time. See where everyone stopped, who is
+          reading now, and reflect on the ayat together.
         </p>
       </header>
 
       <TrackPreview />
 
       <label className="flex flex-col gap-2">
-        <span className="text-xs font-bold uppercase tracking-[0.1em] text-muted">Your name</span>
+        <span className="font-serif text-[17px] text-ink">Your name</span>
         <input
           value={name}
           onChange={(e) => setName(e.target.value)}
           maxLength={40}
           placeholder="e.g. Marwa"
-          className="min-h-12 rounded-2xl border border-line bg-white px-4 text-base outline-none focus:border-teal"
+          className="min-h-12 rounded-2xl border border-line bg-card px-4 text-base outline-none focus:border-teal"
         />
       </label>
 
       <button
         onClick={demo}
         disabled={busy}
-        className="min-h-14 rounded-full bg-teal text-base font-bold text-white disabled:opacity-60"
+        className="min-h-14 rounded-xl bg-teal text-base font-bold text-white disabled:opacity-60"
       >
         Try the demo circle
       </button>
 
-      <div className="flex flex-col gap-3 rounded-3xl border border-line bg-white p-4">
+      <div className="flex flex-col gap-3 rounded-3xl border border-line bg-card p-4">
         <div className="grid grid-cols-2 gap-2">
           {[
             ["create", "Start a circle"],
@@ -97,7 +97,7 @@ export default function Welcome({ onJoined }) {
               key={m}
               onClick={() => setMode(m)}
               aria-pressed={mode === m}
-              className={`min-h-11 rounded-full text-sm font-bold ${
+              className={`min-h-11 rounded-xl text-sm font-bold ${
                 mode === m ? "bg-ink text-white" : "border border-line text-teal"
               }`}
             >
@@ -121,7 +121,7 @@ export default function Welcome({ onJoined }) {
               <select
                 value={startJuz}
                 onChange={(e) => setStartJuz(Number(e.target.value))}
-                className="min-h-10 rounded-full bg-sand px-3 font-semibold text-ink"
+                className="min-h-10 rounded-xl bg-sand px-3 font-semibold text-ink"
               >
                 {Array.from({ length: 30 }, (_, i) => (
                   <option key={i + 1} value={i + 1}>
@@ -130,8 +130,8 @@ export default function Welcome({ onJoined }) {
                 ))}
               </select>
             </label>
-            <p className="px-1 text-xs text-[#6B7C80]">Everyone reads at their own pace and moves on to the next juz when they finish.</p>
-            <button disabled={busy} className="min-h-12 rounded-full bg-coral font-bold text-white disabled:opacity-60">
+            <p className="px-1 text-xs text-[#66746D]">Everyone reads at their own pace and moves on to the next juz when they finish.</p>
+            <button disabled={busy} className="min-h-12 rounded-xl bg-lapis font-bold text-white disabled:opacity-60">
               Create circle
             </button>
           </form>
@@ -147,7 +147,7 @@ export default function Welcome({ onJoined }) {
               aria-label="Invite code"
               className="min-h-12 rounded-2xl border border-line px-4 font-mono text-base tracking-widest outline-none focus:border-teal"
             />
-            <button disabled={busy} className="min-h-12 rounded-full bg-coral font-bold text-white disabled:opacity-60">
+            <button disabled={busy} className="min-h-12 rounded-xl bg-lapis font-bold text-white disabled:opacity-60">
               Join circle
             </button>
           </form>
@@ -155,7 +155,7 @@ export default function Welcome({ onJoined }) {
       </div>
 
       {error && <p className="text-sm text-coral" role="alert">{error}</p>}
-      <p className="text-center text-xs text-[#6B7C80]">No sign-up needed. Your circle only sees your name and reading spot.</p>
+      <p className="text-center text-xs text-[#66746D]">No sign-up needed. Your circle only sees your name and reading spot.</p>
     </main>
   );
 }
@@ -172,26 +172,26 @@ function TrackPreview() {
     <figure className="flex flex-col gap-3 rounded-[22px] bg-teal px-[18px] pb-4 pt-[18px] text-white">
       <figcaption className="flex items-baseline justify-between">
         <span className="text-[15px] font-bold">Juz 29</span>
-        <span className="text-xs text-[#BFE0DC]">Reading together</span>
+        <span className="text-xs text-[#B9D0C6]">Reading together</span>
       </figcaption>
       <div role="img" aria-label="Illustration: four friends' initials placed along today's portion, one of them reading now" className="relative mx-4 h-11">
-        <div className="absolute inset-x-0 top-[30px] h-1.5 rounded-full bg-[#2A7A7E]" />
+        <div className="absolute inset-x-0 top-[30px] h-1.5 rounded-full bg-[#3D7B6B]" />
         <div className="absolute left-0 top-[30px] h-1.5 w-[20%] rounded-full bg-gold" />
         {people.map((p) => (
           <span
             key={p.i}
             aria-hidden="true"
             className={`absolute top-0 flex h-[26px] -translate-x-1/2 items-center justify-center rounded-full border-2 font-bold text-ink ${
-              p.me ? "w-auto border-white px-1.5 text-[10px]" : "w-[26px] text-[11px]"
-            } ${p.live ? "border-[#7CE0B0]" : p.me ? "" : "border-teal"}`}
+              p.me ? "w-auto border-card px-1.5 text-[10px]" : "w-[26px] text-[11px]"
+            } ${p.live ? "border-[#8EE0B6]" : p.me ? "" : "border-teal"}`}
             style={{ left: `${p.at}%`, background: p.bg }}
           >
             {p.i}
           </span>
         ))}
       </div>
-      <p className="flex items-center gap-1.5 text-xs text-[#D7ECE9]">
-        <span className="h-2 w-2 rounded-full bg-[#7CE0B0]" />
+      <p className="flex items-center gap-1.5 text-xs text-[#CFE0D8]">
+        <span className="h-2 w-2 rounded-full bg-[#8EE0B6]" />
         See where each friend stopped, and who is reading right now.
       </p>
     </figure>

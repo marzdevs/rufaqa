@@ -46,28 +46,28 @@ export default function QuranHome({ index }) {
       {mine && (
         <Link href={`/read/juz/${mine.juz}`} className="mt-4 flex flex-col gap-2.5 rounded-[22px] bg-teal p-[18px] text-white">
           <span className="flex items-baseline justify-between gap-2">
-            <span className="text-xs text-[#BFE0DC]">{mine.circle}</span>
-            <span className="text-xs text-[#BFE0DC]">{mine.done} of {mine.total} ayat</span>
+            <span className="text-xs text-[#B9D0C6]">{mine.circle}</span>
+            <span className="text-xs text-[#B9D0C6]">{mine.done} of {mine.total} ayat</span>
           </span>
           <span className="text-[21px] font-bold leading-tight">Juz {mine.juz}</span>
-          <span className="-mt-1.5 text-[13px] text-[#D7ECE9]">{label(index.juz[mine.juz - 1])}</span>
-          <span className="h-1.5 overflow-hidden rounded-full bg-[#2A7A7E]">
+          <span className="-mt-1.5 text-[13px] text-[#CFE0D8]">{label(index.juz[mine.juz - 1])}</span>
+          <span className="h-1.5 overflow-hidden rounded-full bg-[#3D7B6B]">
             <span className="block h-full rounded-full bg-gold" style={{ width: `${(mine.done / mine.total) * 100}%` }} />
           </span>
-          <span className="mt-1 flex min-h-[46px] items-center justify-center rounded-full bg-white text-[15px] font-bold text-teal">
+          <span className="mt-1 flex min-h-[46px] items-center justify-center rounded-xl bg-card text-[15px] font-bold text-teal">
             {mine.done === 0 ? `Start Juz ${mine.juz}` : mine.done === mine.total ? "Read it again" : `Continue after ${mine.verseKey}`}
           </span>
         </Link>
       )}
 
-      <div role="tablist" aria-label="Browse by" className="mt-5 flex gap-1.5 self-start rounded-full bg-[#F0EAE0] p-1">
+      <div role="tablist" aria-label="Browse by" className="mt-5 flex gap-1.5 self-start rounded-full bg-[#EAE7DB] p-1">
         {[["juz", "Juz"], ["surah", "Surah"]].map(([v, l]) => (
           <button
             key={v}
             role="tab"
             aria-selected={view === v}
             onClick={() => setView(v)}
-            className={`min-h-9 rounded-full px-4 text-[13px] ${view === v ? "bg-white font-bold text-ink" : "font-semibold text-muted"}`}
+            className={`min-h-9 rounded-xl px-4 text-[13px] ${view === v ? "bg-card font-bold text-ink" : "font-semibold text-muted"}`}
           >
             {l}
           </button>
@@ -75,9 +75,9 @@ export default function QuranHome({ index }) {
       </div>
 
       {view === "juz" ? (
-        <ul className="mt-3 flex flex-col rounded-[18px] border border-line bg-white px-3.5">
+        <ul className="mt-3 flex flex-col rounded-[18px] border border-line bg-card px-3.5">
           {index.juz.map((j) => (
-            <li key={j.number} className="border-b border-[#F0EAE0] last:border-b-0">
+            <li key={j.number} className="border-b border-[#EAE7DB] last:border-b-0">
               <Link href={`/read/juz/${j.number}`} className="flex min-h-[58px] items-center gap-3">
                 <Num n={j.number} on={mine?.juz === j.number} />
                 <span className="flex min-w-0 flex-grow flex-col">
@@ -87,7 +87,7 @@ export default function QuranHome({ index }) {
                   </span>
                   <span className="truncate text-xs text-muted">{label(j)}</span>
                 </span>
-                <span className="text-xs text-[#6B7C80]">{j.count} ayat</span>
+                <span className="text-xs text-[#66746D]">{j.count} ayat</span>
               </Link>
             </li>
           ))}
@@ -99,11 +99,11 @@ export default function QuranHome({ index }) {
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search by name or number"
             aria-label="Search surahs"
-            className="mt-3 min-h-12 rounded-full border border-line bg-white px-4 text-sm outline-none focus:border-teal"
+            className="mt-3 min-h-12 rounded-xl border border-line bg-card px-4 text-sm outline-none focus:border-teal"
           />
-          <ul className="mt-3 flex flex-col rounded-[18px] border border-line bg-white px-3.5">
+          <ul className="mt-3 flex flex-col rounded-[18px] border border-line bg-card px-3.5">
             {surahs.map((s) => (
-              <li key={s.id} className="border-b border-[#F0EAE0] last:border-b-0">
+              <li key={s.id} className="border-b border-[#EAE7DB] last:border-b-0">
                 <Link href={`/read/surah/${s.id}`} className="flex min-h-[58px] items-center gap-3">
                   <Num n={s.id} />
                   <span className="flex min-w-0 flex-grow flex-col">
@@ -122,7 +122,7 @@ export default function QuranHome({ index }) {
           </ul>
         </>
       )}
-      <p className="mt-3 text-center text-xs text-[#6B7C80]">Text, translation and tafsir from the Quran Foundation API.</p>
+      <p className="mt-3 text-center text-xs text-[#66746D]">Text, translation and tafsir from the Quran Foundation API.</p>
     </main>
   );
 }
@@ -131,7 +131,7 @@ function Num({ n, on }) {
   return (
     <span
       className={`flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full text-xs font-bold ${
-        on ? "bg-teal text-white" : "bg-[#F4EFE7] text-teal"
+        on ? "bg-teal text-white" : "bg-[#ECE9DD] text-teal"
       }`}
     >
       {n}

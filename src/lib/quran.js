@@ -107,7 +107,11 @@ export async function getQuranIndex() {
   "use cache";
   cacheLife("days");
 
-  const [{ chapters }, { juzs }] = await Promise.all([contentApi("/chapters"), contentApi("/juzs")]);
+  const [{ chapters }, { juzs }, { rub_el_hizbs: rubs }] = await Promise.all([
+    contentApi("/chapters"),
+    contentApi("/juzs"),
+    contentApi("/rub_el_hizbs"), // the 240 quarter-hizb marks (۞), 8 per juz
+  ]);
   let offset = 0;
   const surahs = chapters.map((c) => {
     const s = { id: c.id, name: c.name_simple, arabic: c.name_arabic, meaning: c.translated_name?.name, count: c.verses_count, offset };
@@ -130,6 +134,10 @@ export async function getQuranIndex() {
       firstKey: keyOf(j.first_verse_id),
       lastKey: keyOf(j.last_verse_id),
       surahs: Object.keys(j.verse_mapping).map(Number),
+      // Where each ۞ quarter mark falls inside this juz, as ayat from its start (7 marks between the 8 quarters).
+      quarters: rubs
+        .filter((r) => r.first_verse_id > j.first_verse_id && r.first_verse_id <= j.last_verse_id)
+        .map((r) => r.first_verse_id - j.first_verse_id),
     }));
   return { surahs, juz };
 }

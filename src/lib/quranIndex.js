@@ -3,9 +3,10 @@
 // The map of the Quran (114 surahs, 30 juz) in the browser, loaded once from /api/quran-index.
 // Used to work out how far into a juz someone is.
 
+// ?v=2: bump it when the index changes shape, so browsers skip their cached copy.
 let promise = null;
 export function loadQuranIndex() {
-  promise ??= fetch("/api/quran-index").then((r) => {
+  promise ??= fetch("/api/quran-index?v=2").then((r) => {
     if (!r.ok) throw new Error("Couldn't load the Quran index");
     return r.json();
   });

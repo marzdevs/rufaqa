@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rufaqa · design proposal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@500;600;700&family=Noto+Sans:wght@400;500;600;700&family=Amiri+Quran&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #F1F0E8; --ink: #13261F; --green: #1E5245; --green-2: #2C6A5A; --gold: #B8913A;
+    --lapis: #2F4C8A; --rule: #D9D6C6; --muted: #5C6B63; --card: #FBFAF5; --live: #2F9E6A;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: #E4E2D7; font-family: "Noto Sans", sans-serif; color: var(--ink); padding: 40px 24px 60px; }
+  .intro { max-width: 900px; margin: 0 auto 32px; }
+  .intro h1 { font-family: "Reem Kufi", sans-serif; font-weight: 600; font-size: 34px; }
+  .intro p { color: var(--muted); margin-top: 8px; max-width: 62ch; line-height: 1.55; }
+  .tokens { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+  .sw { display: flex; align-items: center; gap: 8px; background: var(--card); border: 1px solid var(--rule); border-radius: 10px; padding: 6px 10px 6px 6px; font-size: 12px; }
+  .sw i { width: 26px; height: 26px; border-radius: 7px; display: block; }
+  .phones { display: flex; flex-wrap: wrap; gap: 36px; justify-content: center; }
+  .phone { width: 375px; min-height: 780px; background: var(--paper); border-radius: 36px; padding: 26px 20px 90px; position: relative; box-shadow: 0 30px 60px rgba(19,38,31,.18); overflow: hidden; }
+  .cap { text-align: center; font-family: "Reem Kufi"; font-weight: 500; color: var(--muted); margin-top: 12px; }
+  .kufi { font-family: "Reem Kufi", sans-serif; }
+  .top { display: flex; align-items: center; justify-content: space-between; }
+  .circle-name { font-size: 13px; color: var(--muted); }
+  .btn-ghost { border: 1px solid var(--rule); background: var(--card); border-radius: 12px; padding: 9px 14px; font-weight: 700; font-size: 13px; color: var(--green); }
+  .me { width: 40px; height: 40px; border-radius: 50%; background: #E1DCEB; display: grid; place-items: center; font-weight: 700; font-size: 14px; }
+  h2.title { font-family: "Reem Kufi"; font-weight: 600; font-size: 32px; letter-spacing: -.3px; margin-top: 14px; }
+  /* Hero = an illuminated mushaf frame: outer gold rule, inner green field */
+  .frame { margin-top: 12px; border: 1.5px solid var(--gold); border-radius: 20px; padding: 4px; }
+  .hero { background: var(--green); border-radius: 16px; color: #EEF1EA; padding: 18px 18px 16px; }
+  .hero .label { font-size: 12px; color: #B9D0C6; }
+  .hero .juz { font-family: "Reem Kufi"; font-weight: 600; font-size: 26px; margin-top: 2px; }
+  .hero .sub { font-size: 13px; color: #CFE0D8; }
+  .track { position: relative; height: 60px; margin: 14px 10px 0; }
+  .track .rail { position: absolute; left: 0; right: 0; top: 34px; height: 4px; background: #3D7B6B; border-radius: 2px; }
+  .track .fill { position: absolute; left: 0; top: 34px; height: 4px; width: 22%; background: var(--gold); border-radius: 2px; }
+  .star { position: absolute; top: 28px; width: 16px; height: 16px; transform: translateX(-50%); color: #7FA898; }
+  .star.done { color: var(--gold); }
+  .av { position: absolute; top: 0; transform: translateX(-50%); width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; font-weight: 700; color: var(--ink); border: 2px solid var(--green); }
+  .av.me2 { border-color: #fff; z-index: 2; }
+  .av.live { border-color: #8EE0B6; }
+  .badge { position: absolute; right: -11px; top: -7px; background: #fff; color: var(--green); font-size: 9px; font-weight: 700; border-radius: 8px; padding: 1px 4px; }
+  .ahead { position: absolute; top: 46px; transform: translateX(-50%); font-size: 9px; font-weight: 700; color: var(--gold); white-space: nowrap; }
+  .ends { display: flex; justify-content: space-between; font-size: 11px; color: #B9D0C6; margin-top: 4px; }
+  .cta { margin-top: 14px; background: var(--paper); color: var(--green); border-radius: 12px; text-align: center; font-weight: 700; padding: 13px; font-size: 15px; }
+  .here { margin-top: 12px; display: flex; gap: 12px; align-items: center; border: 1px solid #BFDCCB; background: #E8F2EA; border-radius: 14px; padding: 11px 14px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--live); display: inline-block; }
+  .stack { display: flex; }
+  .stack span { width: 28px; height: 28px; border-radius: 50%; border: 2px solid #E8F2EA; display: grid; place-items: center; font-size: 11px; font-weight: 700; margin-left: -8px; }
+  .stack span:first-child { margin-left: 0; }
+  .vote { margin-top: 10px; border: 1px dashed var(--gold); border-radius: 14px; padding: 12px 14px; background: #F6F1E2; font-size: 13px; line-height: 1.45; }
+  .vote b { font-weight: 700; }
+  .vote .row { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; }
+  .btn-green { background: var(--green); color: #fff; border-radius: 12px; padding: 9px 14px; font-weight: 700; font-size: 13px; }
+  .sec { font-family: "Reem Kufi"; font-weight: 600; font-size: 19px; margin-top: 18px; }
+  .list { margin-top: 8px; background: var(--card); border: 1px solid var(--rule); border-radius: 14px; padding: 2px 14px; }
+  .li { display: flex; align-items: center; gap: 12px; padding: 11px 0; border-bottom: 1px solid #EAE7DB; }
+  .li:last-child { border: 0; }
+  .li .a { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; position: relative; flex-shrink: 0; }
+  .li .a .on { position: absolute; right: -1px; bottom: -1px; width: 11px; height: 11px; border-radius: 50%; background: var(--live); border: 2px solid var(--card); }
+  .li .n { font-weight: 600; font-size: 14px; }
+  .li .w { font-size: 12px; color: var(--muted); }
+  .li .f { font-size: 11px; color: var(--muted); display: flex; gap: 6px; align-items: center; margin-top: 2px; }
+  .first { color: #7A5B12; background: #F3E6C2; border-radius: 6px; padding: 0 5px; font-weight: 700; font-size: 10px; }
+  .li .r { margin-left: auto; text-align: right; font-size: 11px; color: var(--muted); }
+  .li .pct { font-family: "Reem Kufi"; font-weight: 600; font-size: 16px; color: var(--green); }
+  .nav { position: absolute; left: 0; right: 0; bottom: 0; height: 70px; background: var(--card); border-top: 1px solid var(--rule); display: flex; justify-content: space-around; align-items: center; font-size: 11px; color: var(--muted); }
+  .nav .on { color: var(--green); font-weight: 700; }
+  .nav div { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+  .nav svg { width: 20px; height: 20px; }
+  /* Reader */
+  .back { width: 42px; height: 42px; border-radius: 12px; border: 1px solid var(--rule); background: var(--card); display: grid; place-items: center; color: var(--green); }
+  .with { font-size: 12px; font-weight: 600; color: var(--green); background: #E3EEE7; border-radius: 10px; padding: 7px 10px; display: flex; gap: 6px; align-items: center; }
+  .rhead { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 14px; }
+  .rhead h3 { font-family: "Reem Kufi"; font-weight: 600; font-size: 28px; line-height: 1; }
+  .rhead .s { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .rhead .count { font-size: 13px; color: var(--muted); }
+  .rprog { margin-top: 12px; height: 4px; background: #E2DFD2; border-radius: 2px; position: relative; }
+  .rprog i { position: absolute; left: 0; top: 0; bottom: 0; width: 1%; background: var(--green); border-radius: 2px; }
+  .rprog .q { position: absolute; top: -4px; width: 12px; height: 12px; transform: translateX(-50%); color: #B4AF98; }
+  .page { margin-top: 16px; background: var(--card); border: 1px solid var(--rule); border-radius: 18px; padding: 6px; }
+  .page-in { border: 1px solid #E6E1CF; border-radius: 13px; padding: 16px 16px 14px; }
+  .tabs { display: inline-flex; gap: 4px; background: #ECE9DD; border-radius: 10px; padding: 3px; }
+  .tabs span { font-size: 12px; padding: 7px 12px; border-radius: 8px; color: var(--muted); font-weight: 600; }
+  .tabs .act { background: var(--card); color: var(--ink); font-weight: 700; }
+  .where { font-size: 12px; font-weight: 600; color: var(--green); margin-top: 14px; }
+  .ayah { font-family: "Amiri Quran", serif; direction: rtl; text-align: right; font-size: 28px; line-height: 2.1; margin-top: 4px; }
+  .medal { display: inline-grid; place-items: center; width: 34px; height: 34px; margin: 0 6px; vertical-align: middle; position: relative; font-family: "Amiri Quran"; font-size: 15px; color: var(--green); }
+  .medal svg { position: absolute; inset: 0; width: 34px; height: 34px; }
+  .trans { font-size: 15px; line-height: 1.65; color: #2D4239; margin-top: 10px; }
+  .cite { font-size: 11px; color: var(--muted); margin-top: 10px; }
+  .foot { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #ECE8DB; margin-top: 14px; padding-top: 12px; }
+  .refl { font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 8px; }
+  .btn-lapis { background: var(--lapis); color: #fff; border-radius: 12px; padding: 10px 16px; font-weight: 700; font-size: 13px; }
+  .note { margin-top: 12px; background: #EEF1F8; border-left: 3px solid var(--lapis); border-radius: 0 12px 12px 0; padding: 10px 12px; font-size: 13px; line-height: 1.5; color: #22345E; }
+  .note b { color: var(--lapis); }
+  .rnext { position: absolute; left: 20px; right: 20px; bottom: 28px; display: grid; grid-template-columns: 54px 1fr; gap: 10px; }
+  .rnext div { height: 54px; border-radius: 14px; display: grid; place-items: center; font-weight: 700; }
+  .rnext .p { border: 1px solid var(--rule); background: var(--card); color: var(--green); }
+  .rnext .n { background: var(--green); color: #fff; font-size: 16px; }
+  .why { max-width: 900px; margin: 40px auto 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+  .why div { background: var(--card); border: 1px solid var(--rule); border-radius: 14px; padding: 14px 16px; font-size: 13px; line-height: 1.55; color: #2D4239; }
+  .why h4 { font-family: "Reem Kufi"; font-weight: 600; font-size: 16px; color: var(--ink); margin-bottom: 4px; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <!-- Rub el hizb: two overlapping squares, the quarter-hizb mark printed in the mushaf -->
+  <symbol id="rub" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="5" width="14" height="14"/><rect x="5" y="5" width="14" height="14" transform="rotate(45 12 12)"/></g><circle cx="12" cy="12" r="2.2" fill="currentColor"/></symbol>
+  <symbol id="medal" viewBox="0 0 34 34"><g fill="none" stroke="#B8913A" stroke-width="1.3"><circle cx="17" cy="17" r="12"/><circle cx="17" cy="17" r="14.5" stroke-dasharray="2 2.2"/></g></symbol>
+</svg>
+
+<section class="intro">
+  <h1>Rufaqa, from the mushaf</h1>
+  <p>Proposal for the two main screens. The colors, type and markers come from a printed mushaf page: stone paper, a green border field, gold leaf and lapis blue (the two pigments of illuminated Quran manuscripts), the ۞ quarter mark and the ayah-end medallion. Everything stays flat: no gradients, no shadows on cards.</p>
+  <div class="tokens">
+    <span class="sw"><i style="background:#F1F0E8;border:1px solid #D9D6C6"></i>Stone paper #F1F0E8</span>
+    <span class="sw"><i style="background:#13261F"></i>Ink #13261F</span>
+    <span class="sw"><i style="background:#1E5245"></i>Mushaf green #1E5245</span>
+    <span class="sw"><i style="background:#B8913A"></i>Gold leaf #B8913A</span>
+    <span class="sw"><i style="background:#2F4C8A"></i>Lapis #2F4C8A</span>
+    <span class="sw kufi" style="font-size:15px">Reem Kufi · headings</span>
+    <span class="sw">Noto Sans · text</span>
+    <span class="sw" style="font-family:'Amiri Quran';font-size:16px">Amiri Quran · ayat</span>
+  </div>
+</section>
+
+<div class="phones">
+  <div>
+    <div class="phone">
+      <div class="top">
+        <span class="circle-name">Sisters' circle · 9 companions</span>
+        <span style="display:flex;gap:8px;align-items:center"><span class="btn-ghost">Invite</span><span class="me">M</span></span>
+      </div>
+      <h2 class="title">Today together</h2>
+      <div class="frame"><div class="hero">
+        <div class="label">Reading together</div>
+        <div class="juz">Juz 29</div>
+        <div class="sub">Al-Mulk to Al-Mursalat · 431 ayat</div>
+        <div class="track">
+          <div class="rail"></div><div class="fill"></div>
+          <svg class="star done" style="left:12.5%"><use href="#rub"/></svg>
+          <svg class="star" style="left:25%"><use href="#rub"/></svg>
+          <svg class="star" style="left:37.5%"><use href="#rub"/></svg>
+          <svg class="star" style="left:50%"><use href="#rub"/></svg>
+          <svg class="star" style="left:62.5%"><use href="#rub"/></svg>
+          <svg class="star" style="left:75%"><use href="#rub"/></svg>
+          <svg class="star" style="left:87.5%"><use href="#rub"/></svg>
+          <span class="av" style="left:3%;background:#E3DAF2">N<span class="badge">+2</span></span>
+          <span class="av me2" style="left:22%;background:#E1DCEB">M</span>
+          <span class="av live" style="left:58%;background:#D6E8E6">H</span>
+          <span class="av" style="left:100%;background:#F6D7CC">A<span class="badge">+1</span></span>
+          <span class="ahead" style="left:100%">Juz 30</span>
+        </div>
+        <div class="ends"><span>67:1</span><span>77:50</span></div>
+        <div class="cta">Continue after 68:22</div>
+      </div></div>
+
+      <div class="here">
+        <div class="stack"><span style="background:#D6E8E6">H</span><span style="background:#DCE8D3">S</span></div>
+        <div><div style="font-size:13px;font-weight:700;color:#1D6B47"><span class="dot"></span> Here now</div>
+          <div style="font-size:12px;color:#2D4239">Huda is reading 73:7 · Sara is here</div></div>
+      </div>
+
+      <div class="vote"><b>Sara</b> suggests moving the circle to <b>Juz 30</b>
+        <div class="row"><span style="font-size:12px;color:var(--muted)">1 of 2 agreed</span><span class="btn-green">Agree</span></div>
+      </div>
+
+      <div class="sec">Where everyone is</div>
+      <div class="list">
+        <div class="li"><span class="a" style="background:#F6D7CC">A</span><div><div class="n">Aisha</div><div class="w">Juz 30 · stopped at 80:12</div><div class="f">Finished Juz 29 <span class="first">First to finish</span></div></div><div class="r"><div class="pct">17%</div>2 hr ago</div></div>
+        <div class="li"><span class="a" style="background:#DCE8D3">S<i class="on"></i></span><div><div class="n">Sara</div><div class="w">Juz 30 · stopped at 78:30</div><div class="f">Finished Juz 29</div></div><div class="r"><div class="pct">5%</div>1 hr ago</div></div>
+        <div class="li"><span class="a" style="background:#D6E8E6">H<i class="on"></i></span><div><div class="n">Huda</div><div class="w" style="color:#1D6B47;font-weight:600">Reading now at 73:7</div></div><div class="r"><div class="pct">55%</div>Juz 29</div></div>
+      </div>
+
+      <div class="nav">
+        <div class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="8" r="3"/><circle cx="16" cy="9" r="2.5"/><path d="M3 19c0-3 2.5-5 5-5s5 2 5 5M14 18c.3-2 1.7-3.5 3.5-3.5S21 16 21 18"/></svg>Circle</div>
+        <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 5h7a2 2 0 0 1 2 2v12a2 2 0 0 0-2-2H3zM21 5h-7a2 2 0 0 0-2 2v12a2 2 0 0 1 2-2h7z"/></svg>Read</div>
+        <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>Journal</div>
+        <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/></svg>My day</div>
+      </div>
+    </div>
+    <div class="cap">Circle home</div>
+  </div>
+
+  <div>
+    <div class="phone">
+      <div class="top">
+        <span class="back"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 18l-6-6 6-6"/></svg></span>
+        <span class="with"><span class="dot"></span>Huda is reading with you</span>
+      </div>
+      <div class="rhead"><div><h3>Juz 29</h3><div class="s">Al-Mulk to Al-Mursalat</div></div><span class="count">2 of 431</span></div>
+      <div class="rprog"><i></i>
+        <svg class="q" style="left:12.5%"><use href="#rub"/></svg><svg class="q" style="left:25%"><use href="#rub"/></svg><svg class="q" style="left:37.5%"><use href="#rub"/></svg><svg class="q" style="left:50%"><use href="#rub"/></svg><svg class="q" style="left:62.5%"><use href="#rub"/></svg><svg class="q" style="left:75%"><use href="#rub"/></svg><svg class="q" style="left:87.5%"><use href="#rub"/></svg>
+      </div>
+
+      <div class="page"><div class="page-in">
+        <div class="tabs"><span class="act">Meaning</span><span>Tafsir</span></div>
+        <div class="where">Al-Mulk · 67:2</div>
+        <p class="ayah">ٱلَّذِى خَلَقَ ٱلْمَوْتَ وَٱلْحَيَوٰةَ لِيَبْلُوَكُمْ أَيُّكُمْ أَحْسَنُ عَمَلًا ۚ وَهُوَ ٱلْعَزِيزُ ٱلْغَفُورُ<span class="medal"><svg><use href="#medal"/></svg>٢</span></p>
+        <p class="trans">[He] who created death and life to test you [as to] which of you is best in deed - and He is the Exalted in Might, the Forgiving -</p>
+        <div class="cite">67:2 · Saheeh International</div>
+        <div class="foot">
+          <span class="refl"><span class="stack"><span style="background:#F6D7CC;width:24px;height:24px;border-color:#FBFAF5">A</span><span style="background:#DCE8D3;width:24px;height:24px;border-color:#FBFAF5">S</span></span>2 friends reflected here</span>
+          <span class="btn-lapis">Reflect</span>
+        </div>
+      </div></div>
+
+      <div class="note"><b>Aisha</b> · Every day is a test I chose to forget. This ayah is the reminder I needed this morning.</div>
+
+      <div class="rnext"><div class="p">‹</div><div class="n">Read · next ayah</div></div>
+    </div>
+    <div class="cap">Focused reading</div>
+  </div>
+</div>
+
+<div class="why">
+  <div><h4>Why change it</h4>The current cream, big serif and coral is the look most AI-made apps share right now. Judges have seen it many times. This one could only belong to a Quran app.</div>
+  <div><h4>The one bold thing</h4>The juz track has the real structure of a juz: 8 quarters, each marked ۞ as in the mushaf. In the reader, the ayah number sits in its end-of-ayah medallion.</div>
+  <div><h4>What stays</h4>Every screen, feature and layout stays. Mainly the colors, fonts, button shapes and these two markers change. Lapis marks your friends' voices (Reflect, reflections); gold marks progress.</div>
+</div>
+</body>
+</html>

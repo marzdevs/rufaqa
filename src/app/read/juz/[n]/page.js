@@ -29,6 +29,7 @@ export default async function JuzPage({ params }) {
       subtitle={first === last ? first : `${first} to ${last}`}
       place={`juz:${juz}`}
       juz={juz}
+      quarters={j.quarters}
       verses={verses}
       surahNames={Object.fromEntries(index.surahs.map((s) => [s.id, s.name]))}
     />

@@ -42,21 +42,21 @@ export default function ReflectPanel({ verse, surahName, circleId, onDone, onCan
           </span>
           <h1 className="font-serif text-[31px] leading-tight">Reflect</h1>
         </div>
-        <button type="button" onClick={onCancel} className="min-h-11 rounded-full border border-line bg-white px-4 text-sm font-bold text-teal">
+        <button type="button" onClick={onCancel} className="min-h-11 rounded-xl border border-line bg-card px-4 text-sm font-bold text-teal">
           Cancel
         </button>
       </div>
 
-      <div className="mt-3.5 flex flex-col gap-1.5 rounded-[18px] border border-[#F3D3C6] bg-[#FDF1EC] px-4 py-3.5">
-        <span className="text-[11px] font-bold uppercase tracking-[0.1em] text-[#B4523A]">Today&apos;s prompt</span>
-        <p className="text-[15px] italic leading-snug text-[#2E4B52]">&ldquo;{verse.translation}&rdquo;</p>
-        <span className="text-[11px] text-[#6B7C80]">
+      <div className="mt-3.5 flex flex-col gap-1.5 rounded-[18px] border border-[#CCD5EA] bg-[#EEF1F8] px-4 py-3.5">
+        <span className="font-serif text-[15px] font-semibold text-lapis">Today&apos;s prompt</span>
+        <p className="text-[15px] italic leading-snug text-[#2D4239]">&ldquo;{verse.translation}&rdquo;</p>
+        <span className="text-[11px] text-[#66746D]">
           {verse.key} · {verse.translationName}
         </span>
         <span className="mt-1 text-base font-semibold leading-snug">What stayed with you from this ayah?</span>
       </div>
 
-      <label className="mt-3 flex flex-col gap-2 rounded-[18px] border border-line bg-white px-4 py-3.5">
+      <label className="mt-3 flex flex-col gap-2 rounded-[18px] border border-line bg-card px-4 py-3.5">
         <span className="text-xs text-muted">Your reflection</span>
         <textarea
           value={body}
@@ -66,15 +66,15 @@ export default function ReflectPanel({ verse, surahName, circleId, onDone, onCan
           autoFocus
           className="resize-none bg-transparent text-[15px] leading-normal outline-none"
         />
-        <span className="self-end text-[11px] text-[#6B7C80]">{body.length}/1000</span>
+        <span className="self-end text-[11px] text-[#66746D]">{body.length}/1000</span>
       </label>
 
-      <span className="mt-3.5 text-[11px] font-bold uppercase tracking-[0.1em] text-muted">Who can see this</span>
+      <span className="mt-3.5 font-serif text-[17px] font-semibold text-ink">Who can see this</span>
       <div className="mt-2 flex flex-col gap-2">
         {options.map((o) => (
           <label
             key={o.value}
-            className={`flex cursor-pointer items-center gap-3 rounded-[18px] border bg-white px-3.5 py-3 ${
+            className={`flex cursor-pointer items-center gap-3 rounded-[18px] border bg-card px-3.5 py-3 ${
               visibility === o.value ? "border-teal" : "border-line"
             }`}
           >
@@ -95,7 +95,7 @@ export default function ReflectPanel({ verse, surahName, circleId, onDone, onCan
       </div>
 
       {error && <p role="alert" className="mt-3 text-sm text-coral">{error}</p>}
-      <button disabled={busy} className="mt-3.5 min-h-[50px] rounded-full bg-teal text-[15px] font-bold text-white disabled:opacity-60">
+      <button disabled={busy} className="mt-3.5 min-h-[50px] rounded-xl bg-teal text-[15px] font-bold text-white disabled:opacity-60">
         {busy ? "Saving…" : "Save reflection"}
       </button>
     </form>

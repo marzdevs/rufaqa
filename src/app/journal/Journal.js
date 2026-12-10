@@ -63,7 +63,7 @@ export default function Journal({ surahs }) {
           <h1 className="font-serif text-[31px] leading-tight">Journal</h1>
         </div>
         {!writing && (
-          <button onClick={() => setWriting(true)} className="min-h-11 rounded-full bg-coral px-4 text-sm font-bold text-white">
+          <button onClick={() => setWriting(true)} className="min-h-11 rounded-xl bg-lapis px-4 text-sm font-bold text-white">
             New entry
           </button>
         )}
@@ -81,7 +81,7 @@ export default function Journal({ surahs }) {
         />
       )}
 
-      <label className="mt-3.5 flex items-center gap-2.5 rounded-[18px] border border-line bg-white px-3.5 text-[#6B7C80]">
+      <label className="mt-3.5 flex items-center gap-2.5 rounded-[18px] border border-line bg-card px-3.5 text-[#66746D]">
         <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
           <circle cx="11" cy="11" r="7" />
           <path d="M21 21l-4.3-4.3" />
@@ -102,8 +102,8 @@ export default function Journal({ surahs }) {
             key={value}
             onClick={() => setFilter(value)}
             aria-pressed={filter === value}
-            className={`min-h-9 rounded-full px-3.5 text-[13px] ${
-              filter === value ? "bg-ink font-bold text-white" : "border border-line bg-white font-semibold"
+            className={`min-h-9 rounded-xl px-3.5 text-[13px] ${
+              filter === value ? "bg-ink font-bold text-white" : "border border-line bg-card font-semibold"
             }`}
           >
             {label}
@@ -124,12 +124,12 @@ export default function Journal({ surahs }) {
           </p>
         ) : (
           shown.map((e) => (
-            <article key={`${e.kind}-${e.id}`} className="flex flex-col gap-1.5 rounded-[18px] border border-line bg-white px-4 py-3.5">
+            <article key={`${e.kind}-${e.id}`} className="flex flex-col gap-1.5 rounded-[18px] border border-line bg-card px-4 py-3.5">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-xs text-[#6B7C80]">{formatDate(e.created_at)}</span>
+                <span className="text-xs text-[#66746D]">{formatDate(e.created_at)}</span>
                 <span
                   className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${
-                    e.verse_key ? "bg-[#E3F0EE] text-teal" : "bg-[#FDF1EC] text-[#B4523A]"
+                    e.verse_key ? "bg-[#E3EEE7] text-teal" : "bg-[#EEF1F8] text-[#2F4C8A]"
                   }`}
                 >
                   {e.verse_key ?? "Free note"}
@@ -137,9 +137,9 @@ export default function Journal({ surahs }) {
               </div>
               {e.title && <span className="text-base font-bold">{e.title}</span>}
               {e.verse_key && <LinkedAyah verseKey={e.verse_key} compact />}
-              <p className="whitespace-pre-line text-[13px] leading-normal text-[#2E4B52]">{e.body}</p>
+              <p className="whitespace-pre-line text-[13px] leading-normal text-[#2D4239]">{e.body}</p>
               <div className="flex items-center justify-between">
-                <span className="text-[11px] text-[#6B7C80]">{e.kind === "reflection" ? "Shared with circle · in Circle talk" : "Private"}</span>
+                <span className="text-[11px] text-[#66746D]">{e.kind === "reflection" ? "Shared with circle · in Circle talk" : "Private"}</span>
                 <button onClick={() => remove(e)} className="min-h-9 px-2 text-[11px] font-semibold text-muted underline">
                   Delete
                 </button>
@@ -177,14 +177,14 @@ function NewEntry({ surahs, circleId, onCancel, onSaved }) {
   }
 
   return (
-    <form onSubmit={save} className="mt-3.5 flex flex-col gap-2.5 rounded-[18px] border border-teal bg-white p-4">
+    <form onSubmit={save} className="mt-3.5 flex flex-col gap-2.5 rounded-[18px] border border-teal bg-card p-4">
       <input
         value={title}
         onChange={(e) => setTitle(e.target.value)}
         maxLength={80}
         placeholder="Title (optional)"
         aria-label="Title"
-        className="min-h-11 border-b border-[#F0EAE0] text-base font-bold outline-none"
+        className="min-h-11 border-b border-[#EAE7DB] text-base font-bold outline-none"
       />
       <textarea
         value={body}
@@ -206,7 +206,7 @@ function NewEntry({ surahs, circleId, onCancel, onSaved }) {
               setAyah("1");
             }}
             aria-label="Surah"
-            className="min-h-10 min-w-0 flex-grow rounded-full border border-line bg-sand px-3 text-sm"
+            className="min-h-10 min-w-0 flex-grow rounded-xl border border-line bg-sand px-3 text-sm"
           >
             <option value="">None (free note)</option>
             {surahs.map((s) => (
@@ -220,7 +220,7 @@ function NewEntry({ surahs, circleId, onCancel, onSaved }) {
               value={ayah}
               onChange={(e) => setAyah(e.target.value)}
               aria-label="Ayah"
-              className="min-h-10 w-24 rounded-full border border-line bg-sand px-3 text-sm"
+              className="min-h-10 w-24 rounded-xl border border-line bg-sand px-3 text-sm"
             >
               {Array.from({ length: surahs[surah - 1].count }, (_, i) => (
                 <option key={i + 1} value={i + 1}>
@@ -240,10 +240,10 @@ function NewEntry({ surahs, circleId, onCancel, onSaved }) {
       )}
       {error && <p role="alert" className="text-sm text-coral">{error}</p>}
       <div className="grid grid-cols-2 gap-2">
-        <button type="button" onClick={onCancel} className="min-h-11 rounded-full border border-line font-bold text-teal">
+        <button type="button" onClick={onCancel} className="min-h-11 rounded-xl border border-line font-bold text-teal">
           Cancel
         </button>
-        <button disabled={busy} className="min-h-11 rounded-full bg-teal font-bold text-white disabled:opacity-60">
+        <button disabled={busy} className="min-h-11 rounded-xl bg-teal font-bold text-white disabled:opacity-60">
           {busy ? "Saving…" : "Save"}
         </button>
       </div>
@@ -287,7 +287,7 @@ function LinkedAyah({ verseKey, compact = false }) {
     };
   }, [verseKey]);
   if (!verse || verse.key !== verseKey) {
-    return <div className="h-14 animate-pulse rounded-2xl bg-[#F4EFE7]" aria-label={`Loading ${verseKey}`} />;
+    return <div className="h-14 animate-pulse rounded-2xl bg-[#ECE9DD]" aria-label={`Loading ${verseKey}`} />;
   }
   return <AyahPreview verse={verse} compact={compact} />;
 }
@@ -295,12 +295,12 @@ function LinkedAyah({ verseKey, compact = false }) {
 // The linked ayah: Arabic, translation and citation, all from the Quran Foundation API.
 function AyahPreview({ verse, compact = false }) {
   return (
-    <div className="flex flex-col gap-1.5 rounded-2xl bg-[#F4EFE7] px-3.5 py-3">
+    <div className="flex flex-col gap-1.5 rounded-2xl bg-[#ECE9DD] px-3.5 py-3">
       <p dir="rtl" lang="ar" className={`font-arabic text-right leading-[1.9] ${compact ? "text-lg" : "text-[22px]"}`}>
         {verse.arabic}
       </p>
-      {!compact && <p className="text-[13px] leading-normal text-[#2E4B52]">{verse.translation}</p>}
-      <span className="text-[11px] text-[#6B7C80]">
+      {!compact && <p className="text-[13px] leading-normal text-[#2D4239]">{verse.translation}</p>}
+      <span className="text-[11px] text-[#66746D]">
         {verse.key} · {verse.translationName}
       </span>
     </div>

@@ -195,7 +195,7 @@ function describeMember({ member, spot, myId, lastSeen, circleJuz, index, finish
   };
 }
 
-const COLORS = ["#F6D7CC", "#D6E8E6", "#F3E3BF", "#E3DAF2", "#E6DED2", "#DCE8D3"];
+const COLORS = ["#F6D7CC", "#D6E8E6", "#F3E3BF", "#E3DAF2", "#D9D6C6", "#DCE8D3"];
 function colorFor(id) {
   let h = 0;
   for (const ch of id) h = (h * 31 + ch.charCodeAt(0)) >>> 0;

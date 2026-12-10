@@ -22,7 +22,7 @@ export default function WaterGlasses({ water, onChange }) {
             className="flex h-12 items-stretch justify-center"
           >
             <span className="relative block w-full max-w-[34px] bg-[#5AA6C8]" style={{ clipPath: GLASS }}>
-              <span className="absolute inset-[2px] block overflow-hidden bg-white" style={{ clipPath: GLASS }}>
+              <span className="absolute inset-[2px] block overflow-hidden bg-card" style={{ clipPath: GLASS }}>
                 <span
                   className="absolute inset-x-0 bottom-0 block bg-[#7FC1DE] transition-[height] duration-300 ease-out"
                   style={{ height: full ? "82%" : "0%" }}
