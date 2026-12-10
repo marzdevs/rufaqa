@@ -302,6 +302,9 @@ function JuzChange({ circleId, circle, me, proposal, index, onChange }) {
             Agree to Juz {proposal.juz}
           </button>
         )}
+        {isDemo && (
+          <p className="text-xs text-[#6B7C80]">Demo: try it. The demo goes back to Juz 29 about 10 minutes after the circle moves.</p>
+        )}
         {errorLine}
       </section>
     );
@@ -335,6 +338,9 @@ function JuzChange({ circleId, circle, me, proposal, index, onChange }) {
           </button>
         </div>
         <p className="text-xs text-[#6B7C80]">Your finished juz stay on your record either way.</p>
+        {isDemo && (
+          <p className="text-xs text-[#6B7C80]">Demo: try it. The demo goes back to Juz 29 about 10 minutes after the circle moves.</p>
+        )}
         {errorLine}
       </section>
     );
