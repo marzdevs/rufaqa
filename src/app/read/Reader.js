@@ -8,7 +8,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { finishJuz, getCurrentCircleId, loadCircle, loadReflections, saveProgress } from "@/lib/circle";
+import { finishJuz, getCurrentCircleId, loadCircle, loadReflections, logReading, saveProgress } from "@/lib/circle";
 import ReflectionCard from "../ReflectionCard";
 import ReflectPanel from "./ReflectPanel";
 import RubMark from "../RubMark";
@@ -94,11 +94,14 @@ export default function Reader({ title, subtitle, place, juz = null, quarters = 
   }, [circleId, spot, tracked, juz]);
 
   const markRead = useCallback(
-    (key) => {
-      setSpot(key);
-      localStorage.setItem(spotKey(place), key);
+    (v) => {
+      setSpot(v.key);
+      localStorage.setItem(spotKey(place), v.key);
       remember(READ_DAYS, todayKey()); // private history for your profile
-      if (circleId && tracked) saveProgress(circleId, key, juz).catch(() => {});
+      if (circleId && tracked) {
+        saveProgress(circleId, v.key, juz).catch(() => {});
+        logReading(circleId, v, todayKey()).catch(() => {}); // the circle's reading calendar
+      }
     },
     [circleId, place, tracked, juz]
   );
@@ -123,7 +126,7 @@ export default function Reader({ title, subtitle, place, juz = null, quarters = 
   }
 
   function next() {
-    markRead(verse.key);
+    markRead(verse);
     goTo(index + 1);
   }
 
@@ -132,6 +135,7 @@ export default function Reader({ title, subtitle, place, juz = null, quarters = 
     localStorage.setItem(spotKey(place), verse.key);
     remember(READ_DAYS, todayKey());
     if (circleId && tracked) {
+      await logReading(circleId, verse, todayKey()).catch(() => {});
       // Finished your circle's juz: record it, tell the circle, and move on to the next juz.
       await finishJuz(circleId, juz, verse.key).catch(() => {});
       router.push("/");

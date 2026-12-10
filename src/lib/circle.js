@@ -145,6 +145,27 @@ export async function newInviteCode(circleId) {
   return data;
 }
 
+// Reading calendar: log one ayah read today (your local date). Each ayah counts once per day.
+export async function logReading(circleId, verse, day) {
+  if (!verse?.id) return;
+  await ensureUser();
+  const { error } = await supabase.rpc("log_reading", { c: circleId, d: day, vid: verse.id, vkey: verse.key });
+  if (error) throw error;
+}
+
+// Everyone's reading days in a circle between two dates ("YYYY-MM-DD", inclusive).
+export async function loadReadingDays(circleId, from, to) {
+  await ensureUser();
+  const { data, error } = await supabase
+    .from("reading_days")
+    .select("user_id, day, ayat, first_key, last_key, updated_at")
+    .eq("circle_id", circleId)
+    .gte("day", from)
+    .lte("day", to);
+  if (error) throw error;
+  return data;
+}
+
 export async function touchPresence(circleId) {
   await ensureUser();
   await supabase.rpc("touch_presence", { c: circleId });

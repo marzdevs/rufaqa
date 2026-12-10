@@ -173,6 +173,7 @@ async function fetchVerses(path, translationId) {
     per_page: "1000", // the longest juz has 564 ayat, the longest surah 286
   });
   return data.verses.map((v) => ({
+    id: v.id, // absolute ayah number, 1 to 6236
     key: v.verse_key,
     number: v.verse_number,
     arabic: v.text_uthmani,
