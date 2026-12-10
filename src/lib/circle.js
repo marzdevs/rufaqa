@@ -5,6 +5,7 @@ import { PORTION } from "./portion";
 
 const CURRENT_CIRCLE = "rufaqa:circle";
 export const DEMO_CODE = "DEMO";
+export const CIRCLE_GONE = "CIRCLE_GONE";
 const READING_NOW_MS = 5 * 60 * 1000; // "Reading now" = moved within the last 5 minutes
 
 export const getCurrentCircleId = () => localStorage.getItem(CURRENT_CIRCLE);
@@ -31,12 +32,14 @@ export async function joinCircle(code, myName) {
 export async function loadCircle(circleId) {
   const user = await ensureUser();
   const [circle, members, progress] = await Promise.all([
-    supabase.from("circles").select("id, name, invite_code, portion_start, portion_end").eq("id", circleId).single(),
+    supabase.from("circles").select("id, name, invite_code, portion_start, portion_end").eq("id", circleId).maybeSingle(),
     supabase.from("circle_members").select("user_id, display_name, joined_at").eq("circle_id", circleId).order("joined_at"),
     supabase.from("progress").select("user_id, verse_key, updated_at").eq("circle_id", circleId),
   ]);
   const error = circle.error || members.error || progress.error;
   if (error) throw error;
+  // The circle was deleted, or you're no longer a member: let the screen send you back to the start.
+  if (!circle.data) throw new Error(CIRCLE_GONE);
 
   const spots = Object.fromEntries(progress.data.map((p) => [p.user_id, p]));
   return {

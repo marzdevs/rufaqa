@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { getCurrentCircleId } from "@/lib/circle";
 import Welcome from "./Welcome";
@@ -8,6 +8,7 @@ import CircleHome from "./CircleHome";
 
 export default function HomeApp() {
   const [circleId, setCircleId] = useState(undefined); // undefined = still checking
+  const leave = useCallback(() => setCircleId(null), []); // stable, so Circle home doesn't reload in a loop
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- localStorage is only readable after mount
@@ -19,5 +20,5 @@ export default function HomeApp() {
   }
   if (circleId === undefined) return <p className="text-sm text-muted">Loading…</p>;
   if (!circleId) return <Welcome onJoined={setCircleId} />;
-  return <CircleHome circleId={circleId} onLeave={() => setCircleId(null)} />;
+  return <CircleHome circleId={circleId} onLeave={leave} />;
 }

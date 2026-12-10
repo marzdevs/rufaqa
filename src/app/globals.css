@@ -13,3 +13,47 @@
   --font-serif: var(--font-dmserif);
   --font-arabic: var(--font-amiri);
 }
+
+/* Visible keyboard focus everywhere (mouse and touch taps don't show it). */
+:focus-visible {
+  outline: 2px solid var(--color-teal);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+
+/* A small press-down on tap, so buttons feel responsive. */
+button:not(:disabled),
+a {
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 120ms ease, background-color 150ms ease, opacity 150ms ease;
+}
+button:not(:disabled):active,
+a:active {
+  transform: scale(0.97);
+}
+
+/* iPhone Safari zooms the page into any text box under 16px. Keep form text at 16px on touch screens. */
+@media (pointer: coarse) {
+  input,
+  textarea,
+  select {
+    font-size: 16px !important;
+  }
+}
+
+/* The ayah card fades in when you move to the next ayah. */
+@keyframes ayah-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+.ayah-in {
+  animation: ayah-in 220ms ease-out;
+}
+
+/* Respect "reduce motion" in the phone's settings. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
