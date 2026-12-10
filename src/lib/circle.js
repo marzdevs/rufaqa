@@ -2,7 +2,7 @@
 
 import { supabase, ensureUser } from "./supabase";
 import { doneInJuz, loadQuranIndex } from "./quranIndex";
-import { isMemberColor, memberColor } from "./colors";
+import { assignColors, isMemberColor } from "./colors";
 
 const CURRENT_CIRCLE = "rufaqa:circle";
 export const DEMO_CODE = "DEMO";
@@ -60,9 +60,11 @@ export async function loadCircle(circleId) {
   for (const f of finishes.data) if (memberIds.has(f.user_id) && !firstBy[f.juz]) firstBy[f.juz] = f.user_id;
 
   const spots = Object.fromEntries(progress.data.map((p) => [p.user_id, p]));
+  const colors = assignColors(members.data); // chosen colors, and free ones for anyone who hasn't picked
   const list = members.data.map((m) =>
     describeMember({
       member: m,
+      colorOf: colors[m.user_id],
       spot: spots[m.user_id],
       myId: user.id,
       lastSeen: lastSeen[m.user_id],
@@ -167,12 +169,14 @@ export async function loadReadingDays(circleId, from, to) {
   return data;
 }
 
-// Your color in this circle (one of MEMBER_COLORS' ids).
+// Your color in this circle (one of MEMBER_COLORS' ids). Each color belongs to one person per circle:
+// if it's taken you get its other shade, or the first free color. Returns the color you got.
 export async function setMyColor(circleId, colorId) {
-  if (!isMemberColor(colorId)) return;
+  if (!isMemberColor(colorId)) return null;
   await ensureUser();
-  const { error } = await supabase.rpc("set_my_color", { c: circleId, new_color: colorId });
+  const { data, error } = await supabase.rpc("set_my_color", { c: circleId, new_color: colorId });
   if (error) throw error;
+  return data;
 }
 
 export async function touchPresence(circleId) {
@@ -210,7 +214,7 @@ export async function saveProgress(circleId, verseKey, juz) {
 }
 
 // Turn a member + their progress row into what the screens show.
-function describeMember({ member, spot, myId, lastSeen, circleJuz, index, finished, firstBy }) {
+function describeMember({ member, colorOf, spot, myId, lastSeen, circleJuz, index, finished, firstBy }) {
   const juz = spot?.juz ?? circleJuz;
   const total = index.juz[juz - 1].count;
   const done = doneInJuz(index, juz, spot?.verse_key);
@@ -229,9 +233,10 @@ function describeMember({ member, spot, myId, lastSeen, circleJuz, index, finish
     isMe: member.user_id === myId,
     initial: member.display_name.trim().charAt(0).toUpperCase() || "?",
     // Their color: chosen by them, or automatic. color = soft (avatars), dot = strong (dots and lines).
-    colorId: memberColor(member.user_id, member.color).id,
-    color: memberColor(member.user_id, member.color).soft,
-    dot: memberColor(member.user_id, member.color).strong,
+    colorId: colorOf.id,
+    chosenColor: member.color ?? null, // null = they never picked (automatic color)
+    color: colorOf.soft,
+    dot: colorOf.strong,
     juz,
     verseKey: done > 0 ? spot.verse_key : null,
     updatedAt: spot?.updated_at ?? null,
@@ -272,7 +277,7 @@ export async function loadReflections(circleId) {
       .eq("circle_id", circleId)
       .order("created_at", { ascending: false })
       .limit(100),
-    supabase.from("circle_members").select("user_id, display_name, color").eq("circle_id", circleId),
+    supabase.from("circle_members").select("user_id, display_name, color").eq("circle_id", circleId).order("joined_at"),
   ]);
   if (refl.error || members.error) throw refl.error || members.error;
 
@@ -283,7 +288,7 @@ export async function loadReflections(circleId) {
   if (benefits.error) throw benefits.error;
 
   const names = Object.fromEntries(members.data.map((m) => [m.user_id, m.display_name]));
-  const colors = Object.fromEntries(members.data.map((m) => [m.user_id, m.color]));
+  const colors = assignColors(members.data); // the same colors Circle home shows
   return refl.data.map((r) => {
     const mine = benefits.data.filter((b) => b.reflection_id === r.id);
     const name = names[r.user_id] ?? "Former member";
@@ -292,8 +297,8 @@ export async function loadReflections(circleId) {
       name,
       isMe: r.user_id === user.id,
       initial: name.charAt(0).toUpperCase(),
-      color: memberColor(r.user_id, colors[r.user_id]).soft,
-      dot: memberColor(r.user_id, colors[r.user_id]).strong,
+      color: colors[r.user_id]?.soft ?? "var(--chip)", // "Former member" has no color
+      dot: colors[r.user_id]?.strong,
       benefited: mine.length,
       iBenefited: mine.some((b) => b.user_id === user.id),
     };
