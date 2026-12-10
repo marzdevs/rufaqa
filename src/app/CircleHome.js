@@ -6,7 +6,18 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import BottomNav from "./BottomNav";
-import { CIRCLE_GONE, loadCircle, loadReflections, leaveCurrentCircle, timeAgo } from "@/lib/circle";
+import {
+  CIRCLE_GONE,
+  DEMO_CODE,
+  VOTES_NEEDED,
+  agreeJuz,
+  loadCircle,
+  loadReflections,
+  leaveCurrentCircle,
+  moveToJuz,
+  proposeJuz,
+  timeAgo,
+} from "@/lib/circle";
 import { juzLabel } from "@/lib/quranIndex";
 
 const STATUS_STYLE = {
@@ -53,7 +64,7 @@ export default function CircleHome({ circleId, onLeave }) {
 
   async function invite() {
     const link = `${window.location.origin}/?join=${data.circle.invite_code}`;
-    const text = `Read Al-Mulk with me on Rufaqa. Code ${data.circle.invite_code}: ${link}`;
+    const text = `Read the Quran with me on Rufaqa. Code ${data.circle.invite_code}: ${link}`;
     if (navigator.share) {
       navigator.share({ title: "Join my Rufaqa circle", text, url: link }).catch(() => {});
     } else {
@@ -150,6 +161,15 @@ export default function CircleHome({ circleId, onLeave }) {
         )}
       </section>
 
+      <JuzChange
+        circleId={circleId}
+        circle={circle}
+        me={me}
+        proposal={data.proposal}
+        index={index}
+        onChange={refresh}
+      />
+
       <HereNow people={hereNow} />
 
       <Link
@@ -224,6 +244,144 @@ export default function CircleHome({ circleId, onLeave }) {
         </button>
       </p>
     </main>
+  );
+}
+
+// Changing the circle's juz together: suggest, agree (2 needed), then each person moves or stays.
+function JuzChange({ circleId, circle, me, proposal, index, onChange }) {
+  const [picking, setPicking] = useState(false);
+  const [pick, setPick] = useState(circle.juz === 30 ? 1 : circle.juz + 1);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState(null);
+  const [stayed, setStayed] = useState(false);
+  const isDemo = circle.invite_code === DEMO_CODE;
+  const stayKey = proposal && `rufaqa:stay:${proposal.id}`;
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- localStorage is only readable after mount
+    setStayed(!!stayKey && localStorage.getItem(stayKey) === "1");
+  }, [stayKey]);
+
+  async function run(fn) {
+    setBusy(true);
+    setError(null);
+    try {
+      await fn();
+      setPicking(false);
+      onChange();
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const card = "mt-3 flex flex-col gap-2.5 rounded-[18px] border border-[#EAD9B0] bg-[#FDF7EA] p-4";
+  const errorLine = error && <p role="alert" className="text-xs text-coral">{error}</p>;
+
+  // 1. A suggestion is waiting for agreement.
+  if (proposal?.open) {
+    const left = proposal.hoursLeft;
+    return (
+      <section aria-label="Juz suggestion" className={card}>
+        <p className="text-sm leading-snug">
+          <span className="font-bold">{proposal.by}</span> suggests moving the circle to <span className="font-bold">Juz {proposal.juz}</span>
+          <span className="text-muted"> · {juzLabel(index, proposal.juz)}</span>
+        </p>
+        <p className="text-xs text-muted">
+          {proposal.agreed.length} of {VOTES_NEEDED} agreed: {proposal.agreed.join(", ")} · ends in {left < 48 ? `${left} hr` : "2 days"}
+        </p>
+        {proposal.iAgreed ? (
+          <p className="text-xs font-semibold text-[#8A6418]">You agreed. Waiting for one more companion.</p>
+        ) : (
+          <button
+            disabled={busy}
+            onClick={() => run(() => agreeJuz(proposal.id))}
+            className="min-h-11 rounded-full bg-teal text-sm font-bold text-white disabled:opacity-60"
+          >
+            Agree to Juz {proposal.juz}
+          </button>
+        )}
+        {errorLine}
+      </section>
+    );
+  }
+
+  // 2. It passed: move with your companions, or finish your current juz first.
+  if (proposal?.passed && circle.juz === proposal.juz && me && me.juz !== proposal.juz && !stayed) {
+    return (
+      <section aria-label="The circle moved" className={card}>
+        <p className="text-sm leading-snug">
+          The circle moved to <span className="font-bold">Juz {proposal.juz}</span>
+          <span className="text-muted"> · agreed by {proposal.agreed.join(" and ")}</span>
+        </p>
+        <div className="grid grid-cols-2 gap-2">
+          <button
+            disabled={busy}
+            onClick={() => run(() => moveToJuz(circleId, proposal.juz))}
+            className="min-h-11 rounded-full bg-teal px-2 text-[13px] font-bold text-white disabled:opacity-60"
+          >
+            Move with my companions
+          </button>
+          <button
+            disabled={busy}
+            onClick={() => {
+              localStorage.setItem(stayKey, "1");
+              setStayed(true);
+            }}
+            className="min-h-11 rounded-full border border-line bg-white px-2 text-[13px] font-bold text-teal"
+          >
+            Keep reading Juz {me.juz}
+          </button>
+        </div>
+        <p className="text-xs text-[#6B7C80]">Your finished juz stay on your record either way.</p>
+        {errorLine}
+      </section>
+    );
+  }
+
+  // 3. Nothing waiting: anyone can suggest a juz.
+  if (isDemo) {
+    return <p className="mt-2 px-1 text-xs text-[#6B7C80]">The demo circle stays on Juz 29, so every visitor sees the same demo.</p>;
+  }
+  if (!picking) {
+    return (
+      <button onClick={() => setPicking(true)} className="mt-2 self-start px-1 text-[13px] font-semibold text-teal underline-offset-2 hover:underline">
+        Suggest a different juz to the circle
+      </button>
+    );
+  }
+  return (
+    <section aria-label="Suggest a juz" className={card}>
+      <p className="text-sm">Suggest a juz. It changes when one more companion agrees.</p>
+      <div className="flex gap-2">
+        <select
+          value={pick}
+          onChange={(e) => setPick(Number(e.target.value))}
+          aria-label="Juz"
+          className="min-h-11 min-w-0 flex-grow rounded-full border border-line bg-white px-3 text-sm"
+        >
+          {index.juz.map((j) =>
+            j.number === circle.juz ? null : (
+              <option key={j.number} value={j.number}>
+                Juz {j.number} · {juzLabel(index, j.number)}
+              </option>
+            )
+          )}
+        </select>
+        <button
+          disabled={busy}
+          onClick={() => run(() => proposeJuz(circleId, pick))}
+          className="min-h-11 rounded-full bg-teal px-4 text-sm font-bold text-white disabled:opacity-60"
+        >
+          Suggest
+        </button>
+      </div>
+      <button onClick={() => setPicking(false)} className="self-start text-xs font-semibold text-muted">
+        Cancel
+      </button>
+      {errorLine}
+    </section>
   );
 }
 

@@ -44,7 +44,7 @@ export default function ReflectionCard({ r, showVerse = true, onChange }) {
         <span className="text-[11px] text-[#6B7C80]">{timeAgo(r.created_at)}</span>
         {showVerse && (
           <span className="ml-auto rounded-full border border-[#BFDAD7] px-2 py-0.5 text-[11px] font-bold text-teal">
-            {r.verse_key ?? "Today's portion"}
+            {r.verse_key ?? "Circle note"}
           </span>
         )}
       </div>
