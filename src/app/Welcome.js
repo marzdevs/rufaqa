@@ -3,12 +3,16 @@
 // First screen: your name, then create a circle, join with a code, or try the demo circle.
 
 import { useEffect, useState } from "react";
-import { createCircle, joinCircle, DEMO_CODE } from "@/lib/circle";
+import { createCircle, joinCircle, setMyColor, DEMO_CODE } from "@/lib/circle";
+import { MEMBER_COLORS, isMemberColor } from "@/lib/colors";
+import ColorPicker from "./ColorPicker";
 
 const NAME_KEY = "rufaqa:name";
+const COLOR_KEY = "rufaqa:color";
 
 export default function Welcome({ onJoined }) {
   const [name, setName] = useState("");
+  const [color, setColor] = useState(null); // your color: with your name, how your circle sees you
   const [mode, setMode] = useState(null); // null | "create" | "join"
   const [circleName, setCircleName] = useState("");
   const [startJuz, setStartJuz] = useState(1);
@@ -21,6 +25,8 @@ export default function Welcome({ onJoined }) {
     const join = new URLSearchParams(window.location.search).get("join");
     /* eslint-disable react-hooks/set-state-in-effect -- browser-only values, read after mount */
     setName(localStorage.getItem(NAME_KEY) ?? "");
+    const saved = localStorage.getItem(COLOR_KEY);
+    setColor(isMemberColor(saved) ? saved : MEMBER_COLORS[Math.floor(Math.random() * MEMBER_COLORS.length)].id);
     if (join) {
       setCode(join.toUpperCase());
       setMode("join");
@@ -34,7 +40,9 @@ export default function Welcome({ onJoined }) {
     setError(null);
     try {
       localStorage.setItem(NAME_KEY, name.trim());
+      if (color) localStorage.setItem(COLOR_KEY, color);
       const id = await action();
+      if (color) await setMyColor(id, color).catch(() => {}); // your color in this circle
       window.history.replaceState(null, "", "/");
       onJoined(id);
     } catch (err) {
@@ -78,6 +86,23 @@ export default function Welcome({ onJoined }) {
           className="min-h-12 rounded-2xl border border-line bg-card px-4 text-base outline-none focus:border-teal"
         />
       </label>
+
+      <div className="-mt-2 flex flex-col gap-1.5">
+        <span className="flex items-center gap-2 font-serif text-[17px] text-ink">
+          Your color
+          {color && (
+            <span
+              aria-hidden="true"
+              className="flex h-6 w-6 items-center justify-center rounded-full font-sans text-[11px] font-bold"
+              style={{ background: MEMBER_COLORS.find((c) => c.id === color).soft }}
+            >
+              {(name.trim().charAt(0) || "?").toUpperCase()}
+            </span>
+          )}
+        </span>
+        <ColorPicker value={color} onChange={setColor} />
+        <span className="text-xs text-muted">Your circle sees you by your name and this color. You can change it later.</span>
+      </div>
 
       <button
         onClick={demo}

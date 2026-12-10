@@ -50,7 +50,12 @@ export default function ReflectionCard({ r, showVerse = true, onChange }) {
       </div>
       {r.title && <span className="text-[15px] font-bold">{r.title}</span>}
       {/* A friend's words: set off with a lapis margin line, like a note beside the text. */}
-      <p className="whitespace-pre-line border-l-[3px] border-lapis pl-3 text-sm leading-relaxed text-body">{r.body}</p>
+      <p
+        className="whitespace-pre-line border-l-[3px] border-lapis pl-3 text-sm leading-relaxed text-body"
+        style={r.dot ? { borderColor: r.dot } : undefined}
+      >
+        {r.body}
+      </p>
       <div className="flex gap-2">
         <button
           onClick={toggle}

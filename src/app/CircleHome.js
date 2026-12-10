@@ -7,6 +7,7 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import BottomNav from "./BottomNav";
 import RubMark from "./RubMark";
+import ColorPicker from "./ColorPicker";
 import {
   CIRCLE_GONE,
   DEMO_CODE,
@@ -19,6 +20,7 @@ import {
   proposeJuz,
   newInviteCode,
   removeMember,
+  setMyColor,
   timeAgo,
 } from "@/lib/circle";
 import { juzLabel } from "@/lib/quranIndex";
@@ -40,6 +42,7 @@ export default function CircleHome({ circleId, onLeave }) {
   const [confirming, setConfirming] = useState(null); // the member we're asking about
   const [hostBusy, setHostBusy] = useState(false);
   const [hostNote, setHostNote] = useState(null);
+  const [pickingColor, setPickingColor] = useState(false);
 
   const refresh = useCallback(() => {
     loadCircle(circleId)
@@ -213,6 +216,15 @@ export default function CircleHome({ circleId, onLeave }) {
 
       <div className="mt-4 flex items-baseline justify-between gap-2">
         <span className="font-serif text-[17px] font-semibold text-ink">Where everyone is</span>
+        <span className="flex items-center gap-1">
+        <button
+          onClick={() => setPickingColor(!pickingColor)}
+          aria-expanded={pickingColor}
+          className="flex min-h-9 items-center gap-1.5 px-1 text-xs font-semibold text-teal underline-offset-2 hover:underline"
+        >
+          {me && <span aria-hidden="true" className="h-3 w-3 rounded-full" style={{ background: me.dot }} />}
+          Your color
+        </button>
         {data.isHost && (
           <button
             onClick={() => {
@@ -225,7 +237,26 @@ export default function CircleHome({ circleId, onLeave }) {
             {managing ? "Done" : "Manage"}
           </button>
         )}
+        </span>
       </div>
+
+      {pickingColor && me && (
+        <div className="mt-2 flex flex-col gap-1.5 rounded-[18px] border border-line bg-card p-3.5">
+          <span className="text-xs text-muted">Your color in {circle.name}. Letters show who else has one.</span>
+          <ColorPicker
+            value={me.colorId}
+            taken={members.reduce((t, m) => {
+              if (!m.isMe) (t[m.colorId] ??= []).push(m.name);
+              return t;
+            }, {})}
+            onChange={async (id) => {
+              localStorage.setItem("rufaqa:color", id);
+              await setMyColor(circle.id, id).catch(() => {});
+              refresh();
+            }}
+          />
+        </div>
+      )}
 
       <ul className="mt-2 flex flex-col rounded-[18px] border border-line bg-card px-3.5 py-1">
         {members.map((m) => (
