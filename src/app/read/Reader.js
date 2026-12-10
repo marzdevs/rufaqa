@@ -7,7 +7,9 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { getCurrentCircleId, loadCircle, saveProgress } from "@/lib/circle";
+import { getCurrentCircleId, loadCircle, loadReflections, saveProgress } from "@/lib/circle";
+import ReflectionCard from "../ReflectionCard";
+import ReflectPanel from "./ReflectPanel";
 
 const storageKey = (chapter) => `rufaqa:spot:${chapter}`;
 const HEARTBEAT_MS = 2 * 60 * 1000; // keeps you "Reading now" for your circle while the reader is open
@@ -19,6 +21,10 @@ export default function Reader({ surah, verses }) {
   const [circleId, setCircleId] = useState(null);
   const [spot, setSpot] = useState(null); // last ayah finished, e.g. "67:3"
   const [readingWith, setReadingWith] = useState([]); // friends reading right now
+  const [reflections, setReflections] = useState([]); // the circle's reflections, all ayat
+  const [showReflections, setShowReflections] = useState(false);
+  const [reflecting, setReflecting] = useState(false);
+  const [notice, setNotice] = useState(null);
   const router = useRouter();
 
   const verse = verses[index];
@@ -56,6 +62,12 @@ export default function Reader({ surah, verses }) {
     return () => clearInterval(timer);
   }, [circleId]);
 
+  // The circle's reflections, so each ayah can show the ones pinned to it.
+  const refreshReflections = useCallback(() => {
+    if (circleId) loadReflections(circleId).then(setReflections).catch(() => {});
+  }, [circleId]);
+  useEffect(refreshReflections, [refreshReflections]);
+
   // Heartbeat: while the reader is open and visible, refresh your spot so you show as "Reading now".
   useEffect(() => {
     if (!circleId || !spot) return;
@@ -85,6 +97,8 @@ export default function Reader({ surah, verses }) {
 
   function goTo(i) {
     setIndex(i);
+    setShowReflections(false);
+    setNotice(null);
     window.scrollTo({ top: 0 });
   }
 
@@ -101,6 +115,28 @@ export default function Reader({ surah, verses }) {
   }
 
   const tafsir = tafsirs[verse.key];
+  const here = reflections.filter((r) => r.verse_key === verse.key);
+
+  if (reflecting) {
+    return (
+      <main>
+        <ReflectPanel
+          verse={verse}
+          surahName={surah.name}
+          circleId={circleId}
+          onCancel={() => setReflecting(false)}
+          onDone={(visibility) => {
+            setReflecting(false);
+            setNotice(visibility === "circle" ? "Shared with your circle." : "Saved to your private journal.");
+            if (visibility === "circle") {
+              refreshReflections();
+              setShowReflections(true);
+            }
+          }}
+        />
+      </main>
+    );
+  }
 
   return (
     <main className="flex min-h-[calc(100dvh-48px)] flex-col">
@@ -189,7 +225,51 @@ export default function Reader({ surah, verses }) {
             </span>
           </>
         )}
+
+        <div className="flex items-center justify-between gap-2.5 border-t border-[#F0EAE0] pt-3">
+          {here.length > 0 ? (
+            <button
+              onClick={() => setShowReflections((v) => !v)}
+              aria-expanded={showReflections}
+              className="flex min-h-11 items-center gap-2 text-left"
+            >
+              <span className="flex">
+                {here.slice(0, 3).map((r, i) => (
+                  <span
+                    key={r.id}
+                    aria-hidden="true"
+                    className={`flex h-6 w-6 items-center justify-center rounded-full border-2 border-white text-[10px] font-bold ${i ? "-ml-1.5" : ""}`}
+                    style={{ background: r.color }}
+                  >
+                    {r.initial}
+                  </span>
+                ))}
+              </span>
+              <span className="text-xs text-muted underline-offset-2 hover:underline">
+                {reflectedLabel(here)}
+              </span>
+            </button>
+          ) : (
+            <span className="text-xs text-[#6B7C80]">{circleId ? "No reflections here yet" : ""}</span>
+          )}
+          <button
+            onClick={() => setReflecting(true)}
+            className="min-h-11 flex-shrink-0 rounded-full bg-coral px-4 text-[13px] font-bold text-white"
+          >
+            Reflect
+          </button>
+        </div>
       </article>
+
+      {notice && <p role="status" className="mt-3 text-center text-xs font-semibold text-teal">{notice}</p>}
+
+      {showReflections && here.length > 0 && (
+        <section aria-label={`Reflections on ${verse.key}`} className="mt-3 flex flex-col gap-2.5">
+          {here.map((r) => (
+            <ReflectionCard key={r.id} r={r} showVerse={false} onChange={refreshReflections} />
+          ))}
+        </section>
+      )}
 
       <div className="mt-auto grid grid-cols-[56px_minmax(0,1fr)] gap-2.5 pt-6">
         <button
@@ -226,4 +306,12 @@ function Chevron() {
       <path d="M15 18l-6-6 6-6" />
     </svg>
   );
+}
+
+function reflectedLabel(list) {
+  const people = new Set(list.map((r) => r.name));
+  const n = people.size;
+  const mine = list.some((r) => r.isMe);
+  if (n === 1 && mine) return "You reflected here";
+  return `${n} ${n === 1 ? "friend" : "friends"} reflected here`;
 }

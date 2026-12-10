@@ -1,4 +1,5 @@
 -- Rufaqa database schema. Paste into Supabase > SQL Editor and run once.
+-- Then run 02_reflections.sql.
 -- Also turn on: Authentication > Sign In / Providers > "Allow anonymous sign-ins".
 
 create table circles (
