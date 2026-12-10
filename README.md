@@ -22,6 +22,7 @@ The demo circle ("Sisters' circle") reads Juz 29 and is seeded with four simulat
 
 Also included:
 
+- **Host controls.** Whoever made the circle can remove someone who wasn't invited (they're blocked from rejoining) and make a new invite code so the old one stops working. Enforced in the database.
 - **Change the juz together.** Anyone can suggest a juz; it changes when 2 people agree. Each person then chooses to move with their companions or finish their current juz first.
 - **Tajweed colors.** One tap in the reader colors the ayah by tajweed rule (madd in reds, ghunnah rules in greens, qalqalah in blue, silent letters in grey), with a key naming the rules in that ayah. Tap a rule for a one-line note on how to read it.
 - **The whole Quran.** The Read tab lists all 30 juz and all 114 surahs (with search). Any of them opens in the same one-ayah-at-a-time reader with translation and tafsir.
@@ -94,6 +95,7 @@ scripts/seed-demo.mjs       Creates the demo circle
    4. `supabase/06_presence.sql`
    5. `supabase/07_juz.sql`
    6. `supabase/08_juz_vote.sql`
+   7. `supabase/10_host_controls.sql`
 4. In Supabase, turn on **Authentication → Sign In / Providers → Allow anonymous sign-ins**.
 5. Copy `.env.example` to `.env.local` and fill in:
    - `QF_CLIENT_ID`, `QF_CLIENT_SECRET`, `QF_ENV=production` (server only)
