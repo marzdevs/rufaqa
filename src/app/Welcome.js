@@ -60,7 +60,7 @@ export default function Welcome({ onJoined }) {
       <header className="flex flex-col gap-2 pt-2">
         <span className="text-sm text-muted">Read, understand and reflect together</span>
         <h1 className="font-serif text-[40px] leading-none">Rufaqa</h1>
-        <p className="text-[15px] leading-relaxed text-[#2D4239]">
+        <p className="text-[15px] leading-relaxed text-body">
           A small circle of friends reading the Quran together, one juz at a time. See where everyone stopped, who is
           reading now, and reflect on the ayat together.
         </p>
@@ -130,7 +130,7 @@ export default function Welcome({ onJoined }) {
                 ))}
               </select>
             </label>
-            <p className="px-1 text-xs text-[#66746D]">Everyone reads at their own pace and moves on to the next juz when they finish.</p>
+            <p className="px-1 text-xs text-subtle">Everyone reads at their own pace and moves on to the next juz when they finish.</p>
             <button disabled={busy} className="min-h-12 rounded-xl bg-lapis font-bold text-white disabled:opacity-60">
               Create circle
             </button>
@@ -155,7 +155,7 @@ export default function Welcome({ onJoined }) {
       </div>
 
       {error && <p className="text-sm text-coral" role="alert">{error}</p>}
-      <p className="text-center text-xs text-[#66746D]">No sign-up needed. Your circle only sees your name and reading spot.</p>
+      <p className="text-center text-xs text-subtle">No sign-up needed. Your circle only sees your name and reading spot.</p>
     </main>
   );
 }
@@ -172,10 +172,10 @@ function TrackPreview() {
     <figure className="flex flex-col gap-3 rounded-[22px] bg-teal px-[18px] pb-4 pt-[18px] text-white">
       <figcaption className="flex items-baseline justify-between">
         <span className="text-[15px] font-bold">Juz 29</span>
-        <span className="text-xs text-[#B9D0C6]">Reading together</span>
+        <span className="text-xs text-tealline">Reading together</span>
       </figcaption>
       <div role="img" aria-label="Illustration: four friends' initials placed along today's portion, one of them reading now" className="relative mx-4 h-11">
-        <div className="absolute inset-x-0 top-[30px] h-1.5 rounded-full bg-[#3D7B6B]" />
+        <div className="absolute inset-x-0 top-[30px] h-1.5 rounded-full bg-teal2" />
         <div className="absolute left-0 top-[30px] h-1.5 w-[20%] rounded-full bg-gold" />
         {people.map((p) => (
           <span
@@ -183,15 +183,15 @@ function TrackPreview() {
             aria-hidden="true"
             className={`absolute top-0 flex h-[26px] -translate-x-1/2 items-center justify-center rounded-full border-2 font-bold text-ink ${
               p.me ? "w-auto border-card px-1.5 text-[10px]" : "w-[26px] text-[11px]"
-            } ${p.live ? "border-[#8EE0B6]" : p.me ? "" : "border-teal"}`}
+            } ${p.live ? "border-liveglow" : p.me ? "" : "border-teal"}`}
             style={{ left: `${p.at}%`, background: p.bg }}
           >
             {p.i}
           </span>
         ))}
       </div>
-      <p className="flex items-center gap-1.5 text-xs text-[#CFE0D8]">
-        <span className="h-2 w-2 rounded-full bg-[#8EE0B6]" />
+      <p className="flex items-center gap-1.5 text-xs text-tealline">
+        <span className="h-2 w-2 rounded-full bg-liveglow" />
         See where each friend stopped, and who is reading right now.
       </p>
     </figure>

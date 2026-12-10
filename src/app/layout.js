@@ -2,6 +2,10 @@ import { Noto_Sans, Reem_Kufi, Amiri_Quran } from "next/font/google";
 import "./globals.css";
 import Presence from "./Presence";
 
+// The color theme: "night" (night blue, rose, sea glass) or "mushaf" (green, gold, lapis).
+// Both live in src/app/globals.css. Change this one word to switch.
+const THEME = "night";
+
 const noto = Noto_Sans({ variable: "--font-noto", subsets: ["latin"] });
 // Reem Kufi: a geometric Kufic-style face for headings. Amiri Quran: made for Quran text.
 const kufi = Reem_Kufi({ variable: "--font-kufi", subsets: ["latin"], weight: ["500", "600", "700"] });
@@ -14,7 +18,7 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={`${noto.variable} ${kufi.variable} ${amiriQuran.variable} h-full antialiased`}>
+    <html lang="en" data-theme={THEME} className={`${noto.variable} ${kufi.variable} ${amiriQuran.variable} h-full antialiased`}>
       <body className="min-h-full bg-sand text-ink font-sans">
         <Presence />
         {/* Mobile-first: on a laptop the app sits in a centered phone-width column */}

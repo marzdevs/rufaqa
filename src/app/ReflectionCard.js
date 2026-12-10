@@ -41,22 +41,22 @@ export default function ReflectionCard({ r, showVerse = true, onChange }) {
           {r.name}
           {r.isMe && " (you)"}
         </span>
-        <span className="text-[11px] text-[#66746D]">{timeAgo(r.created_at)}</span>
+        <span className="text-[11px] text-subtle">{timeAgo(r.created_at)}</span>
         {showVerse && (
-          <span className="ml-auto rounded-full border border-[#C3D6CC] px-2 py-0.5 text-[11px] font-bold text-teal">
+          <span className="ml-auto rounded-full border border-tealline px-2 py-0.5 text-[11px] font-bold text-teal">
             {r.verse_key ?? "Circle note"}
           </span>
         )}
       </div>
       {r.title && <span className="text-[15px] font-bold">{r.title}</span>}
       {/* A friend's words: set off with a lapis margin line, like a note beside the text. */}
-      <p className="whitespace-pre-line border-l-[3px] border-lapis pl-3 text-sm leading-relaxed text-[#22345E]">{r.body}</p>
+      <p className="whitespace-pre-line border-l-[3px] border-lapis pl-3 text-sm leading-relaxed text-body">{r.body}</p>
       <div className="flex gap-2">
         <button
           onClick={toggle}
           aria-pressed={benefited.on}
           className={`min-h-[34px] rounded-xl border px-3 text-xs font-semibold ${
-            benefited.on ? "border-lapis bg-[#EEF1F8] text-lapis" : "border-line bg-sand text-ink"
+            benefited.on ? "border-lapis bg-lapissoft text-lapis" : "border-line bg-sand text-ink"
           }`}
         >
           Benefited{benefited.count > 0 && ` · ${benefited.count}`}

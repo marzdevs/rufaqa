@@ -47,10 +47,10 @@ export default function ReflectPanel({ verse, surahName, circleId, onDone, onCan
         </button>
       </div>
 
-      <div className="mt-3.5 flex flex-col gap-1.5 rounded-[18px] border border-[#CCD5EA] bg-[#EEF1F8] px-4 py-3.5">
+      <div className="mt-3.5 flex flex-col gap-1.5 rounded-[18px] border border-lapisline bg-lapissoft px-4 py-3.5">
         <span className="font-serif text-[15px] font-semibold text-lapis">Today&apos;s prompt</span>
-        <p className="text-[15px] italic leading-snug text-[#2D4239]">&ldquo;{verse.translation}&rdquo;</p>
-        <span className="text-[11px] text-[#66746D]">
+        <p className="text-[15px] italic leading-snug text-body">&ldquo;{verse.translation}&rdquo;</p>
+        <span className="text-[11px] text-subtle">
           {verse.key} · {verse.translationName}
         </span>
         <span className="mt-1 text-base font-semibold leading-snug">What stayed with you from this ayah?</span>
@@ -66,7 +66,7 @@ export default function ReflectPanel({ verse, surahName, circleId, onDone, onCan
           autoFocus
           className="resize-none bg-transparent text-[15px] leading-normal outline-none"
         />
-        <span className="self-end text-[11px] text-[#66746D]">{body.length}/1000</span>
+        <span className="self-end text-[11px] text-subtle">{body.length}/1000</span>
       </label>
 
       <span className="mt-3.5 font-serif text-[17px] font-semibold text-ink">Who can see this</span>

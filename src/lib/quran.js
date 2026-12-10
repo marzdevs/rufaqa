@@ -94,7 +94,7 @@ export async function getVerse(verseKey, translationId = 20) {
   cacheLife("days");
 
   const data = await contentApi(`/verses/by_key/${verseKey}`, {
-    fields: "text_uthmani",
+    fields: "text_uthmani,text_uthmani_tajweed",
     translations: String(translationId),
     translation_fields: "resource_name", // so we can cite the translation by name
   });
@@ -157,7 +157,7 @@ export async function getSurahVerses(chapter, translationId = 20) {
 
 async function fetchVerses(path, translationId) {
   const data = await contentApi(path, {
-    fields: "text_uthmani",
+    fields: "text_uthmani,text_uthmani_tajweed",
     translations: String(translationId),
     translation_fields: "resource_name",
     per_page: "1000", // the longest juz has 564 ayat, the longest surah 286
@@ -166,9 +166,26 @@ async function fetchVerses(path, translationId) {
     key: v.verse_key,
     number: v.verse_number,
     arabic: v.text_uthmani,
+    tajweed: parseTajweed(v.text_uthmani_tajweed ?? ""),
     translation: cleanText(v.translations?.[0]?.text ?? ""),
     translationName: v.translations?.[0]?.resource_name ?? "Translation",
   }));
+}
+
+// The API marks tajweed like: تَبَ<tajweed class=madda_normal>ـٰ</tajweed>رَكَ ... <span class=end>١</span>
+// We turn it into plain pieces, [text, rule] (rule is "" for unmarked text), so the page never inserts API HTML.
+function parseTajweed(html) {
+  const pieces = [];
+  const re = /<tajweed class=["']?([a-z_]+)["']?>(.*?)<\/tajweed>|<span class=["']?end["']?>.*?<\/span>|<[^>]+>/g;
+  let last = 0;
+  for (const m of html.matchAll(re)) {
+    if (m.index > last) pieces.push([html.slice(last, m.index), ""]);
+    if (m[1]) pieces.push([m[2].replace(/<[^>]+>/g, ""), m[1]]);
+    last = m.index + m[0].length;
+  }
+  if (last < html.length) pieces.push([html.slice(last), ""]);
+  if (pieces.length) pieces[pieces.length - 1][0] = pieces[pieces.length - 1][0].trimEnd();
+  return pieces.filter(([text]) => text);
 }
 
 // Tafsir for one ayah. 169 = Ibn Kathir (Abridged), English.
