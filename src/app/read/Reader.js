@@ -236,7 +236,8 @@ export default function Reader({ title, subtitle, place, juz = null, quarters = 
         ))}
       </div>
 
-      <article key={verse.key} className="ayah-in mt-4 flex flex-col gap-3.5 rounded-[20px] border border-line bg-card px-[18px] py-5 outline outline-1 outline-offset-[-7px] outline-hairline">
+      <article key={verse.key} className="ayah-in mt-4 flex flex-col gap-3.5 overflow-hidden rounded-[22px] border border-line bg-card px-[18px] pb-5">
+        <StarBand />
         <div role="tablist" className="flex gap-1 self-start rounded-full bg-chip p-1">
           {["meaning", "tafsir", "community"].map((t) => (
             <button
@@ -271,7 +272,9 @@ export default function Reader({ title, subtitle, place, juz = null, quarters = 
             {verse.audio && <AyahAudio src={verse.audio} verseKey={verse.key} />}
           </span>
         </div>
-        <p dir="rtl" lang="ar" className="font-arabic text-right text-[27px] leading-[1.9]">
+        {/* The ayah sits in a soft arch, like a mihrab. */}
+        <div className="rounded-b-2xl rounded-t-[70px] border border-line px-3 pb-2 pt-8">
+        <p dir="rtl" lang="ar" className="font-arabic text-center text-[27px] leading-[1.9]">
           {tajweed && verse.tajweed?.length
             ? verse.tajweed.map(([text, rule], i) =>
                 rule && TAJWEED[rule] ? (
@@ -285,6 +288,7 @@ export default function Reader({ title, subtitle, place, juz = null, quarters = 
             : verse.arabic}
           <AyahMedal n={verse.number} />
         </p>
+        </div>
 
         {tajweed && (
           <TajweedKey
@@ -570,6 +574,23 @@ function reflectedLabel(list) {
 
 // The Masha'Allah moment: you finished your circle's juz. Shows the juz's last ayah exactly as the
 // Quran Foundation API gave it (Arabic, translation and citation), then lets you go on or share.
+// A thin band of eight-point stars (two overlapping squares, like the ۞ mark) across the top of the ayah card.
+function StarBand() {
+  return (
+    <svg aria-hidden="true" className="-mx-[18px] block h-6 w-[calc(100%+36px)] max-w-none bg-tealsoft">
+      <defs>
+        <pattern id="star-band" width="24" height="24" patternUnits="userSpaceOnUse">
+          <g transform="translate(12 12)" fill="none" stroke="var(--pattern)" strokeWidth="1.2">
+            <rect x="-6" y="-6" width="12" height="12" />
+            <rect x="-6" y="-6" width="12" height="12" transform="rotate(45)" />
+          </g>
+        </pattern>
+      </defs>
+      <rect width="100%" height="100%" fill="url(#star-band)" />
+    </svg>
+  );
+}
+
 // Public reflections on this ayah from QuranReflect (Quran Foundation's reflection community).
 // Personal thoughts by readers, clearly labelled as not tafsir, each with its author and a link to the original.
 function CommunityReflections({ data, verseKey }) {

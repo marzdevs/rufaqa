@@ -7,6 +7,7 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import BottomNav from "./BottomNav";
 import RubMark from "./RubMark";
+import DuneScene, { pathPoint } from "./DuneScene";
 import WeekStrip from "./WeekStrip";
 import {
   CIRCLE_GONE,
@@ -140,38 +141,34 @@ export default function CircleHome({ circleId, onLeave }) {
 
       <h1 className="mt-2.5 font-serif text-[31px] leading-tight">Today together</h1>
 
-      {/* Framed like a mushaf page: a thin gold rule around the green field. */}
-      <div className="mt-3 rounded-[22px] border-[1.5px] border-gold p-1">
-      <section className="flex flex-col gap-3.5 rounded-[18px] bg-teal px-[18px] pb-4 pt-[18px] text-white">
-        <div className="flex flex-col gap-0.5">
-          <span className="text-xs text-tealline">Reading together</span>
-          <span className="text-[21px] font-bold">Juz {juz}</span>
-          <span className="text-[13px] text-tealline">{juzLabel(index, juz)}</span>
-        </div>
-
-        <div className="flex flex-col gap-1.5">
-          <Track members={members} juz={juz} quarters={j.quarters} count={j.count} />
-          <div className="flex justify-between text-[11px] text-tealline">
+      {/* Today's juz as a path through the dunes, each friend's initial at their spot. */}
+      <section className="mt-3 overflow-hidden rounded-[22px] border border-line bg-card">
+        <Track members={members} juz={juz} quarters={j.quarters} count={j.count} />
+        <div className="flex flex-col gap-3 px-4 pb-4 pt-2">
+          <div className="flex flex-col gap-0.5">
+            <span className="text-xs text-muted">Reading together</span>
+            <span className="font-serif text-[23px] leading-tight">Juz {juz}</span>
+            <span className="text-[13px] text-muted">{juzLabel(index, juz)}</span>
+          </div>
+          <div className="flex justify-between text-[11px] text-subtle">
             <span>{j.firstKey}</span>
             <span>{j.count} ayat</span>
             <span>{j.lastKey}</span>
           </div>
+          {myDone < j.count ? (
+            <Link
+              href={`/read/juz/${juz}`}
+              className="flex min-h-[46px] items-center justify-center rounded-xl bg-teal text-[15px] font-bold text-white"
+            >
+              {me?.verseKey ? `Continue after ${me.verseKey}` : `Start Juz ${juz} at ${j.firstKey}`}
+            </Link>
+          ) : (
+            <div className="flex min-h-[46px] items-center justify-center rounded-xl bg-goldsoft text-[15px] font-bold text-goldink">
+              You finished Juz 30, alhamdulillah
+            </div>
+          )}
         </div>
-
-        {myDone < j.count ? (
-          <Link
-            href={`/read/juz/${juz}`}
-            className="flex min-h-[46px] items-center justify-center rounded-xl bg-card text-[15px] font-bold text-teal"
-          >
-            {me?.verseKey ? `Continue after ${me.verseKey}` : `Start Juz ${juz} at ${j.firstKey}`}
-          </Link>
-        ) : (
-          <div className="flex min-h-[46px] items-center justify-center rounded-xl bg-teal2 text-[15px] font-bold">
-            You finished Juz 30, alhamdulillah
-          </div>
-        )}
       </section>
-      </div>
 
       <JuzChange
         circleId={circleId}
@@ -545,29 +542,25 @@ function names(list) {
   return n.length <= 2 ? n.join(" and ") : `${n.slice(0, 2).join(", ")} and ${n.length - 2} more`;
 }
 
-// Each member's initial sits at their spot in the juz you're on.
-// Friends already on a later juz sit past the end with a small "Juz 30" tag; friends on an earlier one sit at the start.
+// Each member's initial sits at their spot on the path through the dunes (the juz you're on).
+// Friends already on a later juz sit at the flag with a small "Juz 30" tag; friends on an earlier one sit at the start.
 function Track({ members, juz, quarters = [], count }) {
   const me = members.find((m) => m.isMe);
   const where = (m) => (m.juz > juz ? 100 : m.juz < juz ? 0 : (m.done / m.total) * 100);
   const label = members
     .map((m) => `${m.name}: ${m.juz !== juz ? `on Juz ${m.juz}` : m.done === 0 ? "not started" : `at ${m.verseKey}`}`)
     .join(", ");
+  const mine = me ? where(me) : 0;
 
   return (
-    <div role="img" aria-label={`Where each member is in Juz ${juz}. ${label}`} className="relative mx-[13px] h-12">
-      <div className="absolute inset-x-0 top-[30px] h-1.5 rounded-full bg-teal2" />
-      <div className="absolute left-0 top-[30px] h-1.5 rounded-full bg-gold" style={{ width: `${me ? where(me) : 0}%` }} />
+    <DuneScene label={`Where each member is in Juz ${juz}. ${label}`} progress={mine}>
       {/* The juz's ۞ quarter marks, where they fall in the mushaf (from the Quran Foundation API). */}
       {quarters.map((q) => {
         const at = (q / count) * 100;
         return (
-          <RubMark
-            key={q}
-            size={14}
-            className={`absolute top-[26px] -translate-x-1/2 ${me && where(me) >= at ? "text-gold" : "text-tealmark"}`}
-            style={{ left: `${at}%` }}
-          />
+          <span key={q} className="absolute -translate-x-1/2 -translate-y-1/2 rounded-full bg-card p-[2px]" style={pathPoint(at)}>
+            <RubMark size={11} className={mine >= at ? "text-gold" : "text-tealmark"} />
+          </span>
         );
       })}
       {spots(members, where).map(({ at, people }) => {
@@ -575,28 +568,30 @@ function Track({ members, juz, quarters = [], count }) {
         const lead = people.find((m) => m.isMe) ?? people.find((m) => m.status === "Reading now") ?? people[0];
         const extra = people.length - 1;
         return (
-          <div key={at} className={`absolute top-0 -translate-x-1/2 ${lead.isMe ? "z-10" : ""}`} style={{ left: `${at}%` }}>
+          <div
+            key={at}
+            className={`absolute -translate-x-1/2 -translate-y-[calc(100%+3px)] ${lead.isMe ? "z-10" : ""}`}
+            style={pathPoint(at)}
+          >
             <Avatar
               m={lead}
-              size={26}
-              className={`border-2 ${
-                lead.status === "Reading now" ? "border-liveglow" : lead.isMe ? "border-card" : "border-teal"
-              }`}
+              size={28}
+              className={`border-[2.5px] ${lead.status === "Reading now" ? "border-live" : "border-card"}`}
             />
             {extra > 0 && (
-              <span className="absolute -right-2.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-card px-1 text-[9px] font-bold text-teal">
+              <span className="absolute -right-2.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-teal px-1 text-[9px] font-bold text-white">
                 +{extra}
               </span>
             )}
             {lead.juz !== juz && (
-              <span className="absolute left-1/2 top-[40px] -translate-x-1/2 whitespace-nowrap text-[9px] font-bold text-gold">
+              <span className="absolute -top-4 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-card px-1.5 text-[9px] font-bold text-goldink">
                 Juz {lead.juz}
               </span>
             )}
           </div>
         );
       })}
-    </div>
+    </DuneScene>
   );
 }
 
