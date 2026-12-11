@@ -7,6 +7,7 @@ import { getCurrentCircleId, loadReflections, postReflection } from "@/lib/circl
 import { useMyJuz } from "@/lib/useMyJuz";
 import ReflectionCard from "../ReflectionCard";
 import { WindowArt } from "../CardArt";
+import { useT } from "@/lib/lang";
 
 export default function CircleTalk() {
   const [circleId, setCircleId] = useState(undefined);
@@ -15,6 +16,7 @@ export default function CircleTalk() {
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
+  const { t } = useT();
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- localStorage is only readable after mount
@@ -51,7 +53,7 @@ export default function CircleTalk() {
   if (circleId === null) {
     return (
       <p className="text-sm text-muted">
-        Join a circle first. <Link href="/" className="font-bold text-teal">Go to start</Link>
+        {t("Join a circle first.")} <Link href="/" className="font-bold text-teal">{t("Go to start")}</Link>
       </p>
     );
   }
@@ -61,41 +63,41 @@ export default function CircleTalk() {
       <BottomNav active="/" />
       <Link
         href="/"
-        aria-label="Back to circle"
+        aria-label={t("Back to circle")}
         className="flex h-11 w-11 items-center justify-center rounded-full border border-line bg-card text-teal"
       >
-        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+        <svg aria-hidden="true" className="flip-rtl" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
           <path d="M15 18l-6-6 6-6" />
         </svg>
       </Link>
       {/* The deep indigo Circle talk card from Circle home, with its night window, holding the share box. */}
       <section className="relative mt-3 overflow-hidden rounded-[20px] bg-talk p-4 text-white">
-        <div aria-hidden="true" className="absolute right-0 top-0 h-[150px] w-[140px]">
+        <div aria-hidden="true" className="absolute end-0 top-0 h-[150px] w-[140px] rtl:-scale-x-100">
           <WindowArt />
         </div>
         <div className="relative flex max-w-[180px] flex-col gap-0.5">
-          <span className="text-xs text-talksub">{mine ? `${mine.circleName} · Juz ${mine.juz}` : "\u00a0"}</span>
-          <h1 className="font-serif text-[27px] leading-tight">Circle talk</h1>
+          <span className="text-xs text-talksub">{mine ? `${mine.circleName} · ${t("Juz {n}", { n: mine.juz })}` : "\u00a0"}</span>
+          <h1 className="font-serif text-[27px] leading-tight">{t("Circle talk")}</h1>
           <span className="text-xs text-talksub">
-            {items?.length ? `${items.length} ${items.length === 1 ? "reflection" : "reflections"} from your circle` : "Share what stayed with you"}
+            {items?.length ? t(items.length === 1 ? "1 reflection from your circle" : "{n} reflections from your circle", { n: items.length }) : t("Share what stayed with you")}
           </span>
         </div>
-        <form onSubmit={share} className="relative mt-[74px] flex items-center gap-2 rounded-2xl bg-white py-1.5 pl-3.5 pr-1.5 text-ink">
-          <label htmlFor="share" className="sr-only">Share what you learned</label>
+        <form onSubmit={share} className="relative mt-[74px] flex items-center gap-2 rounded-2xl bg-white py-1.5 ps-3.5 pe-1.5 text-ink">
+          <label htmlFor="share" className="sr-only">{t("Share what you learned")}</label>
           <input
             id="share"
             value={text}
             onChange={(e) => setText(e.target.value)}
             maxLength={1000}
-            placeholder="What did you learn today?"
+            placeholder={t("What did you learn today?")}
             className="min-h-11 min-w-0 flex-grow bg-transparent text-[15px] outline-none"
           />
           <button disabled={busy || !text.trim()} className="min-h-11 rounded-xl bg-talk px-4 text-sm font-bold text-white disabled:opacity-50">
-            Share
+            {t("Share")}
           </button>
         </form>
         <p className="relative mt-2 text-xs text-talksub">
-          To reflect on one ayah, tap <span className="font-semibold text-white">Reflect</span> while reading.
+          {t("To reflect on one ayah, tap Reflect while reading.")}
         </p>
       </section>
 
@@ -103,10 +105,10 @@ export default function CircleTalk() {
 
       <div className="mt-3.5 flex flex-col gap-2.5">
         {items === null ? (
-          <p className="text-sm text-muted">Loading…</p>
+          <p className="text-sm text-muted">{t("Loading…")}</p>
         ) : items.length === 0 ? (
           <p className="rounded-[18px] border border-dashed border-line p-5 text-center text-sm text-muted">
-            No reflections yet. Be the first to share what stayed with you.
+            {t("No reflections yet. Be the first to share what stayed with you.")}
           </p>
         ) : (
           items.map((r) => <ReflectionCard key={r.id} r={r} onChange={refresh} />)

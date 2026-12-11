@@ -4,7 +4,7 @@
 // Like the avatar pastels, the colors inside the drawings are fixed; each card's own color comes from
 // a theme token (--vote, --here, --khatm, --cheers, --talk, --week), used where a shape must match it.
 
-const art = "pointer-events-none absolute bottom-0 right-0 block";
+const art = "pointer-events-none absolute bottom-0 end-0 block rtl:-scale-x-100"; // Arabic: mirrored to the left
 
 // Juz vote: dunes across the whole card (low on the left, under the buttons), rising to the right.
 export function VoteDunes() {
@@ -100,7 +100,7 @@ function TeaGlass({ x }) {
 // Cheers: a brass tray with a dallah (coffee pot), two tulip glasses of tea and a bowl of dates. Top-right.
 export function TeaArt() {
   return (
-    <svg aria-hidden="true" className="pointer-events-none absolute right-0 top-1 block" width="170" height="92" viewBox="0 0 170 92">
+    <svg aria-hidden="true" className="pointer-events-none absolute end-0 top-1 block rtl:-scale-x-100" width="170" height="92" viewBox="0 0 170 92">
       <ellipse cx="94" cy="78" rx="72" ry="10" fill="#C98F2E" />
       <ellipse cx="94" cy="75" rx="72" ry="10" fill="#E8B04A" />
       <ellipse cx="94" cy="75" rx="62" ry="7" fill="#F0C266" />
@@ -220,7 +220,7 @@ export function EveryoneArt() {
 
 // The khatm wheel: 30 segments, one per juz, filled in apricot as the circle finishes them.
 // fresh: the segment just added (on the finish screen), in white.
-export function KhatmWheel({ filled, size = 104, fresh = -1 }) {
+export function KhatmWheel({ filled, size = 104, fresh = -1, of = "of 30 juz" }) {
   const c = size / 2;
   const R = c - 4;
   const r = R - 8;
@@ -244,7 +244,7 @@ export function KhatmWheel({ filled, size = 104, fresh = -1 }) {
         {filled}
       </text>
       <text x={c} y={c + 18} textAnchor="middle" className="fill-khatmsub" fontSize="11">
-        of 30 juz
+        {of}
       </text>
     </svg>
   );
@@ -281,7 +281,7 @@ export function FinishArt() {
 // A layered sun with rings of light, green hills, a palm. Top-right.
 export function PrayerArt() {
   return (
-    <svg aria-hidden="true" className="pointer-events-none absolute right-0 top-0 block" width="200" height="130" viewBox="0 0 200 130">
+    <svg aria-hidden="true" className="pointer-events-none absolute end-0 top-0 block rtl:-scale-x-100" width="200" height="130" viewBox="0 0 200 130">
       {/* sun: two rings of light, then a sun with a lit half and a warmer half, and a small highlight */}
       <circle cx="150" cy="36" r="30" fill="#2A8F75" />
       <circle cx="150" cy="36" r="21" fill="#3BA386" />

@@ -215,7 +215,7 @@ export default function SkyBackdrop() {
       {/* Phones: a sky band at the top of the page, around the title: the sun or crescent, stars, one cloud,
           a small flock. It scrolls away with the title, so nothing passes behind card text. */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[150px] overflow-hidden lg:hidden">
-        <SunMoon phase={phase} s={s} className="absolute right-2 top-[max(6px,env(safe-area-inset-top))] h-[88px] w-[88px]" />
+        <SunMoon phase={phase} s={s} className="absolute end-2 top-[max(6px,env(safe-area-inset-top))] h-[88px] w-[88px]" />
         {PHONE_STARS.slice(0, night ? PHONE_STARS.length : 3).map(([x, y, size], i) => (
           <span
             key={i}

@@ -16,13 +16,15 @@ import RubMark from "../RubMark";
 import { READ_DAYS, TAFSIR_SEEN, remember, todayKey, useStored } from "@/lib/private";
 import { TAJWEED, rulesIn } from "@/lib/tajweed";
 import { RECITATION } from "@/lib/recitation";
+import { useT } from "@/lib/lang";
 
 export const spotKey = (place) => `rufaqa:spot:${place}`; // place = "juz:29" or "surah:67"
 const HEARTBEAT_MS = 2 * 60 * 1000; // keeps you "Reading now" for your circle while the reader is open
 
-export default function Reader({ title, subtitle, place, juz = null, quarters = [], verses, surahNames }) {
+export default function Reader({ title, subtitle, arTitle, arSubtitle, place, juz = null, quarters = [], verses, surahNames, surahArabic = {} }) {
   const [index, setIndex] = useState(0);
   const [tab, setTab] = useState("meaning");
+  const { t, ar } = useT();
   // Tajweed colors: off by default, remembered on this device.
   const [tajweed, setTajweed] = useStored("rufaqa:tajweed", false);
   const [showKey, setShowKey] = useState(false); // the color key stays folded until you ask for it
@@ -116,16 +118,20 @@ export default function Reader({ title, subtitle, place, juz = null, quarters = 
   );
 
   // Load the tafsir only when someone opens the Tafsir tab (passages are long).
+  // In Arabic, the Meaning tab is Tafsir Muyassar (a short plain explanation) and the Tafsir tab is
+  // Ibn Kathir in Arabic; in English, the Meaning tab is the translation and the Tafsir tab Ibn Kathir (Abridged).
+  const tafsirId = tab === "meaning" ? (ar ? 16 : null) : tab === "tafsir" ? (ar ? 14 : 169) : null;
+  const tafsirSlot = tafsirId ? `${tafsirId}:${verse.key}` : null;
   useEffect(() => {
-    if (tab !== "tafsir" || tafsirs[verse.key]) return;
-    fetch(`/api/tafsir?key=${verse.key}`)
+    if (!tafsirSlot || tafsirs[tafsirSlot]) return;
+    fetch(`/api/tafsir?key=${verse.key}&id=${tafsirId}`)
       .then((r) => r.json())
       .then((data) => {
-        setTafsirs((t) => ({ ...t, [verse.key]: data }));
-        if (data.covers) remember(TAFSIR_SEEN, data.covers);
+        setTafsirs((t) => ({ ...t, [tafsirSlot]: data }));
+        if (data.covers && tab === "tafsir") remember(TAFSIR_SEEN, data.covers);
       })
-      .catch(() => setTafsirs((t) => ({ ...t, [verse.key]: { error: "Couldn't load the tafsir." } })));
-  }, [tab, verse.key, tafsirs]);
+      .catch(() => setTafsirs((t) => ({ ...t, [tafsirSlot]: { error: "Couldn't load the tafsir." } })));
+  }, [tafsirSlot, tafsirId, tab, verse.key, tafsirs]);
 
   // QuranReflect reflections load only when someone opens the Community tab.
   useEffect(() => {
@@ -157,14 +163,15 @@ export default function Reader({ title, subtitle, place, juz = null, quarters = 
       await logReading(circleId, verse, todayKey()).catch(() => {});
       // Finished your circle's juz: record it, tell the circle, and move on to the next juz.
       await finishJuz(circleId, juz, verse.key).catch(() => {});
-      setFinished({ juz, verse, surahName: surahNames[verse.key.split(":")[0]] });
+      setFinished({ juz, verse, surahName: surahNames[verse.key.split(":")[0]], surahAr: surahArabic[verse.key.split(":")[0]] });
       window.scrollTo({ top: 0 });
     } else router.push("/read");
   }
 
-  const surahName = surahNames[verse.key.split(":")[0]];
+  // In Arabic, the surah's Arabic name from the Quran Foundation API (e.g. الملك).
+  const surahName = (ar && surahArabic[verse.key.split(":")[0]]) || surahNames[verse.key.split(":")[0]];
 
-  const tafsir = tafsirs[verse.key];
+  const tafsir = tafsirSlot ? tafsirs[tafsirSlot] : null;
   const here = reflections.filter((r) => r.verse_key === verse.key);
 
   if (finished) return <FinishCard {...finished} circleId={circleId} />;
@@ -179,7 +186,7 @@ export default function Reader({ title, subtitle, place, juz = null, quarters = 
           onCancel={() => setReflecting(false)}
           onDone={(visibility) => {
             setReflecting(false);
-            setNotice(visibility === "circle" ? "Shared with your circle." : "Saved to your private journal.");
+            setNotice(visibility === "circle" ? t("Shared with your circle.") : t("Saved to your private journal."));
             if (visibility === "circle") {
               refreshReflections();
               setShowReflections(true);
@@ -195,7 +202,7 @@ export default function Reader({ title, subtitle, place, juz = null, quarters = 
       <div className="flex items-center justify-between">
         <Link
           href={tracked ? "/" : "/read"}
-          aria-label={tracked ? "Back to circle" : "Back to the Quran"}
+          aria-label={tracked ? t("Back to circle") : t("Back to the Quran")}
           className="flex h-11 w-11 items-center justify-center rounded-full border border-line bg-card text-teal"
         >
           <Chevron />
@@ -203,24 +210,24 @@ export default function Reader({ title, subtitle, place, juz = null, quarters = 
         {readingWith.length > 0 && (
           <span className="flex items-center gap-1.5 rounded-full bg-tealsoft px-3 py-[7px] text-xs font-semibold text-teal">
             <span className="h-2 w-2 rounded-full bg-live" />
-            {readingWith.map((m) => m.name).join(", ")} {readingWith.length > 1 ? "are" : "is"} reading with you
+            {t(readingWith.length > 1 ? "{names} are reading with you" : "{names} is reading with you", { names: readingWith.map((m) => m.name).join(t(", ")) })}
           </span>
         )}
       </div>
 
       <div className="mt-3.5 flex items-baseline justify-between">
         <div className="flex flex-col">
-          <h1 className="font-serif text-[28px] leading-tight">{title}</h1>
-          {subtitle && <span className="text-xs text-muted">{subtitle}</span>}
+          <h1 className="font-serif text-[28px] leading-tight">{ar && arTitle ? arTitle : title}</h1>
+          {subtitle && <span className="text-xs text-muted">{ar && arSubtitle ? arSubtitle : subtitle}</span>}
         </div>
         <span className="text-[13px] text-muted">
-          {index + 1} of {total}
+          {t("{n} of {total}", { n: index + 1, total })}
         </span>
       </div>
 
       <div
         role="progressbar"
-        aria-label="How far you are"
+        aria-label={t("How far you are")}
         aria-valuemin={0}
         aria-valuemax={total}
         aria-valuenow={index + 1}
@@ -231,32 +238,32 @@ export default function Reader({ title, subtitle, place, juz = null, quarters = 
           <RubMark
             key={q}
             size={12}
-            className={`absolute -top-[3px] -translate-x-1/2 ${index >= q ? "text-teal" : "text-faint"}`}
-            style={{ left: `${(q / total) * 100}%` }}
+            className={`absolute -top-[3px] -translate-x-1/2 rtl:translate-x-1/2 ${index >= q ? "text-teal" : "text-faint"}`}
+            style={{ insetInlineStart: `${(q / total) * 100}%` }}
           />
         ))}
       </div>
 
       <article key={verse.key} className="ayah-in mt-4 flex flex-col gap-3.5 overflow-hidden rounded-[22px] border border-line bg-card px-[18px] pb-5">
-        <AyahBand surah={verse.key.split(":")[0]} name={surahName} verseKey={verse.key} />
+        <AyahBand surah={verse.key.split(":")[0]} name={surahName} verseKey={verse.key} t={t} />
         <div role="tablist" className="flex gap-1.5">
-          {["meaning", "tafsir", "community"].map((t) => (
+          {["meaning", "tafsir", "community"].map((name) => (
             <button
-              key={t}
+              key={name}
               role="tab"
-              aria-selected={tab === t}
-              onClick={() => setTab(t)}
+              aria-selected={tab === name}
+              onClick={() => setTab(name)}
               className={`min-h-[34px] rounded-full px-3.5 text-xs capitalize ${
-                tab === t ? "bg-teal font-bold text-white" : "bg-chip font-semibold text-muted"
+                tab === name ? "bg-teal font-bold text-white" : "bg-chip font-semibold text-muted"
               }`}
             >
-              {t}
+              {t(name)}
             </button>
           ))}
         </div>
 
         <div className="-mb-1 flex items-center justify-between gap-2">
-          <span className="text-xs text-muted">Ayah {verse.number}</span>
+          <span className="text-xs text-muted">{t("Ayah {n}", { n: verse.number })}</span>
           <span className="flex items-center gap-2">
             <button
               onClick={() => setTajweed(!tajweed)}
@@ -266,9 +273,9 @@ export default function Reader({ title, subtitle, place, juz = null, quarters = 
               }`}
             >
               <TajweedDots />
-              Tajweed
+              {t("Tajweed")}
             </button>
-            {verse.audio && <AyahAudio src={verse.audio} verseKey={verse.key} />}
+            {verse.audio && <AyahAudio src={verse.audio} verseKey={verse.key} t={t} />}
           </span>
         </div>
         {/* The ayah sits in a soft arch, like a mihrab, on warm mushaf paper. */}
@@ -285,7 +292,7 @@ export default function Reader({ title, subtitle, place, juz = null, quarters = 
                 ),
               )
             : verse.arabic}
-          <AyahMedal n={verse.number} />
+          <AyahMedal n={verse.number} name={t("Ayah {n}", { n: verse.number })} />
         </p>
         </div>
 
@@ -294,10 +301,13 @@ export default function Reader({ title, subtitle, place, juz = null, quarters = 
             shown={showKey}
             onToggle={() => setShowKey(!showKey)}
             rules={rulesIn(verse.tajweed)}
+            t={t}
           />
         )}
 
-        {tab === "meaning" ? (
+        {tab === "meaning" && ar ? (
+          <ArabicTafsir tafsir={tafsir} verseKey={verse.key} t={t} />
+        ) : tab === "meaning" ? (
           <>
             <p className="text-[15px] leading-relaxed text-body">{verse.translation}</p>
             <span className="text-xs text-subtle">
@@ -306,7 +316,9 @@ export default function Reader({ title, subtitle, place, juz = null, quarters = 
             </span>
           </>
         ) : tab === "community" ? (
-          <CommunityReflections data={community[verse.key]} verseKey={verse.key} />
+          <CommunityReflections data={community[verse.key]} verseKey={verse.key} t={t} />
+        ) : ar ? (
+          <ArabicTafsir tafsir={tafsir} verseKey={verse.key} t={t} />
         ) : !tafsir ? (
           <p className="text-sm text-muted">Loading tafsir…</p>
         ) : tafsir.error ? (
@@ -333,12 +345,12 @@ export default function Reader({ title, subtitle, place, juz = null, quarters = 
           </>
         )}
 
-        <div className="flex items-center justify-between gap-2.5 rounded-2xl bg-lapissoft py-1.5 pl-3 pr-1.5">
+        <div className="flex items-center justify-between gap-2.5 rounded-2xl bg-lapissoft py-1.5 ps-3 pe-1.5">
           {here.length > 0 ? (
             <button
               onClick={() => setShowReflections((v) => !v)}
               aria-expanded={showReflections}
-              className="flex min-h-11 items-center gap-2 text-left"
+              className="flex min-h-11 items-center gap-2 text-start"
             >
               <span className="flex">
                 {here.slice(0, 3).map((r, i) => (
@@ -353,19 +365,19 @@ export default function Reader({ title, subtitle, place, juz = null, quarters = 
                 ))}
               </span>
               <span className="text-xs font-semibold text-lapisink underline-offset-2 hover:underline">
-                {reflectedLabel(here)}
+                {reflectedLabel(here, t)}
               </span>
             </button>
           ) : (
             <span className="text-xs font-semibold text-lapisink">
-              {circleId ? "Be the first to reflect here" : "Reflect on this ayah"}
+              {circleId ? t("Be the first to reflect here") : t("Reflect on this ayah")}
             </span>
           )}
           <button
             onClick={() => setReflecting(true)}
             className="min-h-11 flex-shrink-0 rounded-xl bg-lapis px-4 text-[13px] font-bold text-white"
           >
-            Reflect
+            {t("Reflect")}
           </button>
         </div>
       </article>
@@ -373,7 +385,7 @@ export default function Reader({ title, subtitle, place, juz = null, quarters = 
       {notice && <p role="status" className="mt-3 text-center text-xs font-semibold text-teal">{notice}</p>}
 
       {showReflections && here.length > 0 && (
-        <section aria-label={`Reflections on ${verse.key}`} className="mt-3 flex flex-col gap-2.5">
+        <section aria-label={t("Reflections on {key}", { key: verse.key })} className="mt-3 flex flex-col gap-2.5">
           {here.map((r) => (
             <ReflectionCard key={r.id} r={r} showVerse={false} onChange={refreshReflections} />
           ))}
@@ -382,7 +394,7 @@ export default function Reader({ title, subtitle, place, juz = null, quarters = 
 
       <div className="mt-auto grid grid-cols-[56px_minmax(0,1fr)] gap-2.5 pt-6">
         <button
-          aria-label="Previous ayah"
+          aria-label={t("Previous ayah")}
           disabled={index === 0}
           onClick={() => goTo(index - 1)}
           className="flex min-h-14 items-center justify-center rounded-xl border border-line bg-card text-teal disabled:opacity-40"
@@ -391,26 +403,55 @@ export default function Reader({ title, subtitle, place, juz = null, quarters = 
         </button>
         {isLast ? (
           <button onClick={finish} className="min-h-14 rounded-xl bg-teal text-base font-bold text-white">
-            {tracked ? `Done · finish Juz ${juz}` : "Done"}
+            {tracked ? t("Done · finish Juz {n}", { n: juz }) : t("Done")}
           </button>
         ) : (
           <button
             onClick={next}
             className="min-h-14 rounded-xl bg-teal text-base font-bold text-white"
           >
-            Read · next ayah
+            {t("Read · next ayah")}
           </button>
         )}
       </div>
       <span className="mt-2 text-center text-xs text-subtle">
-        {tracked ? "Your spot updates for your circle as you go" : "Your spot is saved on this device as you go"}
+        {tracked ? t("Your spot updates for your circle as you go") : t("Your spot is saved on this device as you go")}
       </span>
     </main>
   );
 }
 
 // Listen to this ayah. The card remounts for each ayah, so moving on stops the recitation.
-function AyahAudio({ src, verseKey }) {
+// Arabic tafsir (Muyassar or Ibn Kathir), shown right to left in the app's Arabic font, so it reads as
+// explanation, set apart from the Quran text above it. Its name comes with it as the citation.
+const ARABIC_TAFSIR_NAMES = { 16: "التفسير الميسر", 14: "تفسير ابن كثير" };
+
+function ArabicTafsir({ tafsir, verseKey, t }) {
+  if (!tafsir) return <p className="text-sm text-muted">{t("Loading tafsir…")}</p>;
+  if (tafsir.error) return <p className="text-sm text-coral">{t(tafsir.error)}</p>;
+  const name = ARABIC_TAFSIR_NAMES[tafsir.id] ?? tafsir.name;
+  return (
+    <div dir="rtl" lang="ar" className="flex flex-col gap-3">
+      {tafsir.covers !== verseKey && (
+        <p className="text-xs font-semibold text-teal">{t("This passage explains {covers} together.", { covers: tafsir.covers })}</p>
+      )}
+      <div className="flex max-h-[45dvh] flex-col gap-3 overflow-y-auto pl-1 text-[16px] leading-[2] text-body">
+        {tafsir.paragraphs.map((b, i) =>
+          b.heading ? (
+            <h3 key={i} className="pt-1 font-serif text-[17px] leading-snug text-ink">{b.text}</h3>
+          ) : (
+            <p key={i}>{b.text}</p>
+          )
+        )}
+      </div>
+      <span className="text-xs text-subtle">
+        {tafsir.covers !== verseKey ? t("Tafsir of {covers}", { covers: tafsir.covers }) : verseKey} · {name}
+      </span>
+    </div>
+  );
+}
+
+function AyahAudio({ src, verseKey, t }) {
   const audio = useRef(null);
   const [state, setState] = useState("idle"); // idle | loading | playing | error
 
@@ -433,10 +474,10 @@ function AyahAudio({ src, verseKey }) {
   return (
     <span className="flex items-center gap-2">
       {state === "playing" && <span className="text-[11px] text-subtle">{RECITATION.name}</span>}
-      {state === "error" && <span className="text-[11px] text-coral">Couldn&apos;t play</span>}
+      {state === "error" && <span className="text-[11px] text-coral">{t("Couldn't play")}</span>}
       <button
         onClick={toggle}
-        aria-label={state === "playing" ? `Pause the recitation of ${verseKey}` : `Listen to ${verseKey}, recited by ${RECITATION.name}`}
+        aria-label={state === "playing" ? t("Pause the recitation of {key}", { key: verseKey }) : t("Listen to {key}, recited by {name}", { key: verseKey, name: RECITATION.name })}
         className={`tap flex h-10 w-10 items-center justify-center rounded-full border ${
           state === "playing" ? "border-teal bg-teal text-white" : "border-tealline bg-tealsoft text-teal"
         }`}
@@ -468,8 +509,8 @@ function AyahAudio({ src, verseKey }) {
 }
 
 // The rules used in this ayah, folded behind a small "Color key" toggle: each color and its rule name.
-function TajweedKey({ shown, onToggle, rules }) {
-  if (!rules.length) return <p className="-mt-2 text-[11px] text-subtle">No tajweed rules marked in this ayah.</p>;
+function TajweedKey({ shown, onToggle, rules, t }) {
+  if (!rules.length) return <p className="-mt-2 text-[11px] text-subtle">{t("No tajweed rules marked in this ayah.")}</p>;
   return (
     <div className="-mt-2 flex flex-col gap-1.5">
       <button
@@ -477,7 +518,7 @@ function TajweedKey({ shown, onToggle, rules }) {
         aria-expanded={shown}
         className="flex min-h-[28px] items-center gap-1 self-start text-[11px] font-semibold text-muted"
       >
-        Color key · {rules.length} {rules.length === 1 ? "rule" : "rules"}
+        {t(rules.length === 1 ? "Color key · 1 rule" : "Color key · {n} rules", { n: rules.length })}
         <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" className={shown ? "rotate-180" : ""}>
           <path d="M6 9l6 6 6-6" />
         </svg>
@@ -490,7 +531,7 @@ function TajweedKey({ shown, onToggle, rules }) {
               className="flex min-h-[24px] items-center gap-1 rounded-md border border-line bg-sand px-1.5 text-[10px] font-semibold text-body"
             >
               <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full" style={{ background: TAJWEED[r].color }} />
-              {TAJWEED[r].name}
+              {t(TAJWEED[r].name)}
             </li>
           ))}
         </ul>
@@ -515,7 +556,7 @@ function TajweedDots() {
 // actual shape once the font has loaded and place it so the shape itself is centered in the circle.
 const MEDAL_SIZE = 15; // px inside the 36-unit circle
 
-function AyahMedal({ n }) {
+function AyahMedal({ n, name }) {
   const label = n.toLocaleString("ar-EG");
   const [pos, setPos] = useState({ x: 18, y: 23 }); // a good guess until we've measured
 
@@ -538,7 +579,7 @@ function AyahMedal({ n }) {
   }, [label]);
 
   return (
-    <svg role="img" aria-label={`Ayah ${n}`} viewBox="0 0 36 36" className="mx-1.5 inline-block h-9 w-9 align-middle">
+    <svg role="img" aria-label={name ?? `Ayah ${n}`} viewBox="0 0 36 36" className="mx-1.5 inline-block h-9 w-9 align-middle">
       <g fill="none" className="stroke-gold" strokeWidth="1.3">
         <circle cx="18" cy="18" r="12.5" />
         <circle cx="18" cy="18" r="15.5" strokeDasharray="2 2.3" />
@@ -559,28 +600,28 @@ function AyahMedal({ n }) {
 
 function Chevron() {
   return (
-    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+    <svg aria-hidden="true" className="flip-rtl" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
       <path d="M15 18l-6-6 6-6" />
     </svg>
   );
 }
 
-function reflectedLabel(list) {
+function reflectedLabel(list, t) {
   const people = new Set(list.map((r) => r.name));
   const n = people.size;
   const mine = list.some((r) => r.isMe);
-  if (n === 1 && mine) return "You reflected here";
-  return `${n} ${n === 1 ? "friend" : "friends"} reflected here`;
+  if (n === 1 && mine) return t("You reflected here");
+  return t(n === 1 ? "1 friend reflected here" : "{n} friends reflected here", { n });
 }
 
 // The Masha'Allah moment: you finished your circle's juz. Shows the juz's last ayah exactly as the
 // Quran Foundation API gave it (Arabic, translation and citation), then lets you go on or share.
 // The top of the ayah card: the surah and ayah over a small dune scene in lagoon blue (sun, two dunes,
 // a palm), drawn for Rufaqa like the dune track on Circle home.
-function AyahBand({ surah, name, verseKey }) {
+function AyahBand({ surah, name, verseKey, t }) {
   return (
     <div className="relative -mx-[18px] h-[104px] overflow-hidden bg-vote text-white">
-      <svg aria-hidden="true" className="absolute inset-0 h-full w-full" viewBox="0 0 330 104" preserveAspectRatio="xMaxYMax slice">
+      <svg aria-hidden="true" className="absolute inset-0 h-full w-full rtl:-scale-x-100" viewBox="0 0 330 104" preserveAspectRatio="xMaxYMax slice">
         <circle cx="282" cy="30" r="12" fill="#FFE1A0" />
         <circle cx="262" cy="20" r="1.3" fill="#fff" />
         <circle cx="236" cy="40" r="1" fill="#fff" />
@@ -593,7 +634,7 @@ function AyahBand({ surah, name, verseKey }) {
         <path d="M0 96 Q110 88 220 94 T330 92 V104 H0Z" fill="#E3AE82" />
       </svg>
       <div className="relative flex flex-col px-[18px] pt-3">
-        <span className="text-[11px] text-votesub">Surah {surah}</span>
+        <span className="text-[11px] text-votesub">{t("Surah {n}", { n: surah })}</span>
         <span className="font-serif text-xl leading-tight">
           {name} · {verseKey}
         </span>
@@ -604,37 +645,37 @@ function AyahBand({ surah, name, verseKey }) {
 
 // Public reflections on this ayah from QuranReflect (Quran Foundation's reflection community).
 // Personal thoughts by readers, clearly labelled as not tafsir, each with its author and a link to the original.
-function CommunityReflections({ data, verseKey }) {
+function CommunityReflections({ data, verseKey, t }) {
   const [open, setOpen] = useState(null);
 
-  if (!data) return <p className="text-sm text-muted">Loading reflections…</p>;
-  if (data.error) return <p className="text-sm text-coral">{data.error}</p>;
+  if (!data) return <p className="text-sm text-muted">{t("Loading reflections…")}</p>;
+  if (data.error) return <p className="text-sm text-coral">{t(data.error)}</p>;
 
   return (
     <div className="flex flex-col gap-3">
       <p className="text-xs text-muted">
-        Personal reflections by Quran.com readers on QuranReflect. They are not tafsir; for the meaning, see the Tafsir tab.
+        {t("Personal reflections by Quran.com readers on QuranReflect. They are not tafsir; for the meaning, see the Tafsir tab.")}
       </p>
       {data.posts.length === 0 ? (
-        <p className="text-sm text-muted">No one has shared a reflection on {verseKey} on QuranReflect yet.</p>
+        <p className="text-sm text-muted">{t("No one has shared a reflection on {key} on QuranReflect yet.", { key: verseKey })}</p>
       ) : (
-        <div className="flex max-h-[45dvh] flex-col gap-2.5 overflow-y-auto pr-1">
+        <div className="flex max-h-[45dvh] flex-col gap-2.5 overflow-y-auto pe-1">
           {data.posts.map((p) => {
             const isOpen = open === p.id;
             return (
               <div key={p.id} className="flex flex-col gap-1.5 rounded-xl bg-sand px-3 py-2.5">
                 <div className="flex items-baseline justify-between gap-2">
                   <span className="truncate text-[13px] font-semibold text-ink">{p.author}</span>
-                  <span className="flex-shrink-0 text-[11px] text-subtle">{p.likes} likes</span>
+                  <span className="flex-shrink-0 text-[11px] text-subtle">{t("{n} likes", { n: p.likes })}</span>
                 </div>
-                <p className={`whitespace-pre-line text-[14px] leading-relaxed text-body ${isOpen ? "" : "line-clamp-5"}`}>{p.body}</p>
-                {p.alsoAbout.length > 0 && <span className="text-[11px] text-subtle">Also about {p.alsoAbout.join(", ")}</span>}
+                <p dir="auto" className={`whitespace-pre-line text-[14px] leading-relaxed text-body ${isOpen ? "" : "line-clamp-5"}`}>{p.body}</p>
+                {p.alsoAbout.length > 0 && <span className="text-[11px] text-subtle">{t("Also about {keys}", { keys: p.alsoAbout.join(", ") })}</span>}
                 <div className="flex items-center justify-between gap-2">
                   <button onClick={() => setOpen(isOpen ? null : p.id)} aria-expanded={isOpen} className="tap min-h-9 text-xs font-bold text-teal">
-                    {isOpen ? "Show less" : "Read more"}
+                    {isOpen ? t("Show less") : t("Read more")}
                   </button>
                   <a href={p.url} target="_blank" rel="noopener noreferrer" className="tap min-h-9 content-center text-xs font-semibold text-muted underline">
-                    Open on QuranReflect
+                    {t("Open on QuranReflect")}
                   </a>
                 </div>
               </div>
@@ -643,18 +684,20 @@ function CommunityReflections({ data, verseKey }) {
         </div>
       )}
       <span className="text-xs text-subtle">
-        {data.total > data.posts.length ? `Most liked of ${data.total} reflections on ${verseKey}` : `Reflections on ${verseKey}`} · QuranReflect, Quran Foundation
+        {data.total > data.posts.length ? t("Most liked of {n} reflections on {key}", { n: data.total, key: verseKey }) : t("Reflections on {key}", { key: verseKey })} · QuranReflect, Quran Foundation
       </span>
     </div>
   );
 }
 
-function FinishCard({ juz, verse, surahName, circleId }) {
+function FinishCard({ juz, verse, surahName: surahEn, surahAr, circleId }) {
   const [circle, setCircle] = useState(null); // fresh circle data, after this finish was saved
   const [reflecting, setReflecting] = useState(false);
   const [note, setNote] = useState(null);
   const [sharing, setSharing] = useState(false);
   const [cheered, setCheered] = useState({}); // friend id -> "sent" | "already"
+  const { t, ar } = useT();
+  const surahName = (ar && surahAr) || surahEn;
   const last = juz === 30;
 
   useEffect(() => {
@@ -669,15 +712,15 @@ function FinishCard({ juz, verse, surahName, circleId }) {
   // or just the news, with no link.
   async function share(withInvite) {
     const news = last
-      ? "I finished the last juz of the Quran with my circle on Rufaqa."
-      : `I finished Juz ${juz} of the Quran with my circle on Rufaqa.`;
-    const text = withInvite ? `${news} Read along with us:` : news;
+      ? t("I finished the last juz of the Quran with my circle on Rufaqa.")
+      : t("I finished Juz {n} of the Quran with my circle on Rufaqa.", { n: juz });
+    const text = withInvite ? `${news} ${t("Read along with us:")}` : news;
     const url = withInvite && circle ? `${window.location.origin}/?join=${circle.circle.invite_code}` : undefined;
     try {
       if (navigator.share) await navigator.share(url ? { title: "Rufaqa", text, url } : { title: "Rufaqa", text });
       else {
         await navigator.clipboard.writeText(url ? `${text} ${url}` : text);
-        setNote("Copied. Paste it anywhere to share.");
+        setNote(t("Copied. Paste it anywhere to share."));
       }
       setSharing(false);
     } catch {
@@ -705,7 +748,7 @@ function FinishCard({ juz, verse, surahName, circleId }) {
           onCancel={() => setReflecting(false)}
           onDone={(visibility) => {
             setReflecting(false);
-            setNote(visibility === "circle" ? "Shared with your circle." : "Saved to your private journal.");
+            setNote(visibility === "circle" ? t("Shared with your circle.") : t("Saved to your private journal."));
           }}
         />
       </main>
@@ -718,14 +761,14 @@ function FinishCard({ juz, verse, surahName, circleId }) {
       <section className="relative overflow-hidden rounded-[22px] bg-khatm px-4 pb-14 pt-10 text-white">
         <FinishArt />
         <div className="relative flex items-center gap-3.5">
-          <KhatmWheel filled={toward} fresh={juzRead ? toward - 1 : -1} size={96} />
+          <KhatmWheel filled={toward} fresh={juzRead ? toward - 1 : -1} size={96} of={t("of 30 juz")} />
           <div className="flex min-w-0 flex-col gap-0.5">
-            <span className="text-xs text-khatmsub">Masha&apos;Allah</span>
+            <span className="text-xs text-khatmsub">{t("Masha'Allah")}</span>
             <h1 className="font-serif text-[23px] leading-tight">
-              {last ? "You finished Juz 30, the last juz" : `You finished Juz ${juz}`}
+              {last ? t("You finished Juz 30, the last juz") : t("You finished Juz {n}", { n: juz })}
             </h1>
             <span className="text-xs text-khatmsub">
-              {circle ? `Your circle has read ${juzRead} of 30 juz together` : "Your circle can see it on Circle home"}
+              {circle ? t("Your circle has read {n} of 30 juz together", { n: juzRead }) : t("Your circle can see it on Circle home")}
             </span>
           </div>
         </div>
@@ -733,20 +776,21 @@ function FinishCard({ juz, verse, surahName, circleId }) {
 
       {/* The last ayah, exactly as the Quran Foundation API gave it, and a prompt to reflect on the juz. */}
       <section className="flex flex-col gap-2.5 rounded-[20px] border border-line bg-card p-4">
-        <span className="text-xs text-subtle">The last ayah you read</span>
+        <span className="text-xs text-subtle">{t("The last ayah you read")}</span>
         <div className="rounded-b-2xl rounded-t-[60px] border border-paperline bg-paper px-3 pb-2 pt-6">
           <p dir="rtl" lang="ar" className="font-arabic text-center text-[24px] leading-[1.9]">
             {verse.arabic}
           </p>
         </div>
-        <p className="text-[15px] leading-relaxed text-body">{verse.translation}</p>
+        {!ar && <p className="text-[15px] leading-relaxed text-body">{verse.translation}</p>}
         <span className="text-xs text-subtle">
-          {surahName} {verse.key} · {verse.translationName}
+          {surahName} {verse.key}
+          {!ar && ` · ${verse.translationName}`}
         </span>
-        <div className="flex items-center justify-between gap-2.5 rounded-2xl bg-lapissoft py-1.5 pl-3 pr-1.5">
-          <span className="text-xs font-semibold text-lapisink">What stayed with you from this juz?</span>
+        <div className="flex items-center justify-between gap-2.5 rounded-2xl bg-lapissoft py-1.5 ps-3 pe-1.5">
+          <span className="text-xs font-semibold text-lapisink">{t("What stayed with you from this juz?")}</span>
           <button onClick={() => setReflecting(true)} className="min-h-11 flex-shrink-0 rounded-xl bg-lapis px-4 text-[13px] font-bold text-white">
-            Reflect
+            {t("Reflect")}
           </button>
         </div>
       </section>
@@ -754,8 +798,8 @@ function FinishCard({ juz, verse, surahName, circleId }) {
       {/* Friends still reading: cheer them on before you go. */}
       {behind.length > 0 && (
         <section className="flex flex-col rounded-[20px] bg-everyone px-4 pb-2 pt-3.5 text-everyoneink">
-          <span className="font-serif text-[16px]">Still reading</span>
-          <span className="text-xs text-everyonesub">Send them a cheer before you go on</span>
+          <span className="font-serif text-[16px]">{t("Still reading")}</span>
+          <span className="text-xs text-everyonesub">{t("Send them a cheer before you go on")}</span>
           <ul className="mt-1 flex flex-col">
             {behind.slice(0, 4).map((m) => (
               <li key={m.id} className="flex min-h-12 items-center gap-2.5 border-b border-everyoneline last:border-b-0">
@@ -769,14 +813,14 @@ function FinishCard({ juz, verse, surahName, circleId }) {
                 <span className="min-w-0 flex-grow truncate text-[13px]">
                   <span className="font-semibold">{m.name}</span>{" "}
                   <span className="text-everyonesub">
-                    {m.juz < juz ? `on Juz ${m.juz}` : m.verseKey ? `at ${m.verseKey}` : "not started"}
+                    {m.juz < juz ? t("on Juz {n}", { n: m.juz }) : m.verseKey ? t("at {key}", { key: m.verseKey }) : t("not started")}
                   </span>
                 </span>
                 {cheered[m.id] ? (
-                  <span className="text-[11px] font-semibold text-everyonesub">{cheered[m.id] === "sent" ? "Cheer sent" : "Sent today"}</span>
+                  <span className="text-[11px] font-semibold text-everyonesub">{cheered[m.id] === "sent" ? t("Cheer sent") : t("Sent today")}</span>
                 ) : (
                   <button onClick={() => cheer(m)} className="tap min-h-7 rounded-full bg-cheers px-3 text-[11px] font-bold text-white">
-                    Cheer
+                    {t("Cheer")}
                   </button>
                 )}
               </li>
@@ -788,14 +832,14 @@ function FinishCard({ juz, verse, surahName, circleId }) {
       <div className="flex flex-col gap-2.5">
         {last ? (
           <Link href="/" className="flex min-h-14 items-center justify-center rounded-xl bg-teal text-base font-bold text-white">
-            Back to your circle
+            {t("Back to your circle")}
           </Link>
         ) : (
           <Link
             href={`/read/juz/${juz + 1}`}
             className="flex min-h-14 items-center justify-center rounded-xl bg-teal text-base font-bold text-white"
           >
-            Continue to Juz {juz + 1}
+            {t("Continue to Juz {n}", { n: juz + 1 })}
           </Link>
         )}
         <div className={`grid gap-2.5 ${last ? "grid-cols-1" : "grid-cols-2"}`}>
@@ -804,23 +848,23 @@ function FinishCard({ juz, verse, surahName, circleId }) {
             aria-expanded={sharing}
             className="min-h-12 rounded-xl border border-line bg-card text-sm font-bold text-teal"
           >
-            Share
+            {t("Share")}
           </button>
           {!last && (
             <Link href="/" className="flex min-h-12 items-center justify-center rounded-xl border border-line bg-card text-sm font-bold text-teal">
-              Back to circle
+              {t("Back to circle")}
             </Link>
           )}
         </div>
         {sharing && (
           <div className="flex flex-col gap-2 rounded-[18px] border border-line bg-card p-3">
-            <button onClick={() => share(true)} disabled={!circle} className="flex min-h-12 flex-col items-start justify-center rounded-xl bg-tealsoft px-3.5 py-2 text-left disabled:opacity-60">
-              <span className="text-sm font-bold text-teal">Invite friends to read along</span>
-              <span className="text-xs text-muted">Includes your circle&apos;s join link{circle ? ` (code ${circle.circle.invite_code})` : ""}</span>
+            <button onClick={() => share(true)} disabled={!circle} className="flex min-h-12 flex-col items-start justify-center rounded-xl bg-tealsoft px-3.5 py-2 text-start disabled:opacity-60">
+              <span className="text-sm font-bold text-teal">{t("Invite friends to read along")}</span>
+              <span className="text-xs text-muted">{t("Includes your circle's join link")}{circle ? ` (${t("code {code}", { code: circle.circle.invite_code })})` : ""}</span>
             </button>
-            <button onClick={() => share(false)} className="flex min-h-12 flex-col items-start justify-center rounded-xl bg-chip px-3.5 py-2 text-left">
-              <span className="text-sm font-bold text-ink">Just share the news</span>
-              <span className="text-xs text-muted">Only that you finished, no link to join</span>
+            <button onClick={() => share(false)} className="flex min-h-12 flex-col items-start justify-center rounded-xl bg-chip px-3.5 py-2 text-start">
+              <span className="text-sm font-bold text-ink">{t("Just share the news")}</span>
+              <span className="text-xs text-muted">{t("Only that you finished, no link to join")}</span>
             </button>
           </div>
         )}

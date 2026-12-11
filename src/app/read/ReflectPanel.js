@@ -6,21 +6,23 @@
 
 import { useState } from "react";
 import { postReflection, saveJournalEntry } from "@/lib/circle";
+import { useT } from "@/lib/lang";
 
 export default function ReflectPanel({ verse, surahName, circleId, onDone, onCancel }) {
   const [body, setBody] = useState("");
   const [visibility, setVisibility] = useState(circleId ? "circle" : "private");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
+  const { t, ar } = useT();
 
   const options = [
-    ...(circleId ? [{ value: "circle", title: "My circle", sub: "Pinned to this ayah and shown in Circle talk" }] : []),
-    { value: "private", title: "Just me", sub: "Saved to your private journal" },
+    ...(circleId ? [{ value: "circle", title: t("My circle"), sub: t("Pinned to this ayah and shown in Circle talk") }] : []),
+    { value: "private", title: t("Just me"), sub: t("Saved to your private journal") },
   ];
 
   async function save(e) {
     e.preventDefault();
-    if (!body.trim()) return setError("Write a few words first.");
+    if (!body.trim()) return setError(t("Write a few words first."));
     setBusy(true);
     setError(null);
     try {
@@ -28,7 +30,7 @@ export default function ReflectPanel({ verse, surahName, circleId, onDone, onCan
       else await saveJournalEntry({ circleId, verseKey: verse.key, body, visibility: "private" });
       onDone(visibility);
     } catch (err) {
-      setError(err.message);
+      setError(t(err.message));
       setBusy(false);
     }
   }
@@ -40,24 +42,31 @@ export default function ReflectPanel({ verse, surahName, circleId, onDone, onCan
           <span className="text-[13px] text-muted">
             {surahName} {verse.key}
           </span>
-          <h1 className="font-serif text-[31px] leading-tight">Reflect</h1>
+          <h1 className="font-serif text-[31px] leading-tight">{t("Reflect")}</h1>
         </div>
         <button type="button" onClick={onCancel} className="min-h-11 rounded-xl border border-line bg-card px-4 text-sm font-bold text-teal">
-          Cancel
+          {t("Cancel")}
         </button>
       </div>
 
       <div className="mt-3.5 flex flex-col gap-1.5 rounded-[18px] border border-lapisline bg-lapissoft px-4 py-3.5">
-        <span className="font-serif text-[15px] font-semibold text-lapis">Today&apos;s prompt</span>
-        <p className="text-[15px] italic leading-snug text-body">&ldquo;{verse.translation}&rdquo;</p>
+        <span className="font-serif text-[15px] font-semibold text-lapis">{t("Today's prompt")}</span>
+        {ar ? (
+          // Arabic: the ayah itself, as the Quran Foundation API gave it.
+          <p dir="rtl" lang="ar" className="font-arabic text-[22px] leading-[1.9] text-body">
+            {verse.arabic}
+          </p>
+        ) : (
+          <p className="text-[15px] italic leading-snug text-body">&ldquo;{verse.translation}&rdquo;</p>
+        )}
         <span className="text-[11px] text-subtle">
-          {verse.key} · {verse.translationName}
+          {ar ? `${surahName} ${verse.key}` : `${verse.key} · ${verse.translationName}`}
         </span>
-        <span className="mt-1 text-base font-semibold leading-snug">What stayed with you from this ayah?</span>
+        <span className="mt-1 text-base font-semibold leading-snug">{t("What stayed with you from this ayah?")}</span>
       </div>
 
       <label className="mt-3 flex flex-col gap-2 rounded-[18px] border border-line bg-card px-4 py-3.5">
-        <span className="text-xs text-muted">Your reflection</span>
+        <span className="text-xs text-muted">{t("Your reflection")}</span>
         <textarea
           value={body}
           onChange={(e) => setBody(e.target.value)}
@@ -66,10 +75,10 @@ export default function ReflectPanel({ verse, surahName, circleId, onDone, onCan
           autoFocus
           className="resize-none bg-transparent text-[15px] leading-normal outline-none"
         />
-        <span className="self-end text-[11px] text-subtle">{body.length}/1000</span>
+        <span dir="ltr" className="self-end text-[11px] text-subtle">{body.length}/1000</span>
       </label>
 
-      <span className="mt-3.5 font-serif text-[17px] font-semibold text-ink">Who can see this</span>
+      <span className="mt-3.5 font-serif text-[17px] font-semibold text-ink">{t("Who can see this")}</span>
       <div className="mt-2 flex flex-col gap-2">
         {options.map((o) => (
           <label
@@ -96,7 +105,7 @@ export default function ReflectPanel({ verse, surahName, circleId, onDone, onCan
 
       {error && <p role="alert" className="mt-3 text-sm text-coral">{error}</p>}
       <button disabled={busy} className="mt-3.5 min-h-[50px] rounded-xl bg-teal text-[15px] font-bold text-white disabled:opacity-60">
-        {busy ? "Saving…" : "Save reflection"}
+        {busy ? t("Saving…") : t("Save reflection")}
       </button>
     </form>
   );

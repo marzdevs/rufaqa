@@ -24,9 +24,13 @@ export default async function SurahPage({ params }) {
     <Reader
       title={surah.name}
       subtitle={surah.meaning}
+      // Arabic mode: the surah's Arabic name from the Quran Foundation API, e.g. "سورة الملك".
+      arTitle={`سورة ${surah.arabic}`}
+      arSubtitle={`${surah.count} آية`}
       place={`surah:${id}`}
       verses={verses}
       surahNames={Object.fromEntries(index.surahs.map((s) => [s.id, s.name]))}
+      surahArabic={Object.fromEntries(index.surahs.map((s) => [s.id, s.arabic]))}
     />
   );
 }

@@ -200,7 +200,7 @@ function parseTajweed(html) {
   return pieces.filter(([text]) => text);
 }
 
-// Tafsir for one ayah. 169 = Ibn Kathir (Abridged), English.
+// Tafsir for one ayah. 169 = Ibn Kathir (Abridged), English; 16 = Tafsir Muyassar and 14 = Ibn Kathir, Arabic.
 // Ibn Kathir often explains several ayat together, so we also return which ones this passage covers.
 export async function getTafsir(verseKey, tafsirId = 169) {
   "use cache";
@@ -209,6 +209,7 @@ export async function getTafsir(verseKey, tafsirId = 169) {
   const { tafsir } = await contentApi(`/tafsirs/${tafsirId}/by_ayah/${verseKey}`);
   const keys = Object.keys(tafsir.verses ?? {});
   return {
+    id: tafsirId,
     name: tafsir.resource_name,
     covers: keys.length > 1 ? `${keys[0]}–${keys[keys.length - 1].split(":")[1]}` : verseKey,
     paragraphs: htmlToParagraphs(tafsir.text ?? ""),

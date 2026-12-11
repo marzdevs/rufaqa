@@ -7,6 +7,7 @@ import Link from "next/link";
 import { getCurrentCircleId, loadCircle, loadReflections } from "@/lib/circle";
 import { READ_DAYS, TAFSIR_SEEN, todayKey } from "@/lib/private";
 import BottomNav from "../BottomNav";
+import { useT } from "@/lib/lang";
 
 export default function QuranHome({ index }) {
   const [mine, setMine] = useState(null); // { juz, verseKey, done, total, circle }
@@ -16,6 +17,7 @@ export default function QuranHome({ index }) {
   const [reflected, setReflected] = useState([]); // ayat your circle reflected on: [{ key, names, body }]
   const [recent, setRecent] = useState([]); // juz and surahs you started on this device: [{ place, key }]
   const [week, setWeek] = useState(null); // { days: [true, false, ...], tafsir }
+  const { t, ar } = useT();
 
   // Your own reading on this device (private): recently read places and this week's days.
   useEffect(() => {
@@ -31,7 +33,7 @@ export default function QuranHome({ index }) {
     const days = Array.from({ length: 7 }, (_, i) => {
       const d = new Date();
       d.setDate(d.getDate() - 6 + i);
-      return { key: todayKey(d), letter: d.toLocaleDateString("en", { weekday: "narrow" }) };
+      return { key: todayKey(d), at: d.getTime() };
     });
     const spots = [];
     for (let i = 0; i < localStorage.length; i++) {
@@ -92,16 +94,18 @@ export default function QuranHome({ index }) {
     const [kind, n] = place.split(":");
     if (kind === "juz") {
       const j = index.juz[n - 1];
-      return { href: `/read/juz/${n}`, name: `Juz ${n}`, sub: label(j), part: (idOf(key) - j.firstId + 1) / j.count };
+      return { href: `/read/juz/${n}`, name: t("Juz {n}", { n }), sub: label(j), part: (idOf(key) - j.firstId + 1) / j.count };
     }
     const su = index.surahs[n - 1];
-    return { href: `/read/surah/${n}`, name: su.name, sub: `Surah ${n}`, part: Number(key.split(":")[1]) / su.count };
+    return { href: `/read/surah/${n}`, name: ar ? su.arabic : su.name, sub: t("Surah {n}", { n }), part: Number(key.split(":")[1]) / su.count };
   };
 
+  // In Arabic, the surahs' Arabic names from the Quran Foundation API.
   const label = (j) => {
-    const first = index.surahs[j.surahs[0] - 1].name;
-    const last = index.surahs[j.surahs[j.surahs.length - 1] - 1].name;
-    return first === last ? first : `${first} to ${last}`;
+    const nameOf = (id) => (ar ? index.surahs[id - 1].arabic : index.surahs[id - 1].name);
+    const first = nameOf(j.surahs[0]);
+    const last = nameOf(j.surahs[j.surahs.length - 1]);
+    return first === last ? first : t("{from} to {to}", { from: first, to: last });
   };
 
   return (
@@ -110,14 +114,14 @@ export default function QuranHome({ index }) {
       {/* On a computer: your juz card stays on the left while the list scrolls on the right. */}
       <div className="lg:grid lg:grid-cols-[340px_minmax(0,1fr)] lg:items-start lg:gap-6">
       <div className="flex flex-col">
-      <h1 className="font-serif text-[31px] leading-tight">The Quran</h1>
-      <p className="mt-1 text-[13px] text-muted">Read any juz or surah, one ayah at a time, with translation and tafsir.</p>
+      <h1 className="font-serif text-[31px] leading-tight">{t("The Quran")}</h1>
+      <p className="mt-1 text-[13px] text-muted">{t("Read any juz or surah, one ayah at a time, with translation and tafsir.")}</p>
 
       {mine && (
         // Your circle's juz: a small dune scene in lagoon blue, the details on the front dune (like Circle home).
         <Link href={`/read/juz/${mine.juz}`} className="mt-4 flex flex-col overflow-hidden rounded-[22px] text-white">
           <span className="relative block h-[118px] bg-vote">
-            <svg aria-hidden="true" className="absolute inset-0 h-full w-full" viewBox="0 0 330 118" preserveAspectRatio="xMaxYMax slice">
+            <svg aria-hidden="true" className="absolute inset-0 h-full w-full rtl:-scale-x-100" viewBox="0 0 330 118" preserveAspectRatio="xMaxYMax slice">
               <circle cx="276" cy="32" r="14" fill="#FFE1A0" />
               <circle cx="222" cy="20" r="1.3" fill="#fff" />
               <circle cx="248" cy="50" r="1" fill="#fff" />
@@ -128,22 +132,22 @@ export default function QuranHome({ index }) {
               <path d="M0 108 Q110 96 220 104 T330 100 V118 H0Z" fill="#E3AE82" />
             </svg>
             <span className="relative flex flex-col px-[18px] pt-3.5">
-              <span className="text-xs text-votesub">{mine.circle} · your circle&apos;s juz</span>
+              <span className="text-xs text-votesub">{mine.circle} · {t("your circle's juz")}</span>
               <span className="font-serif text-[24px] leading-tight">
-                Juz {mine.juz} <span className="font-sans text-[13px] text-votesub">{label(index.juz[mine.juz - 1])}</span>
+                {t("Juz {n}", { n: mine.juz })} <span className="font-sans text-[13px] text-votesub">{label(index.juz[mine.juz - 1])}</span>
               </span>
             </span>
           </span>
           <span className="flex flex-col gap-2 bg-dune3 px-[18px] pb-[18px] pt-1 text-sceneink">
             <span className="flex justify-between text-xs text-scenesub">
-              <span>{Math.round((mine.done / mine.total) * 100)}% read</span>
-              <span>{mine.done} of {mine.total} ayat</span>
+              <span>{t("{pct}% read", { pct: Math.round((mine.done / mine.total) * 100) })}</span>
+              <span>{t("{n} of {total} ayat", { n: mine.done, total: mine.total })}</span>
             </span>
             <span className="h-1.5 overflow-hidden rounded-full bg-dune1">
               <span className="block h-full rounded-full bg-teal" style={{ width: `${Math.max(2, (mine.done / mine.total) * 100)}%` }} />
             </span>
             <span className="mt-1 flex min-h-[46px] items-center justify-center rounded-xl bg-teal text-[15px] font-bold text-white">
-              {mine.done === 0 ? `Start Juz ${mine.juz}` : mine.done === mine.total ? "Read it again" : `Continue after ${mine.verseKey}`}
+              {mine.done === 0 ? t("Start Juz {n}", { n: mine.juz }) : mine.done === mine.total ? t("Read it again") : t("Continue after {key}", { key: mine.verseKey })}
             </span>
           </span>
         </Link>
@@ -154,14 +158,14 @@ export default function QuranHome({ index }) {
         {reflected.length > 0 && (
           <section className="flex flex-col gap-2 rounded-[20px] border border-paperline bg-paper p-4">
             <span className="flex flex-col">
-              <span className="font-serif text-[17px] text-goldink">Ayat your circle reflected on</span>
-              <span className="text-xs text-goldink/75">Tap one to open its surah</span>
+              <span className="font-serif text-[17px] text-goldink">{t("Ayat your circle reflected on")}</span>
+              <span className="text-xs text-goldink/75">{t("Tap one to open its surah")}</span>
             </span>
             {reflected.map((r) => (
               <Link key={r.key} href={`/read/surah/${r.key.split(":")[0]}`} className="tap flex min-h-11 items-center gap-2.5 rounded-xl bg-card px-2.5 py-2">
                 <span className="flex-shrink-0 rounded-full bg-teal px-2 py-0.5 text-[11px] font-bold text-white">{r.key}</span>
-                <span className="min-w-0 flex-1 truncate text-[13px] text-body">&ldquo;{r.body}&rdquo;</span>
-                <span className="flex-shrink-0 text-[11px] text-goldink">{r.names.length > 1 ? `${r.names.length} friends` : r.names[0]}</span>
+                <span dir="auto" className="min-w-0 flex-1 truncate text-[13px] text-body">&ldquo;{r.body}&rdquo;</span>
+                <span className="flex-shrink-0 text-[11px] text-goldink">{r.names.length > 1 ? t("{n} friends", { n: r.names.length }) : r.names[0]}</span>
               </Link>
             ))}
           </section>
@@ -169,7 +173,7 @@ export default function QuranHome({ index }) {
 
         {recent.length > 0 && (
           <section className="flex flex-col gap-1 rounded-[20px] border border-line bg-card p-4">
-            <span className="font-serif text-[17px]">Recently read</span>
+            <span className="font-serif text-[17px]">{t("Recently read")}</span>
             {recent.map((x) => {
               const r = recentRow(x);
               return (
@@ -189,19 +193,20 @@ export default function QuranHome({ index }) {
 
         {week && (
           <section className="flex flex-col gap-2 rounded-[20px] bg-khatm p-4 text-white">
-            <span className="font-serif text-[17px]">Your week</span>
+            <span className="font-serif text-[17px]">{t("Your week")}</span>
             <span className="grid grid-cols-7 gap-1.5">
               {week.days.map((d, i) => (
                 <span key={d.key} className="flex flex-col items-center gap-1 text-[10px] text-khatmsub">
                   <span
                     className={`h-6 w-full rounded-md ${d.on ? "bg-white" : i === 6 ? "border-[1.5px] border-dashed border-white/80" : "bg-white/25"}`}
                   />
-                  {d.letter}
+                  {new Date(d.at).toLocaleDateString(ar ? "ar" : "en", { weekday: ar ? "short" : "narrow" })}
                 </span>
               ))}
             </span>
             <span className="text-xs text-khatmsub">
-              {week.days.filter((d) => d.on).length} of 7 days read · {week.tafsir} tafsir {week.tafsir === 1 ? "passage" : "passages"} opened
+              {t("{n} of 7 days read", { n: week.days.filter((d) => d.on).length })} ·{" "}
+              {t(week.tafsir === 1 ? "1 tafsir passage opened" : "{n} tafsir passages opened", { n: week.tafsir })}
             </span>
           </section>
         )}
@@ -209,7 +214,7 @@ export default function QuranHome({ index }) {
 
       </div>
       <div className="flex flex-col">
-      <div role="tablist" aria-label="Browse by" className="mt-5 flex gap-1.5 self-start rounded-full bg-readtint p-1 lg:mt-0">
+      <div role="tablist" aria-label={t("Browse by")} className="mt-5 flex gap-1.5 self-start rounded-full bg-readtint p-1 lg:mt-0">
         {[["juz", "Juz"], ["surah", "Surah"]].map(([v, l]) => (
           <button
             key={v}
@@ -218,7 +223,7 @@ export default function QuranHome({ index }) {
             onClick={() => setView(v)}
             className={`tap min-h-9 rounded-full px-4 text-[13px] ${view === v ? "bg-khatm font-bold text-white" : "font-semibold text-goldink"}`}
           >
-            {l}
+            {t(l)}
           </button>
         ))}
       </div>
@@ -234,18 +239,18 @@ export default function QuranHome({ index }) {
                   {current ? <Ring n={j.number} part={mine.done / mine.total} /> : <Num n={j.number} done={done} />}
                   <span className="flex min-w-0 flex-grow flex-col">
                     <span className="text-sm font-semibold">
-                      Juz {j.number}
-                      {current && <span className="ml-1.5 text-xs font-semibold text-teal">Your circle</span>}
+                      {t("Juz {n}", { n: j.number })}
+                      {current && <span className="ms-1.5 text-xs font-semibold text-teal">{t("Your circle")}</span>}
                     </span>
                     <span className="truncate text-xs text-muted">
                       {label(j)}
-                      {current && mine.verseKey && ` · at ${mine.verseKey}`}
+                      {current && mine.verseKey && ` · ${t("at {key}", { key: mine.verseKey })}`}
                     </span>
                   </span>
                   {done ? (
-                    <span className="rounded-full bg-goldsoft px-2 py-0.5 text-[11px] font-bold text-goldink">Finished</span>
+                    <span className="rounded-full bg-goldsoft px-2 py-0.5 text-[11px] font-bold text-goldink">{t("Finished")}</span>
                   ) : (
-                    <span className="text-xs text-subtle">{j.count} ayat</span>
+                    <span className="text-xs text-subtle">{t("{n} ayat", { n: j.count })}</span>
                   )}
                 </Link>
               </li>
@@ -257,8 +262,8 @@ export default function QuranHome({ index }) {
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search by name or number"
-            aria-label="Search surahs"
+            placeholder={t("Search by name or number")}
+            aria-label={t("Search surahs")}
             className="mt-3 min-h-12 rounded-xl border border-line bg-card px-4 text-sm outline-none focus:border-teal"
           />
           <ul className="mt-3 flex flex-col rounded-[18px] border border-line bg-card px-3.5">
@@ -267,22 +272,24 @@ export default function QuranHome({ index }) {
                 <Link href={`/read/surah/${s.id}`} className="flex min-h-[58px] items-center gap-3">
                   <Num n={s.id} />
                   <span className="flex min-w-0 flex-grow flex-col">
-                    <span className="text-sm font-semibold">{s.name}</span>
+                    <span className="text-sm font-semibold">{ar ? `سورة ${s.arabic}` : s.name}</span>
                     <span className="truncate text-xs text-muted">
-                      {s.meaning} · {s.count} ayat
+                      {ar ? t("{n} ayat", { n: s.count }) : `${s.meaning} · ${s.count} ayat`}
                     </span>
                   </span>
-                  <span dir="rtl" lang="ar" className="font-arabic text-lg text-ink">
-                    {s.arabic}
-                  </span>
+                  {!ar && (
+                    <span dir="rtl" lang="ar" className="font-arabic text-lg text-ink">
+                      {s.arabic}
+                    </span>
+                  )}
                 </Link>
               </li>
             ))}
-            {surahs.length === 0 && <li className="py-4 text-sm text-muted">No surah matches “{query}”.</li>}
+            {surahs.length === 0 && <li className="py-4 text-sm text-muted">{t("No surah matches “{query}”.", { query })}</li>}
           </ul>
         </>
       )}
-      <p className="mt-3 text-center text-xs text-subtle">Text, translation and tafsir from the Quran Foundation API.</p>
+      <p className="mt-3 text-center text-xs text-subtle">{t("Text, translation and tafsir from the Quran Foundation API.")}</p>
       </div>
       </div>
     </main>
