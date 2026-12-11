@@ -262,11 +262,20 @@ a:active {
    and simple pages keep a comfortable reading width. Pages built for two columns carry data-wide.
    Phones are unchanged. */
 @media (min-width: 1024px) {
-  body:has(nav[aria-label="Main"]) .app-frame > main {
+  body:has(nav[data-main-nav]) .app-frame > main {
     padding-left: 216px;
     padding-bottom: 2.5rem;
   }
-  body:has(nav[aria-label="Main"]) .app-frame > main:not([data-wide]) {
+  body:has(nav[data-main-nav]) .app-frame > main:not([data-wide]) {
     max-width: calc(216px + 720px);
   }
+}
+
+/* Arabic (chosen with the language switch): the app's own words in Noto Sans Arabic, right to left.
+   Headings stay in Reem Kufi, which has Arabic letters too. Arrows that point "forward" flip. */
+html[lang="ar"] body {
+  font-family: var(--font-noto-arabic), var(--font-noto), system-ui, sans-serif;
+}
+[dir="rtl"] .flip-rtl {
+  transform: scaleX(-1);
 }

@@ -5,10 +5,12 @@
 
 import { useState } from "react";
 import { setBenefited, deleteReflection, timeAgo } from "@/lib/circle";
+import { useT } from "@/lib/lang";
 
 export default function ReflectionCard({ r, showVerse = true, onChange }) {
   const [benefited, setB] = useState({ on: r.iBenefited, count: r.benefited });
   const [busy, setBusy] = useState(false);
+  const { t } = useT();
 
   async function toggle() {
     const on = !benefited.on;
@@ -21,7 +23,7 @@ export default function ReflectionCard({ r, showVerse = true, onChange }) {
   }
 
   async function remove() {
-    if (!confirm("Delete this reflection? Your circle won't see it anymore.")) return;
+    if (!confirm(t("Delete this reflection? Your circle won't see it anymore."))) return;
     setBusy(true);
     await deleteReflection(r.id).catch(() => setBusy(false));
     onChange?.();
@@ -39,19 +41,20 @@ export default function ReflectionCard({ r, showVerse = true, onChange }) {
         </span>
         <span className="text-sm font-semibold">
           {r.name}
-          {r.isMe && " (you)"}
+          {r.isMe && ` ${t("(you)")}`}
         </span>
-        <span className="text-[11px] text-subtle">{timeAgo(r.created_at)}</span>
+        <span className="text-[11px] text-subtle">{timeAgo(r.created_at, t)}</span>
         {showVerse && (
-          <span className="ml-auto rounded-full bg-tealsoft px-2 py-0.5 text-[11px] font-bold text-teal">
-            {r.verse_key ?? "Circle note"}
+          <span className="ms-auto rounded-full bg-tealsoft px-2 py-0.5 text-[11px] font-bold text-teal">
+            {r.verse_key ?? t("Circle note")}
           </span>
         )}
       </div>
       {r.title && <span className="text-[15px] font-bold">{r.title}</span>}
       {/* A friend's words: set off with a lapis margin line, like a note beside the text. */}
       <p
-        className="whitespace-pre-line border-l-[3px] border-lapis pl-3 text-sm leading-relaxed text-body"
+        dir="auto"
+        className="whitespace-pre-line border-s-[3px] border-lapis ps-3 text-sm leading-relaxed text-body"
         style={r.dot ? { borderColor: r.dot } : undefined}
       >
         {r.body}
@@ -64,7 +67,7 @@ export default function ReflectionCard({ r, showVerse = true, onChange }) {
             benefited.on ? "bg-lapis text-white" : "bg-lapissoft text-lapisink"
           }`}
         >
-          Benefited{benefited.count > 0 && ` · ${benefited.count}`}
+          {t("Benefited")}{benefited.count > 0 && ` · ${benefited.count}`}
         </button>
         {r.isMe && (
           <button
@@ -72,7 +75,7 @@ export default function ReflectionCard({ r, showVerse = true, onChange }) {
             disabled={busy}
             className="min-h-[34px] rounded-full px-3 text-xs font-semibold text-muted"
           >
-            Delete
+            {t("Delete")}
           </button>
         )}
       </div>

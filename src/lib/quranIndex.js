@@ -37,9 +37,11 @@ export function nextVerseKey(index, key) {
 }
 
 // Surah names in a juz, e.g. "Al-Mulk to Al-Mursalat".
-export function juzLabel(index, juz) {
+// ar = true: the surahs' Arabic names (from the Quran Foundation API), e.g. "الملك إلى المرسلات".
+export function juzLabel(index, juz, ar = false) {
   const j = index.juz[juz - 1];
-  const first = index.surahs[j.surahs[0] - 1].name;
-  const last = index.surahs[j.surahs[j.surahs.length - 1] - 1].name;
-  return first === last ? first : `${first} to ${last}`;
+  const nameOf = (id) => (ar ? index.surahs[id - 1].arabic || index.surahs[id - 1].name : index.surahs[id - 1].name);
+  const first = nameOf(j.surahs[0]);
+  const last = nameOf(j.surahs[j.surahs.length - 1]);
+  return first === last ? first : ar ? `${first} إلى ${last}` : `${first} to ${last}`;
 }

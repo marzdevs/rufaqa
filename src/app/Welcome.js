@@ -7,11 +7,14 @@ import { createCircle, joinCircle, setMyColor, DEMO_CODE } from "@/lib/circle";
 import { MEMBER_COLORS, isMemberColor } from "@/lib/colors";
 import ColorPicker from "./ColorPicker";
 import DuneScene, { pathPoint } from "./DuneScene";
+import { LangSwitch } from "./LangRoot";
+import { useT } from "@/lib/lang";
 
 const NAME_KEY = "rufaqa:name";
 const COLOR_KEY = "rufaqa:color";
 
 export default function Welcome({ onJoined }) {
+  const { t, ar } = useT();
   const [name, setName] = useState("");
   const [color, setColor] = useState(null); // your color: with your name, how your circle sees you
   const [mode, setMode] = useState(null); // null | "create" | "join"
@@ -67,30 +70,31 @@ export default function Welcome({ onJoined }) {
   return (
     <main className="flex flex-col gap-6 lg:mx-auto lg:w-full lg:max-w-[460px]">
       <header className="flex flex-col gap-2 pt-2">
-        <span className="text-sm text-muted">Read, understand and reflect together</span>
-        <h1 className="font-serif text-[40px] leading-none">Rufaqa</h1>
+        {/* English or Arabic, chosen before anything else */}
+        <LangSwitch className="self-start" />
+        <span className="text-sm text-muted">{t("Read, understand and reflect together")}</span>
+        <h1 className="font-serif text-[40px] leading-none">{ar ? "رُفَقاء" : "Rufaqa"}</h1>
         <p className="text-[15px] leading-relaxed text-body">
-          A small circle of friends reading the Quran together, one juz at a time. See where everyone stopped, who is
-          reading now, and reflect on the ayat together.
+          {t("A small circle of friends reading the Quran together, one juz at a time. See where everyone stopped, who is reading now, and reflect on the ayat together.")}
         </p>
       </header>
 
       <TrackPreview />
 
       <label className="flex flex-col gap-2">
-        <span className="font-serif text-[17px] text-ink">Your name</span>
+        <span className="font-serif text-[17px] text-ink">{t("Your name")}</span>
         <input
           value={name}
           onChange={(e) => setName(e.target.value)}
           maxLength={40}
-          placeholder="e.g. Marwa"
+          placeholder={t("e.g. Marwa")}
           className="min-h-12 rounded-2xl border border-line bg-card px-4 text-base outline-none focus:border-teal"
         />
       </label>
 
       <div className="-mt-2 flex flex-col gap-1.5">
         <span className="flex items-center gap-2 font-serif text-[17px] text-ink">
-          Your color
+          {t("Your color")}
           {color && (
             <span
               aria-hidden="true"
@@ -102,7 +106,7 @@ export default function Welcome({ onJoined }) {
           )}
         </span>
         <ColorPicker value={color} onChange={setColor} />
-        <span className="text-xs text-muted">Your circle sees you by your name and this color. If someone already has it, you get its other shade. Change it any time in your profile.</span>
+        <span className="text-xs text-muted">{t("Your circle sees you by your name and this color. If someone already has it, you get its other shade. Change it any time in your profile.")}</span>
       </div>
 
       <button
@@ -110,7 +114,7 @@ export default function Welcome({ onJoined }) {
         disabled={busy}
         className="min-h-14 rounded-xl bg-teal text-base font-bold text-white disabled:opacity-60"
       >
-        Try the demo circle
+        {t("Try the demo circle")}
       </button>
 
       <div className="flex flex-col gap-3 rounded-3xl border border-line bg-card p-4">
@@ -127,7 +131,7 @@ export default function Welcome({ onJoined }) {
                 mode === m ? "bg-ink text-white" : "border border-line text-teal"
               }`}
             >
-              {label}
+              {t(label)}
             </button>
           ))}
         </div>
@@ -138,12 +142,12 @@ export default function Welcome({ onJoined }) {
               value={circleName}
               onChange={(e) => setCircleName(e.target.value)}
               maxLength={60}
-              placeholder="Circle name, e.g. Sisters' circle"
-              aria-label="Circle name"
+              placeholder={t("Circle name, e.g. Sisters' circle")}
+              aria-label={t("Circle name")}
               className="min-h-12 rounded-2xl border border-line px-4 text-base outline-none focus:border-teal"
             />
             <label className="flex items-center justify-between gap-3 rounded-2xl border border-line px-4 py-1.5 text-sm">
-              <span className="text-muted">Start reading from</span>
+              <span className="text-muted">{t("Start reading from")}</span>
               <select
                 value={startJuz}
                 onChange={(e) => setStartJuz(Number(e.target.value))}
@@ -151,14 +155,14 @@ export default function Welcome({ onJoined }) {
               >
                 {Array.from({ length: 30 }, (_, i) => (
                   <option key={i + 1} value={i + 1}>
-                    Juz {i + 1}
+                    {t("Juz {n}", { n: i + 1 })}
                   </option>
                 ))}
               </select>
             </label>
-            <p className="px-1 text-xs text-subtle">Everyone reads at their own pace and moves on to the next juz when they finish.</p>
+            <p className="px-1 text-xs text-subtle">{t("Everyone reads at their own pace and moves on to the next juz when they finish.")}</p>
             <button disabled={busy} className="min-h-12 rounded-xl bg-lapis font-bold text-white disabled:opacity-60">
-              Create circle
+              {t("Create circle")}
             </button>
           </form>
         )}
@@ -169,25 +173,26 @@ export default function Welcome({ onJoined }) {
               value={code}
               onChange={(e) => setCode(e.target.value.toUpperCase())}
               maxLength={12}
-              placeholder="Invite code, e.g. AB12CD"
-              aria-label="Invite code"
+              placeholder={t("Invite code, e.g. AB12CD")}
+              aria-label={t("Invite code")}
               className="min-h-12 rounded-2xl border border-line px-4 font-mono text-base tracking-widest outline-none focus:border-teal"
             />
             <button disabled={busy} className="min-h-12 rounded-xl bg-lapis font-bold text-white disabled:opacity-60">
-              Join circle
+              {t("Join circle")}
             </button>
           </form>
         )}
       </div>
 
-      {error && <p className="text-sm text-coral" role="alert">{error}</p>}
-      <p className="text-center text-xs text-subtle">No sign-up needed. Your circle only sees your name and reading spot.</p>
+      {error && <p className="text-sm text-coral" role="alert">{t(error)}</p>}
+      <p className="text-center text-xs text-subtle">{t("No sign-up needed. Your circle only sees your name and reading spot.")}</p>
     </main>
   );
 }
 
 // A small picture of the idea: friends' initials at their spots on a path through the dunes (today's juz).
 function TrackPreview() {
+  const { t } = useT();
   const people = [
     { i: "S", at: 100, bg: "#F3E3BF" },
     { i: "A", at: 78, bg: "#D6E8E6" },
@@ -196,7 +201,7 @@ function TrackPreview() {
   ];
   return (
     <figure className="overflow-hidden rounded-[22px] border border-line bg-card">
-      <DuneScene label="Illustration: four friends' initials along a path through the dunes, one of them reading now" progress={20}>
+      <DuneScene label={t("Illustration: four friends' initials along a path through the dunes, one of them reading now")} progress={20}>
         {people.map((p) => (
           <span
             key={p.i}
@@ -206,18 +211,18 @@ function TrackPreview() {
             } ${p.live ? "border-live" : "border-card"}`}
             style={{ ...pathPoint(p.at), background: p.bg }}
           >
-            {p.i}
+            {p.me ? t("You") : p.i}
           </span>
         ))}
       </DuneScene>
       <figcaption className="flex flex-col gap-1 px-4 pb-4 pt-2">
         <span className="flex items-baseline justify-between">
-          <span className="font-serif text-[19px]">Juz 29</span>
-          <span className="text-xs text-muted">Reading together</span>
+          <span className="font-serif text-[19px]">{t("Juz {n}", { n: 29 })}</span>
+          <span className="text-xs text-muted">{t("Reading together")}</span>
         </span>
         <span className="flex items-center gap-1.5 text-xs text-muted">
           <span className="h-2 w-2 rounded-full bg-live" />
-          See where each friend stopped, and who is reading right now.
+          {t("See where each friend stopped, and who is reading right now.")}
         </span>
       </figcaption>
     </figure>

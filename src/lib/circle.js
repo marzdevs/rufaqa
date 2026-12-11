@@ -1,5 +1,6 @@
 // Everything about circles, members and reading progress (runs in the browser).
 
+import { translate } from "./lang";
 import { supabase, ensureUser } from "./supabase";
 import { doneInJuz, loadQuranIndex } from "./quranIndex";
 import { assignColors, isMemberColor } from "./colors";
@@ -277,13 +278,16 @@ function describeMember({ member, colorOf, spot, myId, lastSeen, circleJuz, inde
 
 
 // "20 min ago", "2 hr ago", "yesterday"
-export function timeAgo(iso) {
+// t: the translator from useT(), for Arabic; left out, the English stays exactly as it was.
+const english = (text, vars) => translate("en", text, vars);
+
+export function timeAgo(iso, t = english) {
   const min = Math.round((Date.now() - new Date(iso).getTime()) / 60000);
-  if (min < 1) return "just now";
-  if (min < 60) return `${min} min ago`;
+  if (min < 1) return t("just now");
+  if (min < 60) return t("{n} min ago", { n: min });
   const hr = Math.round(min / 60);
-  if (hr < 24) return `${hr} hr ago`;
-  return hr < 48 ? "yesterday" : `${Math.round(hr / 24)} days ago`;
+  if (hr < 24) return t("{n} hr ago", { n: hr });
+  return hr < 48 ? t("yesterday") : t("{n} days ago", { n: Math.round(hr / 24) });
 }
 
 // ---------- Reflections ----------
@@ -395,11 +399,11 @@ export async function loadPoints(circleId, since) {
 // ---------- Cheers ----------
 
 // The words of each preset cheer (see supabase/15_cheers.sql). No free text.
-export function cheerText(kind, detail) {
-  if (kind === "finish") return `Masha'Allah on finishing Juz ${detail}`;
-  if (kind === "keep") return `Keep going from ${detail}`;
-  if (kind === "start") return "Start with us, bismillah";
-  return "I'm reading now, join me?";
+export function cheerText(kind, detail, t = english) {
+  if (kind === "finish") return t("Masha'Allah on finishing Juz {n}", { n: detail });
+  if (kind === "keep") return t("Keep going from {key}", { key: detail });
+  if (kind === "start") return t("Start with us, bismillah");
+  return t("I'm reading now, join me?");
 }
 
 // Which cheers make sense for this friend right now.

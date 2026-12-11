@@ -22,16 +22,22 @@ export default async function JuzPage({ params }) {
   const names = index.surahs.map((s) => s.name);
   const first = names[j.surahs[0] - 1];
   const last = names[j.surahs[j.surahs.length - 1] - 1];
+  const firstAr = index.surahs[j.surahs[0] - 1].arabic;
+  const lastAr = index.surahs[j.surahs[j.surahs.length - 1] - 1].arabic;
 
   return (
     <Reader
       title={`Juz ${juz}`}
       subtitle={first === last ? first : `${first} to ${last}`}
+      // Arabic mode: "الجزء 29" and the surahs' Arabic names from the Quran Foundation API.
+      arTitle={`الجزء ${juz}`}
+      arSubtitle={firstAr === lastAr ? firstAr : `${firstAr} إلى ${lastAr}`}
       place={`juz:${juz}`}
       juz={juz}
       quarters={j.quarters}
       verses={verses}
       surahNames={Object.fromEntries(index.surahs.map((s) => [s.id, s.name]))}
+      surahArabic={Object.fromEntries(index.surahs.map((s) => [s.id, s.arabic]))}
     />
   );
 }
