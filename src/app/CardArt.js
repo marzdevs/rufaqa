@@ -1,0 +1,220 @@
+// Flat vector scenes for the deep cards on Circle home. All drawn for Rufaqa from simple shapes
+// (no outside artwork, no people or faces). Each scene sits whole inside its card, on its own ground
+// (dunes, a rug, a tray, a sill), anchored to the card's bottom-right unless noted.
+// Like the avatar pastels, the colors inside the drawings are fixed; each card's own color comes from
+// a theme token (--vote, --here, --khatm, --cheers, --talk, --week), used where a shape must match it.
+
+const art = "pointer-events-none absolute bottom-0 right-0 block";
+
+// Juz vote: dunes across the whole card (low on the left, under the buttons), rising to the right.
+export function VoteDunes() {
+  return (
+    <svg aria-hidden="true" className={`${art} h-[60px] w-full`} viewBox="0 0 310 60" preserveAspectRatio="none">
+      <path d="M0 52 Q150 34 310 8 V60 H0Z" fill="#F0CDA8" />
+      <path d="M0 56 Q170 44 310 26 V60 H0Z" fill="#E3AE82" />
+      <path d="M0 60 Q190 54 310 42 V60 H0Z" fill="#CF925F" />
+    </svg>
+  );
+}
+
+// Juz vote: a signpost in the dunes (a choice), with the sun, a cloud, birds and a palm.
+export function VoteSign() {
+  return (
+    <svg aria-hidden="true" className={art} width="140" height="178" viewBox="0 0 140 178">
+      <circle cx="112" cy="34" r="21" fill="#2B6E9C" />
+      <circle cx="112" cy="34" r="13" fill="#FFE1A0" />
+      <path d="M18 24 q4 -4 8 0 q4 -4 8 0" stroke="#C9DDEE" strokeWidth="1.8" fill="none" strokeLinecap="round" />
+      <path d="M42 14 q3 -3 6 0 q3 -3 6 0" stroke="#C9DDEE" strokeWidth="1.6" fill="none" strokeLinecap="round" />
+      <path d="M40 50 h28 a7 7 0 0 0 0 -14 a10 10 0 0 0 -19 -2 a7 7 0 0 0 -9 16z" fill="#3A80B2" />
+      <rect x="14" y="112" width="3.5" height="30" rx="1.75" fill="#5A7A68" />
+      <path
+        d="M16 114 q-12 -4 -17 5 q10 -4 17 -5z M16 114 q12 -5 19 3 q-10 -3 -19 -3z M16 114 q-4 -11 -15 -11 q9 4 15 11z M16 114 q4 -12 15 -10 q-9 3 -15 10z"
+        fill="#4E7A69"
+      />
+      <rect x="68" y="66" width="6" height="84" rx="2" fill="#7A4A26" />
+      <rect x="68" y="66" width="2.5" height="84" fill="#8E5A30" />
+      <circle cx="71" cy="64" r="4.5" fill="#E8955A" />
+      <path d="M74 74 h40 l9 9 -9 9 h-40z" fill="#E8955A" />
+      <path d="M74 87 h45 l-5 5 h-40z" fill="#C97A42" />
+      <path d="M68 98 h-36 l-9 9 9 9 h36z" fill="#FBE9D6" />
+      <path d="M68 111 h-41 l5 5 h36z" fill="#E7CBAE" />
+      <ellipse cx="71" cy="150" rx="13" ry="3" fill="#B87D4E" opacity="0.55" />
+    </svg>
+  );
+}
+
+// Here now: an arched niche with a lantern, and an open mushaf on a wooden stand on a small rug.
+export function ReadingArt() {
+  const fringe = Array.from({ length: 11 }, (_, i) => `M${58 + i * 6} 130 v2`).join(" ");
+  return (
+    <svg aria-hidden="true" className={art} width="150" height="132" viewBox="0 0 150 132">
+      <path d="M40 132 V64 Q40 18 90 18 Q140 18 140 64 V132Z" fill="#196B59" />
+      <path d="M52 132 V68 Q52 30 90 30 Q128 30 128 68 V132Z" fill="#145C4C" />
+      <line x1="90" y1="0" x2="90" y2="36" stroke="#0F4A3D" strokeWidth="2" />
+      <circle cx="90" cy="54" r="20" fill="#1B6E5B" />
+      <circle cx="90" cy="54" r="13" fill="#24806B" />
+      <path d="M82 40 h16 l-3 -4 h-10z" fill="#E8B04A" />
+      <path d="M82 40 h16 v22 q0 6 -8 6 q-8 0 -8 -6z" fill="#E8B04A" />
+      <path d="M85 44 h10 v15 q0 4 -5 4 q-5 0 -5 -4z" fill="#FFE8A8" />
+      <path d="M86 68 h8 l-4 5z" fill="#C98F2E" />
+      <rect x="56" y="124" width="68" height="6" rx="2" fill="#C8693A" />
+      <path d={fringe} stroke="#E8955A" strokeWidth="1.5" />
+      <path d="M66 124 L112 96 M114 124 L68 96" stroke="#7A4A26" strokeWidth="6" strokeLinecap="round" />
+      <path d="M66 124 L112 96" stroke="#9A6232" strokeWidth="3" strokeLinecap="round" />
+      <path d="M90 106 Q76 94 60 98 L62 110 Q76 106 90 114Z" fill="#FFF6E8" />
+      <path d="M90 106 Q104 94 120 98 L118 110 Q104 106 90 114Z" fill="#F3E6CF" />
+      <path d="M66 102 q10 -3 20 2 M66 106 q10 -3 20 2 M94 104 q10 -5 20 -2 M94 108 q10 -5 20 -2" stroke="#C9B89A" strokeWidth="1" fill="none" />
+    </svg>
+  );
+}
+
+// Khatm: dunes across the card, a crescent with stars and a palm on the right (the wheel sits on the left).
+export function KhatmArt() {
+  return (
+    <svg aria-hidden="true" className={`${art} h-full w-full`} viewBox="0 0 310 146" preserveAspectRatio="xMaxYMax slice">
+      <circle cx="292" cy="20" r="9" fill="#FFE1A0" />
+      <circle cx="296" cy="16.5" r="7.5" fill="var(--color-khatm)" />
+      <circle cx="270" cy="12" r="1.3" fill="#FBE0CC" />
+      <circle cx="300" cy="44" r="1.2" fill="#FBE0CC" />
+      <path d="M0 116 Q80 98 160 110 T310 100 V146 H0Z" fill="#B65A2E" />
+      <rect x="290" y="84" width="4" height="26" rx="2" fill="#7A3F18" />
+      <path
+        d="M292 86 q-12 -3 -18 5 q10 -4 18 -5z M292 86 q12 -4 19 3 q-10 -3 -19 -3z M292 86 q-5 -11 -15 -11 q9 4 15 11z M292 86 q5 -12 15 -9 q-9 3 -15 9z"
+        fill="#7A3F18"
+      />
+      <path d="M0 134 Q110 118 220 128 T310 124 V146 H0Z" fill="#A34E26" />
+    </svg>
+  );
+}
+
+function TeaGlass({ x }) {
+  return (
+    <g transform={`translate(${x} 0)`}>
+      <path d="M53 46 h14 q-3 8 -3.5 11 q2.5 5 2.5 11 h-12 q0 -6 2.5 -11 q-0.5 -3 -3.5 -11z" fill="#FFF7F2" opacity="0.92" />
+      <path d="M54.8 52 h10.4 q-1.5 4 -1.7 5 q2.5 5 2.5 11 h-12 q0 -6 2.5 -11 q-0.2 -1 -1.7 -5z" fill="#A9461F" />
+      <rect x="53" y="45" width="14" height="2" rx="1" fill="#E8B04A" />
+      <ellipse cx="60" cy="69" rx="10" ry="2.5" fill="#FFF7F2" />
+    </g>
+  );
+}
+
+// Cheers: a brass tray with a dallah (coffee pot), two tulip glasses of tea and a bowl of dates. Top-right.
+export function TeaArt() {
+  return (
+    <svg aria-hidden="true" className="pointer-events-none absolute right-0 top-1 block" width="170" height="92" viewBox="0 0 170 92">
+      <ellipse cx="94" cy="78" rx="72" ry="10" fill="#C98F2E" />
+      <ellipse cx="94" cy="75" rx="72" ry="10" fill="#E8B04A" />
+      <ellipse cx="94" cy="75" rx="62" ry="7" fill="#F0C266" />
+      <path d="M60 40 q-4 -6 0 -11 q4 -5 0 -10" stroke="#E7A6BC" strokeWidth="2" fill="none" strokeLinecap="round" />
+      <path d="M86 40 q-4 -6 0 -11 q4 -5 0 -10" stroke="#E7A6BC" strokeWidth="2" fill="none" strokeLinecap="round" />
+      <path d="M30 70 q0 -10 14 -10 q14 0 14 10z" fill="#FBF3EA" />
+      <ellipse cx="38" cy="59" rx="4.5" ry="3" fill="#6E3214" />
+      <ellipse cx="47" cy="58" rx="4.5" ry="3" fill="#7E3C1A" />
+      <ellipse cx="43" cy="55" rx="4.5" ry="3" fill="#5E2A10" />
+      <TeaGlass x={0} />
+      <TeaGlass x={26} />
+      <path d="M126 70 q-12 0 -10 -13 q2 -11 10 -15 v-6 h12 v6 q8 4 10 15 q2 13 -10 13z" fill="#D9A13E" />
+      <path d="M126 70 q-12 0 -10 -13 q2 -11 10 -15 v-6 h5 v6 q-6 6 -6 28z" fill="#E8B04A" />
+      <path d="M124 36 q8 -12 16 0z" fill="#E8B04A" />
+      <circle cx="132" cy="27" r="2.5" fill="#C98F2E" />
+      <path d="M118 48 q-10 -2 -16 -14 l3 -2 q6 9 14 10" fill="#D9A13E" />
+      <path d="M146 44 q10 4 4 18" stroke="#C98F2E" strokeWidth="3.5" fill="none" strokeLinecap="round" />
+      <path d="M140 46 q3 8 1 18" stroke="#F6D88E" strokeWidth="2.5" fill="none" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+// Circle talk: an arched window at night on a sill, with a potted plant and an open journal with a pen.
+export function WindowArt() {
+  return (
+    <svg aria-hidden="true" className={art} width="140" height="150" viewBox="0 0 140 150">
+      <path d="M30 118 V58 Q30 18 76 18 Q122 18 122 58 V118Z" fill="#4A5DA0" />
+      <path d="M38 118 V60 Q38 26 76 26 Q114 26 114 60 V118Z" fill="#17214A" />
+      <path d="M76 26 V118 M38 78 H114" stroke="#4A5DA0" strokeWidth="3" />
+      <circle cx="94" cy="48" r="9" fill="#FFE1A0" />
+      <circle cx="98.5" cy="44.5" r="7.5" fill="#17214A" />
+      <circle cx="54" cy="46" r="1.5" fill="#fff" />
+      <circle cx="62" cy="64" r="1" fill="#fff" />
+      <circle cx="100" cy="96" r="1.2" fill="#fff" />
+      <circle cx="56" cy="100" r="1.4" fill="#fff" />
+      <rect x="20" y="116" width="120" height="8" rx="2" fill="#5B6FB4" />
+      <rect x="24" y="124" width="116" height="4" fill="#3B4C8C" />
+      <path d="M34 116 h16 l-2 -16 h-12z" fill="#C8693A" />
+      <path d="M42 100 q-10 -10 -4 -22 q6 8 4 22z M42 100 q8 -14 18 -14 q-6 10 -18 14z M42 100 q-2 -16 6 -24 q2 12 -6 24z" fill="#4FB3A1" />
+      <path d="M72 116 l22 -4 22 4z" fill="#F5F8FC" />
+      <path d="M72 116 l22 -4 v4z" fill="#E4E9F4" />
+      <path d="M102 110 l14 -16" stroke="#E8955A" strokeWidth="3" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+// This week: a night dune along the bottom, and a few stars near the top.
+export function WeekArt() {
+  return (
+    <>
+      <svg aria-hidden="true" className={`${art} h-[30px] w-full`} viewBox="0 0 310 30" preserveAspectRatio="none">
+        <path d="M0 18 Q90 4 180 14 T310 8 V30 H0Z" fill="#1B2D57" />
+      </svg>
+      <svg aria-hidden="true" className="pointer-events-none absolute left-1/3 top-2 block" width="90" height="30" viewBox="0 0 90 30">
+        <circle cx="10" cy="20" r="1.3" fill="#fff" />
+        <circle cx="46" cy="8" r="1" fill="#fff" />
+        <circle cx="80" cy="18" r="1.2" fill="#fff" />
+      </svg>
+    </>
+  );
+}
+
+// Circle points: three rising stone steps toward a small flag, under a crescent and stars (steady progress,
+// not a podium). Anchored bottom-right.
+export function PointsArt() {
+  return (
+    <svg aria-hidden="true" className={art} width="130" height="88" viewBox="0 0 130 88">
+      <circle cx="100" cy="20" r="9" fill="#FFE1A0" />
+      <circle cx="104" cy="16.5" r="7.5" fill="var(--color-points)" />
+      <circle cx="70" cy="14" r="1.3" fill="#fff" />
+      <circle cx="122" cy="40" r="1.1" fill="#fff" />
+      <circle cx="48" cy="30" r="1" fill="#fff" />
+      <rect x="30" y="66" width="34" height="22" rx="3" fill="#7A65A8" />
+      <rect x="30" y="66" width="34" height="5" rx="2" fill="#9682C4" />
+      <rect x="62" y="52" width="34" height="36" rx="3" fill="#6E5A9E" />
+      <rect x="62" y="52" width="34" height="5" rx="2" fill="#8C78BC" />
+      <rect x="94" y="38" width="36" height="50" rx="3" fill="#7A65A8" />
+      <rect x="94" y="38" width="36" height="5" rx="2" fill="#9682C4" />
+      <rect x="110" y="14" width="2.5" height="25" rx="1" fill="#3E2F63" />
+      <path d="M112.5 15 l12 4.5 -12 4.5z" fill="#E8955A" />
+    </svg>
+  );
+}
+
+// Where everyone is: a string of Ramadan lanterns across the top (the circle gathered together),
+// and a soft sand dune along the bottom. On the light sand card.
+const LANTERNS = [
+  [30, 17, "#C8693A"],
+  [78, 24, "#1F5F8B"],
+  [126, 24, "#C8693A"],
+  [174, 19, "#1F5F8B"],
+  [222, 15, "#C8693A"],
+  [270, 12, "#1F5F8B"],
+];
+
+export function EveryoneArt() {
+  return (
+    <>
+      <svg aria-hidden="true" className="pointer-events-none absolute left-0 top-0 block h-[48px] w-full" viewBox="0 0 310 48" preserveAspectRatio="none">
+        <path d="M0 6 Q75 30 150 18 T310 10" fill="none" stroke="#B98A5A" strokeWidth="1.5" />
+        {LANTERNS.map(([x, y, c]) => (
+          <g key={x}>
+            <line x1={x} y1={y} x2={x} y2={y + 6} stroke="#B98A5A" strokeWidth="1.2" />
+            <path d={`M${x - 5} ${y + 6} h10 l-2 -2 h-6z`} fill="#C98F2E" />
+            <path d={`M${x - 6} ${y + 8} q6 -4 12 0 v10 q-6 6 -12 0z`} fill={c} />
+            <rect x={x - 2.5} y={y + 10} width="5" height="7" rx="2" fill="#FFE8A8" />
+            <path d={`M${x - 2} ${y + 21} h4 l-2 4z`} fill="#C98F2E" />
+          </g>
+        ))}
+      </svg>
+      <svg aria-hidden="true" className={`${art} h-[26px] w-full`} viewBox="0 0 310 26" preserveAspectRatio="none">
+        <path d="M0 14 Q90 2 180 10 T310 6 V26 H0Z" fill="#EED7BC" />
+      </svg>
+    </>
+  );
+}

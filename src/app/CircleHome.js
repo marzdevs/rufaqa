@@ -7,6 +7,7 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import BottomNav from "./BottomNav";
 import DuneScene, { pathPoint, useDayPhase } from "./DuneScene";
+import { EveryoneArt, KhatmArt, PointsArt, ReadingArt, TeaArt, VoteDunes, VoteSign, WindowArt } from "./CardArt";
 import WeekStrip from "./WeekStrip";
 import {
   CIRCLE_GONE,
@@ -28,11 +29,12 @@ import {
 import { todayKey } from "@/lib/private";
 import { juzLabel } from "@/lib/quranIndex";
 
+// Status chips on the warm sand "Where everyone is" card.
 const STATUS_STYLE = {
-  Finished: "bg-tealsoft text-teal",
-  "Reading now": "bg-tealsoft text-liveink",
-  Reading: "bg-goldsoft text-goldink",
-  "Not started": "bg-chip text-muted",
+  Finished: "bg-moon text-goldink",
+  "Reading now": "bg-here text-white",
+  Reading: "bg-white text-everyonesub",
+  "Not started": "bg-everyoneline text-everyonesub",
 };
 
 export default function CircleHome({ circleId, onLeave }) {
@@ -232,45 +234,51 @@ export default function CircleHome({ circleId, onLeave }) {
       <Cheers cheers={data.cheers} />
 
       {/* Circle talk: a peek at the newest reflection someone in the circle wrote (their own words). */}
-      <Link href="/talk" className="mt-3 flex flex-col gap-2 rounded-[18px] border border-line bg-card px-4 py-3">
-        <span className="flex items-baseline justify-between gap-2">
-          <span className="font-serif text-[17px] text-ink">Circle talk</span>
-          <span className="flex items-center gap-0.5 text-xs font-semibold text-teal">
+      <Link href="/talk" className="relative mt-3 flex min-h-[150px] overflow-hidden rounded-[20px] bg-talk text-white">
+        <WindowArt />
+        <span className="relative flex max-w-[185px] flex-col gap-2 p-4">
+        <span className="flex flex-col">
+          <span className="font-serif text-[17px]">Circle talk</span>
+          <span className="flex items-center gap-0.5 text-xs text-talksub">
             {talkCount ? `${talkCount} ${talkCount === 1 ? "reflection" : "reflections"}` : "Open"}
-            <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M9 18l6-6-6-6" /></svg>
+            <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M9 18l6-6-6-6" /></svg>
           </span>
         </span>
         {latestTalk ? (
-          <span className="flex flex-col gap-0.5 border-l-[3px] border-lapis pl-2.5">
-            <span className="line-clamp-2 text-[13px] leading-snug text-body">{latestTalk.body}</span>
-            <span className="text-[11px] text-muted">
+          <span className="flex flex-col gap-1">
+            <span className="line-clamp-3 text-[13px] leading-snug">&ldquo;{latestTalk.body}&rdquo;</span>
+            <span className="text-[11px] text-talksub">
               {latestTalk.isMe ? "You" : latestTalk.name}
               {latestTalk.verse_key && ` on ${latestTalk.verse_key}`}
               {latestTalk.benefited > 0 && ` · ${latestTalk.benefited} Benefited`}
             </span>
           </span>
         ) : (
-          <span className="text-xs text-muted">{talkCount === 0 ? "No reflections yet. Tap Reflect on any ayah to share one." : "Reflections from your circle"}</span>
+          <span className="text-xs text-talksub">{talkCount === 0 ? "No reflections yet. Tap Reflect on any ayah to share one." : "Reflections from your circle"}</span>
         )}
+        </span>
       </Link>
 
       <WeekStrip circleId={circleId} members={members} />
 
       <Link
         href="/points"
-        className="mt-3 flex min-h-14 items-center justify-between rounded-[18px] border border-line bg-card px-4"
+        className="relative mt-3 flex min-h-[88px] items-center overflow-hidden rounded-[20px] bg-points px-4 text-white"
       >
-        <span className="flex flex-col">
-          <span className="text-sm font-bold">Circle points</span>
-          <span className="text-xs text-muted">This week and all time, from reading and reflecting</span>
-        </span>
-        <span aria-hidden="true" className="text-teal">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 18l6-6-6-6" /></svg>
+        <PointsArt />
+        <span className="relative flex max-w-[190px] flex-col gap-0.5">
+          <span className="flex items-center gap-0.5 font-serif text-[17px]">
+            Circle points
+            <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M9 18l6-6-6-6" /></svg>
+          </span>
+          <span className="text-xs text-pointssub">This week and all time, from reading and reflecting</span>
         </span>
       </Link>
 
-      <div id="everyone" className="mt-4 flex scroll-mt-4 items-baseline justify-between gap-2">
-        <span className="font-serif text-[17px] font-semibold text-ink">Where everyone is</span>
+      <section id="everyone" aria-label="Where everyone is" className="relative mt-3 scroll-mt-4 overflow-hidden rounded-[20px] bg-everyone px-3.5 pb-8 pt-11 text-everyoneink">
+      <EveryoneArt />
+      <div className="relative flex items-baseline justify-between gap-2">
+        <span className="font-serif text-[17px]">Where everyone is</span>
         {data.isHost && (
           <button
             onClick={() => {
@@ -278,21 +286,21 @@ export default function CircleHome({ circleId, onLeave }) {
               setConfirming(null);
               setHostNote(null);
             }}
-            className="tap min-h-9 px-1 text-xs font-semibold text-teal underline-offset-2 hover:underline"
+            className="tap min-h-9 px-1 text-xs font-semibold text-everyonesub underline-offset-2 hover:underline"
           >
             {managing ? "Done" : "Manage"}
           </button>
         )}
       </div>
 
-      <ul className="mt-2 flex flex-col rounded-[18px] border border-line bg-card px-3.5 py-1">
+      <ul className="relative mt-1 flex flex-col">
         {members.map((m) => (
-          <li key={m.id} className="border-b border-chip last:border-b-0">
+          <li key={m.id} className="border-b border-everyoneline last:border-b-0">
           <div className="flex min-h-[60px] items-center gap-3">
             <span className="relative flex-shrink-0">
-              <Avatar m={m} size={36} />
+              <Avatar m={m} size={36} className="border-2 border-white" />
               {m.online && !m.isMe && (
-                <span aria-label="Here now" className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-card bg-live" />
+                <span aria-label="Here now" className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-everyone bg-live" />
               )}
             </span>
             <div className="flex min-w-0 flex-grow flex-col gap-0.5">
@@ -300,12 +308,12 @@ export default function CircleHome({ circleId, onLeave }) {
                 {m.name}
                 {m.isMe && " (you)"}
               </span>
-              <span className="truncate text-xs text-muted">{whereText(m)}</span>
+              <span className="truncate text-xs text-everyonesub">{whereText(m)}</span>
               {m.lastFinish && (
-                <span className="flex items-center gap-1.5 text-[11px] text-subtle">
+                <span className="flex items-center gap-1.5 text-[11px] text-everyonesub">
                   Finished Juz {m.lastFinish.juz}
                   {m.lastFinish.first && (
-                    <span className="rounded-full bg-goldsoft px-1.5 py-px text-[10px] font-bold text-goldink">First to finish</span>
+                    <span className="rounded-full bg-gold px-1.5 py-px text-[10px] font-bold text-white">First to finish</span>
                   )}
                 </span>
               )}
@@ -313,7 +321,7 @@ export default function CircleHome({ circleId, onLeave }) {
             {managing && !m.isMe ? (
               <button
                 onClick={() => setConfirming(m)}
-                className="tap min-h-9 rounded-xl border border-line bg-sand px-3 text-xs font-semibold text-coral"
+                className="tap min-h-9 rounded-xl bg-white px-3 text-xs font-semibold text-coral"
               >
                 Remove
               </button>
@@ -321,7 +329,7 @@ export default function CircleHome({ circleId, onLeave }) {
             <div className="flex flex-col items-end gap-1">
               <span className={`whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-bold ${STATUS_STYLE[m.status]}`}>{m.status}</span>
               {m.isMe ? (
-                <span className="text-[11px] text-subtle">
+                <span className="text-[11px] text-everyonesub">
                   Juz {m.juz} · {Math.floor((m.done / m.total) * 100)}%
                 </span>
               ) : (
@@ -331,7 +339,7 @@ export default function CircleHome({ circleId, onLeave }) {
                     setCheerNote(null);
                   }}
                   aria-expanded={cheering === m.id}
-                  className="tap min-h-7 rounded-full border border-lapisline bg-lapissoft px-2.5 text-[11px] font-bold text-lapisink"
+                  className="tap min-h-7 rounded-full bg-cheers px-3 text-[11px] font-bold text-white"
                 >
                   Cheer
                 </button>
@@ -358,6 +366,7 @@ export default function CircleHome({ circleId, onLeave }) {
           </li>
         ))}
       </ul>
+      </section>
 
       {managing && confirming && (
         <div role="alertdialog" aria-label={`Remove ${confirming.name}?`} className="mt-3 flex flex-col gap-2.5 rounded-[18px] border border-coral/40 bg-card p-4">
@@ -491,14 +500,16 @@ function JuzChange({ circleId, circle, me, proposal, index, members, onChange })
     const left = proposal.hoursLeft;
     const voters = proposal.agreed.map((n) => members.find((m) => m.name === n)).filter(Boolean);
     return (
-      <section aria-label="Juz suggestion" className={card}>
-        <div className="flex items-center justify-between gap-2">
-          <span className="text-xs text-muted">Circle vote · ends in {left < 48 ? `${left} hr` : "2 days"}</span>
-          {isDemo && <span className="rounded-full bg-goldsoft px-2 py-0.5 text-[11px] font-semibold text-goldink">Demo</span>}
-        </div>
+      <section aria-label="Juz suggestion" className="relative mt-3 min-h-[178px] overflow-hidden rounded-[20px] bg-vote text-white">
+        <VoteDunes />
+        <VoteSign />
+        <div className="relative flex max-w-[190px] flex-col gap-2.5 p-4 pb-7">
+        <span className="text-xs text-votesub">
+          Circle vote · {left < 48 ? `${left} hr` : "2 days"} left{isDemo && " · Demo"}
+        </span>
         <div className="flex flex-col gap-0.5">
           <span className="font-serif text-lg leading-tight">Move the circle to Juz {proposal.juz}?</span>
-          <span className="text-xs text-muted">
+          <span className="text-xs text-votesub">
             {juzLabel(index, proposal.juz)} · suggested by {proposal.by}
           </span>
         </div>
@@ -506,27 +517,27 @@ function JuzChange({ circleId, circle, me, proposal, index, members, onChange })
         <div className="flex items-center gap-2.5" role="img" aria-label={`${proposal.agreed.length} of ${VOTES_NEEDED} agreed: ${proposal.agreed.join(", ")}`}>
           <span className="flex">
             {voters.map((m, i) => (
-              <Avatar key={m.id} m={m} size={28} className={`border-2 border-live ${i ? "-ml-1.5" : ""}`} />
+              <Avatar key={m.id} m={m} size={26} className={`border-2 border-white ${i ? "-ml-1.5" : ""}`} />
             ))}
-            {!proposal.iAgreed && me && <Avatar m={me} size={28} className={`border-2 border-dashed border-faint ${voters.length ? "-ml-1.5" : ""}`} />}
+            {!proposal.iAgreed && me && <Avatar m={me} size={26} className={`border-2 border-dashed border-votesub ${voters.length ? "-ml-1.5" : ""}`} />}
           </span>
           <span className="flex flex-1 gap-1">
             {Array.from({ length: VOTES_NEEDED }, (_, i) => (
-              <span key={i} className={`h-1.5 flex-1 rounded-full ${i < proposal.agreed.length ? "bg-teal" : "bg-chip"}`} />
+              <span key={i} className={`h-1.5 flex-1 rounded-full ${i < proposal.agreed.length ? "bg-white" : "bg-white/25"}`} />
             ))}
           </span>
-          <span className="text-xs text-muted">
+          <span className="text-xs text-votesub">
             {proposal.agreed.length} of {VOTES_NEEDED}
           </span>
         </div>
         {proposal.iAgreed ? (
-          <p className="text-xs font-semibold text-teal">You agreed. Waiting for one more companion.</p>
+          <p className="text-xs font-semibold text-white">You agreed. Waiting for one more companion.</p>
         ) : (
           <div className="flex gap-2">
             <button
               disabled={busy}
               onClick={() => run(() => agreeJuz(proposal.id))}
-              className="min-h-11 flex-grow rounded-xl bg-teal text-sm font-bold text-white disabled:opacity-60"
+              className="min-h-11 flex-grow rounded-xl bg-white text-sm font-bold text-vote disabled:opacity-60"
             >
               Agree
             </button>
@@ -535,14 +546,15 @@ function JuzChange({ circleId, circle, me, proposal, index, members, onChange })
                 localStorage.setItem(laterKey, "1");
                 setLater(true);
               }}
-              className="min-h-11 rounded-xl border border-line px-4 text-sm font-semibold text-muted"
+              className="min-h-11 rounded-xl border-[1.5px] border-votesub/60 px-3 text-sm font-semibold text-white"
             >
               Not yet
             </button>
           </div>
         )}
-        {isDemo && <p className="text-xs text-subtle">The demo goes back to Juz 29 about 10 minutes after it moves.</p>}
-        {errorLine}
+        {isDemo && <p className="text-[11px] leading-snug text-votesub">The demo goes back to Juz 29 about 10 minutes after it moves.</p>}
+        {error && <p role="alert" className="text-xs font-semibold text-white">{error}</p>}
+        </div>
       </section>
     );
   }
@@ -639,26 +651,33 @@ function HereNow({ people, juz }) {
     : `${names(others)} ${others.length > 1 ? "are" : "is"} here now`;
   const rest = reading.length && others.length ? `${names(others)} ${others.length > 1 ? "are" : "is"} here too` : null;
   return (
-    <section aria-label="Here now" className="mt-3 flex items-center gap-3 rounded-[18px] border border-line bg-card px-4 py-3">
-      {/* The same soft growing ring as on the dune track. */}
-      <span className="relative flex-shrink-0">
-        {reading.length > 0 && <span aria-hidden="true" className="presence absolute inset-0 rounded-full border-2 border-live" />}
-        <Avatar m={lead} size={36} className="relative border-[2.5px] border-live" />
-        {people.length > 1 && (
-          <span className="absolute -bottom-1 -right-1.5 flex h-4 min-w-4 items-center justify-center rounded-full border-[1.5px] border-card bg-live px-1 text-[9px] font-bold text-white">
-            +{people.length - 1}
+    <section aria-label="Here now" className="relative mt-3 min-h-[132px] overflow-hidden rounded-[20px] bg-here text-white">
+      <ReadingArt />
+      <div className="relative flex max-w-[180px] flex-col gap-1 p-4">
+        <span className="flex items-center gap-2">
+          {/* The same soft growing ring as on the dune track. */}
+          <span className="relative flex-shrink-0">
+            {reading.length > 0 && <span aria-hidden="true" className="presence absolute inset-0 rounded-full border-2 border-liveglow" />}
+            <Avatar m={lead} size={32} className="relative border-[2.5px] border-liveglow" />
+            {people.length > 1 && (
+              <span className="absolute -bottom-1 -right-1.5 flex h-4 min-w-4 items-center justify-center rounded-full border-[1.5px] border-here bg-white px-1 text-[9px] font-bold text-here">
+                +{people.length - 1}
+              </span>
+            )}
           </span>
+          <span className="text-xs text-heresub">Here now</span>
+        </span>
+        <span className="mt-1 text-[13px] leading-snug">{main}</span>
+        {rest && <span className="text-xs text-heresub">{rest}</span>}
+        {reading.length > 0 && (
+          <Link
+            href={`/read/juz/${juz}`}
+            className="tap mt-1.5 self-start rounded-full bg-white px-3 py-1.5 text-xs font-bold text-here"
+          >
+            Read along
+          </Link>
         )}
-      </span>
-      <span className="flex min-w-0 flex-1 flex-col">
-        <span className="text-[13px] leading-snug text-ink">{main}</span>
-        {rest && <span className="text-xs text-muted">{rest}</span>}
-      </span>
-      {reading.length > 0 && (
-        <Link href={`/read/juz/${juz}`} className="tap flex-shrink-0 text-xs font-bold text-teal">
-          Read along
-        </Link>
-      )}
+      </div>
     </section>
   );
 }
@@ -803,29 +822,30 @@ function Cheers({ cheers }) {
   const mine = cheers.filter((c) => c.to.isMe);
   const list = [...mine, ...cheers.filter((c) => !c.to.isMe)].slice(0, 4);
   return (
-    <section aria-label="Cheers" className="mt-3 flex flex-col gap-2.5 rounded-[18px] border border-line bg-card px-4 py-3">
-      <span className="flex items-baseline justify-between">
+    <section aria-label="Cheers" className="relative mt-3 overflow-hidden rounded-[20px] bg-cheers px-4 pb-4 pt-4 text-white">
+      <TeaArt />
+      <span className="relative flex flex-col">
         <span className="font-serif text-[17px]">Cheers</span>
-        {mine.length > 0 && <span className="text-xs font-semibold text-lapisink">{mine.length} for you</span>}
+        <span className="text-xs text-cheerssub">{mine.length > 0 ? `${mine.length} for you` : "Between friends"}</span>
       </span>
-      <ul className="flex flex-col gap-2.5">
+      <ul className="relative mt-11 flex flex-col gap-2.5">
         {list.map((c) => {
           const sent = c.from.isMe;
           const bubble = sent
-            ? "rounded-[14px_14px_4px_14px] bg-teal text-white"
+            ? "rounded-[14px_14px_4px_14px] bg-lapisink text-white"
             : c.to.isMe
-              ? "rounded-[14px_14px_14px_4px] bg-lapissoft text-lapisink"
-              : "rounded-[14px_14px_14px_4px] bg-chip text-body";
+              ? "rounded-[14px_14px_14px_4px] bg-white text-ink"
+              : "rounded-[14px_14px_14px_4px] bg-white/90 text-body";
           return (
             <li key={c.id} className={`flex items-end gap-2 ${sent ? "flex-row-reverse" : ""}`}>
               <Avatar m={c.from} size={26} />
               <span className={`min-w-0 max-w-[75%] px-3 py-1.5 text-[13px] leading-snug ${bubble}`}>
-                <span className={`block text-[11px] ${sent ? "text-tealline" : "opacity-80"}`}>
+                <span className={`block text-[11px] ${sent ? "text-cheerssub" : "text-lapisink"}`}>
                   {sent ? "You" : c.from.name} to {c.to.isMe ? "you" : c.to.name}
                 </span>
                 {c.text}
               </span>
-              <span className={`flex-shrink-0 pb-1 text-[11px] text-subtle ${sent ? "mr-auto" : "ml-auto"}`}>{shortAgo(c.created_at)}</span>
+              <span className={`flex-shrink-0 pb-1 text-[11px] text-cheerssub ${sent ? "mr-auto" : "ml-auto"}`}>{shortAgo(c.created_at)}</span>
             </li>
           );
         })}
@@ -859,14 +879,15 @@ function KhatmWheel({ filled, size = 104 }) {
           <path
             key={i}
             d={`M${pt(a0, R)} A${R} ${R} 0 0 1 ${pt(a1, R)} L${pt(a1, r)} A${r} ${r} 0 0 0 ${pt(a0, r)}Z`}
-            fill={i < filled ? "var(--gold)" : "var(--chip)"}
+            fill={i < filled ? "#FFE1A0" : "#A34E26"}
           />
         );
       })}
-      <text x={c} y={c + 2} textAnchor="middle" className="fill-ink font-serif" fontSize="24">
+      <circle cx={c} cy={c} r={r - 4} fill="#B65A2E" />
+      <text x={c} y={c + 2} textAnchor="middle" className="fill-white font-serif" fontSize="24">
         {filled}
       </text>
-      <text x={c} y={c + 18} textAnchor="middle" className="fill-muted" fontSize="11">
+      <text x={c} y={c + 18} textAnchor="middle" className="fill-khatmsub" fontSize="11">
         of 30 juz
       </text>
     </svg>
@@ -882,12 +903,15 @@ function Together({ juzRead, recent }) {
   return (
     <section
       aria-label={`Read together: ${juzRead} juz, ${toward} of 30 toward the ${khatms ? "next" : "first"} khatm`}
-      className="mt-3 flex items-center gap-4 rounded-[18px] border border-line bg-card px-4 py-3.5"
+      className="relative mt-3 flex min-h-[146px] items-start gap-4 overflow-hidden rounded-[20px] bg-khatm px-4 pb-10 pt-4 text-white"
     >
-      <KhatmWheel filled={toward} />
-      <div className="flex min-w-0 flex-col gap-0.5">
+      <KhatmArt />
+      <span className="relative">
+        <KhatmWheel filled={toward} />
+      </span>
+      <div className="relative flex min-w-0 max-w-[160px] flex-col gap-0.5 pt-2">
         <span className="font-serif text-[17px] leading-tight">Your circle&apos;s khatm</span>
-        <span className="text-xs text-muted">
+        <span className="text-xs text-khatmsub">
           {toward === 0
             ? "A full khatm, alhamdulillah. The next one starts now."
             : `${30 - toward} juz to go, together`}
@@ -896,11 +920,11 @@ function Together({ juzRead, recent }) {
         {recent?.length > 0 && (
           <ul className="mt-2 flex flex-col gap-1.5">
             {recent.slice(0, 2).map((f) => (
-              <li key={`${f.member.id}-${f.juz}`} className="flex items-center gap-1.5 text-xs">
-                <Avatar m={f.member} size={22} className="border-2 border-gold" />
+              <li key={`${f.member.id}-${f.juz}`} className="flex items-center gap-1.5 self-start rounded-2xl bg-moon py-1 pl-1 pr-2.5 text-xs leading-snug text-goldink">
+                <Avatar m={f.member} size={20} className="border-[1.5px] border-white" />
                 <span className="min-w-0">
                   <span className="font-semibold">{f.member.isMe ? "You" : f.member.name}</span> finished Juz {f.juz}
-                  <span className="text-muted"> · {ago(f.at)}</span>
+                  <span className="opacity-75"> · {ago(f.at)}</span>
                 </span>
               </li>
             ))}
