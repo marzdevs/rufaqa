@@ -226,3 +226,16 @@ a:active {
 /* A soft ring that grows and fades around a friend who is reading right now. */
 @keyframes presence { from { transform: scale(1); opacity: 0.7; } to { transform: scale(1.7); opacity: 0; } }
 .presence { animation: presence 2s ease-out infinite; }
+
+/* Computers (1024px and wider): the bottom bar becomes a side menu (BottomNav), pages with it sit to its right,
+   and simple pages keep a comfortable reading width. Pages built for two columns carry data-wide.
+   Phones are unchanged. */
+@media (min-width: 1024px) {
+  body:has(nav[aria-label="Main"]) .app-frame > main {
+    padding-left: 216px;
+    padding-bottom: 2.5rem;
+  }
+  body:has(nav[aria-label="Main"]) .app-frame > main:not([data-wide]) {
+    max-width: calc(216px + 720px);
+  }
+}

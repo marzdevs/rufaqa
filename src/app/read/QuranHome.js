@@ -40,8 +40,11 @@ export default function QuranHome({ index }) {
   };
 
   return (
-    <main className="flex flex-col pb-24">
+    <main data-wide className="flex flex-col pb-24">
       <BottomNav active="/read" />
+      {/* On a computer: your juz card stays on the left while the list scrolls on the right. */}
+      <div className="lg:grid lg:grid-cols-[340px_minmax(0,1fr)] lg:items-start lg:gap-6">
+      <div className="flex flex-col lg:sticky lg:top-8">
       <h1 className="font-serif text-[31px] leading-tight">The Quran</h1>
       <p className="mt-1 text-[13px] text-muted">Read any juz or surah, one ayah at a time, with translation and tafsir.</p>
 
@@ -81,7 +84,9 @@ export default function QuranHome({ index }) {
         </Link>
       )}
 
-      <div role="tablist" aria-label="Browse by" className="mt-5 flex gap-1.5 self-start rounded-full bg-chip p-1">
+      </div>
+      <div className="flex flex-col">
+      <div role="tablist" aria-label="Browse by" className="mt-5 lg:mt-0 flex gap-1.5 self-start rounded-full bg-chip p-1">
         {[["juz", "Juz"], ["surah", "Surah"]].map(([v, l]) => (
           <button
             key={v}
@@ -155,6 +160,8 @@ export default function QuranHome({ index }) {
         </>
       )}
       <p className="mt-3 text-center text-xs text-subtle">Text, translation and tafsir from the Quran Foundation API.</p>
+      </div>
+      </div>
     </main>
   );
 }

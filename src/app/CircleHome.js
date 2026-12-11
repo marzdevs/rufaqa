@@ -122,7 +122,7 @@ export default function CircleHome({ circleId, onLeave }) {
   const stillReading = friends.filter((m) => m.juz < juz || m.done < m.total).length;
 
   return (
-    <main className="flex flex-col pb-24">
+    <main data-wide className="flex flex-col pb-24">
       <BottomNav active="/" />
       <div className="flex items-center justify-between">
         <div className="flex min-w-0 items-center gap-2.5">
@@ -157,6 +157,9 @@ export default function CircleHome({ circleId, onLeave }) {
 
       <h1 className="mt-2.5 font-serif text-[31px] leading-tight">Today together</h1>
 
+      {/* On a computer: two columns. Left: today's juz, the vote, Here now, khatm. Right: everything social. */}
+      <div className="lg:grid lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:items-start lg:gap-5">
+      <div className="flex flex-col">
       {/* Today's juz as a path through the dunes, each friend's initial at their spot. The card is the arch
           itself: the details sit on the front dune, which follows the sky (sand by day, dusk-brown at night). */}
       <section data-sky={phase} className="mt-3 text-sceneink">
@@ -232,6 +235,8 @@ export default function CircleHome({ circleId, onLeave }) {
 
       <Together juzRead={data.juzRead} recent={data.recentFinishes} />
 
+      </div>
+      <div className="flex flex-col">
       <Cheers cheers={data.cheers} />
 
       {/* Circle talk: a peek at the newest reflection someone in the circle wrote (their own words). */}
@@ -437,6 +442,9 @@ export default function CircleHome({ circleId, onLeave }) {
           {hostNote}
         </p>
       )}
+
+      </div>
+      </div>
 
       {members.length === 1 && (
         <div className="mt-3 flex flex-col gap-2.5 rounded-[18px] border border-dashed border-teal/40 bg-tealsoft p-4">

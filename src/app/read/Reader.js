@@ -171,7 +171,7 @@ export default function Reader({ title, subtitle, place, juz = null, quarters = 
 
   if (reflecting) {
     return (
-      <main>
+      <main className="lg:mx-auto lg:w-full lg:max-w-[680px]">
         <ReflectPanel
           verse={verse}
           surahName={surahName}
@@ -191,7 +191,7 @@ export default function Reader({ title, subtitle, place, juz = null, quarters = 
   }
 
   return (
-    <main className="flex min-h-[calc(100dvh-48px)] flex-col">
+    <main className="flex min-h-[calc(100dvh-48px)] flex-col lg:mx-auto lg:w-full lg:max-w-[680px]">
       <div className="flex items-center justify-between">
         <Link
           href={tracked ? "/" : "/read"}
@@ -273,7 +273,7 @@ export default function Reader({ title, subtitle, place, juz = null, quarters = 
         </div>
         {/* The ayah sits in a soft arch, like a mihrab, on warm mushaf paper. */}
         <div className="rounded-b-2xl rounded-t-[70px] border border-paperline bg-paper px-3 pb-2 pt-8">
-        <p dir="rtl" lang="ar" className="font-arabic text-center text-[27px] leading-[1.9]">
+        <p dir="rtl" lang="ar" className="font-arabic text-center text-[27px] leading-[1.9] lg:text-[34px]">
           {tajweed && verse.tajweed?.length
             ? verse.tajweed.map(([text, rule], i) =>
                 rule && TAJWEED[rule] ? (
@@ -697,7 +697,7 @@ function FinishCard({ juz, verse, surahName, circleId }) {
 
   if (reflecting) {
     return (
-      <main>
+      <main className="lg:mx-auto lg:w-full lg:max-w-[680px]">
         <ReflectPanel
           verse={verse}
           surahName={surahName}
@@ -713,7 +713,7 @@ function FinishCard({ juz, verse, surahName, circleId }) {
   }
 
   return (
-    <main className="flex flex-col gap-3 py-2">
+    <main className="flex flex-col gap-3 py-2 lg:mx-auto lg:w-full lg:max-w-[680px]">
       {/* The moment: your part of the circle's khatm, just added (in white). */}
       <section className="relative overflow-hidden rounded-[22px] bg-khatm px-4 pb-14 pt-10 text-white">
         <FinishArt />

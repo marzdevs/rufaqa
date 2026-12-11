@@ -65,7 +65,7 @@ export default function Welcome({ onJoined }) {
   const demo = () => run(() => joinCircle(DEMO_CODE, name));
 
   return (
-    <main className="flex flex-col gap-6">
+    <main className="flex flex-col gap-6 lg:mx-auto lg:w-full lg:max-w-[460px]">
       <header className="flex flex-col gap-2 pt-2">
         <span className="text-sm text-muted">Read, understand and reflect together</span>
         <h1 className="font-serif text-[40px] leading-none">Rufaqa</h1>

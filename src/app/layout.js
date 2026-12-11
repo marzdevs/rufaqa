@@ -31,7 +31,7 @@ export default function RootLayout({ children }) {
       <body className="min-h-full bg-sand text-ink font-sans">
         <Presence />
         {/* Mobile-first: on a laptop the app sits in a centered phone-width column */}
-        <div className="mx-auto min-h-full w-full max-w-[430px] px-5 pb-6 pt-[max(1.5rem,env(safe-area-inset-top))]">{children}</div>
+        <div className="app-frame mx-auto min-h-full w-full max-w-[430px] px-5 pb-6 pt-[max(1.5rem,env(safe-area-inset-top))] lg:max-w-[1180px] lg:px-8 lg:pt-8">{children}</div>
       </body>
     </html>
   );
