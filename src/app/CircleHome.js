@@ -157,19 +157,20 @@ export default function CircleHome({ circleId, onLeave }) {
 
       <h1 className="mt-2.5 font-serif text-[31px] leading-tight">Today together</h1>
 
-      {/* Today's juz as a path through the dunes, each friend's initial at their spot. */}
-      <section className="mt-3 overflow-hidden rounded-[22px] border border-line bg-card">
+      {/* Today's juz as a path through the dunes, each friend's initial at their spot. The card is the arch
+          itself: the details sit on the front dune, which follows the sky (sand by day, dusk-brown at night). */}
+      <section data-sky={phase} className="mt-3 text-sceneink">
         <Track members={members} juz={juz} quarters={j.quarters} count={j.count} />
-        <div className="flex flex-col gap-3 px-4 pb-4 pt-2">
+        <div className="-mt-px flex flex-col gap-3 rounded-b-[22px] bg-dune3 px-4 pb-4 pt-1">
           <div className="flex flex-col gap-0.5">
-            <span className="text-xs text-muted">
+            <span className="text-xs text-scenesub">
               {GREETING[phase]}
               {readingNow.length > 0 && ` · ${names(readingNow)} ${readingNow.length === 1 ? "is" : "are"} reading now`}
             </span>
             <span className="font-serif text-[23px] leading-tight">
-              Juz {juz} <span className="font-sans text-[13px] font-normal text-muted">{juzLabel(index, juz)}</span>
+              Juz {juz} <span className="font-sans text-[13px] font-normal text-scenesub">{juzLabel(index, juz)}</span>
             </span>
-            <span className="text-xs text-muted">
+            <span className="text-xs text-scenesub">
               {myDone > 0 && myDone < j.count
                 ? `You're ${Math.round((myDone / j.count) * 100)}% through`
                 : myDone === 0
@@ -188,7 +189,7 @@ export default function CircleHome({ circleId, onLeave }) {
           ) : (
             // Finished the last juz: celebrate, then offer a next step (start again, cheer the others).
             <div className="flex flex-col gap-2.5">
-              <div className="rounded-xl bg-goldsoft px-3.5 py-3 text-goldink">
+              <div className="rounded-xl bg-card px-3.5 py-3 text-goldink">
                 <span className="block font-serif text-base">You finished Juz {juz}, alhamdulillah</span>
                 <span className="text-[13px]">
                   {stillReading > 0
@@ -206,7 +207,7 @@ export default function CircleHome({ circleId, onLeave }) {
                 {stillReading > 0 && (
                   <a
                     href="#everyone"
-                    className="flex min-h-[46px] items-center justify-center rounded-xl border border-lapisline bg-lapissoft px-4 text-[15px] font-bold text-lapisink"
+                    className="flex min-h-[46px] items-center justify-center rounded-xl bg-cheers px-4 text-[15px] font-bold text-white"
                   >
                     Cheer
                   </a>

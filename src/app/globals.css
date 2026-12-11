@@ -41,6 +41,7 @@
   --coral: #B4483A;
   /* The dune scene on Circle home and the welcome screen. */
   --sky: #D4E7F8; --moon: #FFE1A0; --dune1: #F3D5BA; --dune2: #EDC4A0; --dune3: #E3AE82; --palm: #5E8C7A;
+  --sceneink: #2E1B0C; --scenesub: #5C3B20; /* text on the front dune under the hero scene */
   --pattern: #B9D3EC;
   --stars: 0.85; --pole: var(--ink);
   /* Deep illustrated cards on Circle home (white text on each). */
@@ -100,6 +101,8 @@
   --color-dune1: var(--dune1);
   --color-dune2: var(--dune2);
   --color-dune3: var(--dune3);
+  --color-sceneink: var(--sceneink, var(--ink));
+  --color-scenesub: var(--scenesub, var(--muted));
   --color-palm: var(--palm);
   --color-pattern: var(--pattern);
   --color-vote: var(--vote, #1F5F8B);
@@ -206,10 +209,10 @@ a:active {
   --sky: #E7E3F1; --moon: #F6D2B6; --dune1: #EFD3C3; --dune2: #E6BFA9; --dune3: #D9A88E; --palm: #5E8579; --stars: 0.9;
 }
 [data-theme="dawn"] [data-sky="evening"] {
-  --sky: #F6D9C6; --moon: #EFA06A; --dune1: #EBC2A2; --dune2: #DFA883; --dune3: #CD8D69; --palm: #5A7A68; --stars: 0;
+  --sky: #F6D9C6; --moon: #EFA06A; --dune1: #EBC2A2; --dune2: #DFA883; --dune3: #CD8D69; --palm: #5A7A68; --stars: 0; --scenesub: #4A2E18;
 }
 [data-theme="dawn"] [data-sky="night"] {
-  --sky: #253A5E; --moon: #FFE1A0; --dune1: #7E6F69; --dune2: #6A5C58; --dune3: #574B48; --palm: #3F6458; --stars: 1; --pole: #E6ECF5;
+  --sky: #253A5E; --moon: #FFE1A0; --dune1: #7E6F69; --dune2: #6A5C58; --dune3: #574B48; --palm: #3F6458; --stars: 1; --pole: #E6ECF5; --sceneink: #FFFFFF; --scenesub: #E6DAD3;
 }
 [data-theme="dawn"] [data-sky="day"] { --stars: 0.7; }
 
