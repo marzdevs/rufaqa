@@ -23,6 +23,7 @@ The demo circle ("Sisters' circle") reads Juz 29 and is seeded with four simulat
 Also included:
 
 - **Sign in with Quran.com (Quran ID).** Optional, on your profile. Once connected, each ayah you read in Rufaqa moves your Quran.com reading session ("Continue reading" picks up where you stopped here) and is added to that day's Quran.com activity, which counts toward your Quran.com streak. Your profile shows "Connected as …" with your current Quran.com streak, and one tap disconnects. Rufaqa works the same without it.
+- **Circle points.** A friendly board inside your own circle only, for this week (from Sunday) and all time: 10 points per day read, 50 per juz finished, 5 per reflection shared (up to 3 a day) and 2 per Benefited from a friend. No points per ayah. Tap a name to see how they earned theirs.
 - **Read together, and a moment for each juz.** Circle home counts every juz the circle has finished ("Together you've read 47 juz", 30 = one khatm) and shows who finished a juz in the last day. Finishing a juz opens a calm "Masha'Allah" card with the last ayah you read (from the API, with citation), Continue to the next juz, and Share.
 - **Your color.** When you join, you pick one of 16 colors (8 light, 8 deep). Each color belongs to one person per circle; if yours is taken you get its other shade. With your name it's how your circle sees you: on the track, avatars, reflections and the calendar. Change it any time under Settings on your profile (tap your avatar at the top of Circle home).
 - **Reading calendar.** Circle home shows "This week": the last 7 days with a dot in each companion's color who read; tap a day for the full month. A month view of the circle: each day shows who read and, when you tap it, how many ayat and from where to where. Listed A to Z, with no totals race.
@@ -36,7 +37,7 @@ Also included:
 - **Me (private).** Days read over the last 30 days, reflections shared, tafsir passages read, prayers and tahajjud.
 - **Iftar to suhoor (private).** Water glasses, meal habits and a morning check-in, with a simple insight based only on the days you recorded. Habits only: no calories, no weight.
 
-What Rufaqa deliberately does **not** do: no global leaderboards, no points, ranks or streak pressure inside Rufaqa (just a quiet "First to finish" mark within your own circle), no live audio or video, and no AI answers about verses. Prayers, tahajjud, du'a and meals are never shown to the circle.
+What Rufaqa deliberately does **not** do: no global leaderboards or rankings across circles, no points per ayah (reading fast never beats reading steadily), no live audio or video, and no AI answers about verses. Prayers, tahajjud, du'a and meals are never shown to the circle.
 
 ## How it uses the Quran Foundation API
 
@@ -116,6 +117,7 @@ scripts/seed-demo.mjs       Creates the demo circle
    8. `supabase/11_reading_days.sql`
    9. `supabase/12_member_colors.sql`
    10. `supabase/13_unique_colors.sql`
+   11. `supabase/14_circle_points.sql`
 4. In Supabase, turn on **Authentication → Sign In / Providers → Allow anonymous sign-ins**.
 5. Copy `.env.example` to `.env.local` and fill in:
    - `QF_CLIENT_ID`, `QF_CLIENT_SECRET`, `QF_ENV=production` (server only)
