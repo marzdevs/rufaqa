@@ -8,7 +8,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { finishJuz, getCurrentCircleId, loadCircle, loadReflections, logReading, saveProgress } from "@/lib/circle";
+import { cheersFor, finishJuz, getCurrentCircleId, loadCircle, loadReflections, logReading, saveProgress, sendCheer } from "@/lib/circle";
+import { FinishArt, KhatmWheel } from "../CardArt";
 import ReflectionCard from "../ReflectionCard";
 import ReflectPanel from "./ReflectPanel";
 import RubMark from "../RubMark";
@@ -166,7 +167,7 @@ export default function Reader({ title, subtitle, place, juz = null, quarters = 
   const tafsir = tafsirs[verse.key];
   const here = reflections.filter((r) => r.verse_key === verse.key);
 
-  if (finished) return <FinishCard {...finished} />;
+  if (finished) return <FinishCard {...finished} circleId={circleId} />;
 
   if (reflecting) {
     return (
@@ -648,48 +649,141 @@ function CommunityReflections({ data, verseKey }) {
   );
 }
 
-function FinishCard({ juz, verse, surahName }) {
-  const [shared, setShared] = useState(null);
+function FinishCard({ juz, verse, surahName, circleId }) {
+  const [circle, setCircle] = useState(null); // fresh circle data, after this finish was saved
+  const [reflecting, setReflecting] = useState(false);
+  const [note, setNote] = useState(null);
+  const [sharing, setSharing] = useState(false);
+  const [cheered, setCheered] = useState({}); // friend id -> "sent" | "already"
   const last = juz === 30;
 
-  async function share() {
-    const text = last
+  useEffect(() => {
+    loadCircle(circleId).then(setCircle).catch(() => {});
+  }, [circleId]);
+
+  const juzRead = circle?.juzRead ?? 0;
+  const toward = juzRead ? juzRead % 30 || 30 : 0;
+  const behind = (circle?.members ?? []).filter((m) => !m.isMe && (m.juz < juz || (m.juz === juz && m.done < m.total)));
+
+  // Two ways to share: with the circle's invite link (friends can join and read along),
+  // or just the news, with no link.
+  async function share(withInvite) {
+    const news = last
       ? "I finished the last juz of the Quran with my circle on Rufaqa."
       : `I finished Juz ${juz} of the Quran with my circle on Rufaqa.`;
-    const url = window.location.origin;
+    const text = withInvite ? `${news} Read along with us:` : news;
+    const url = withInvite && circle ? `${window.location.origin}/?join=${circle.circle.invite_code}` : undefined;
     try {
-      if (navigator.share) await navigator.share({ title: "Rufaqa", text, url });
+      if (navigator.share) await navigator.share(url ? { title: "Rufaqa", text, url } : { title: "Rufaqa", text });
       else {
-        await navigator.clipboard.writeText(`${text} ${url}`);
-        setShared("Copied. Paste it anywhere to share.");
+        await navigator.clipboard.writeText(url ? `${text} ${url}` : text);
+        setNote("Copied. Paste it anywhere to share.");
       }
+      setSharing(false);
     } catch {
       // Closing the share sheet is fine: nothing to do.
     }
   }
 
-  return (
-    <main className="flex min-h-[85vh] flex-col justify-center gap-5 py-6">
-      <div className="flex flex-col items-center gap-1.5 text-center">
-        <span className="text-sm font-semibold text-goldink">Masha&apos;Allah</span>
-        <h1 className="font-serif text-[31px] leading-tight">
-          {last ? "You finished Juz 30, the last juz" : `You finished Juz ${juz}`}
-        </h1>
-        <span className="text-sm text-muted">Your circle can see it on Circle home.</span>
-      </div>
+  async function cheer(m) {
+    const kind = cheersFor(m).find((c) => c.kind === "keep" || c.kind === "start").kind;
+    try {
+      await sendCheer(circleId, m.id, kind, todayKey());
+      setCheered((c) => ({ ...c, [m.id]: "sent" }));
+    } catch {
+      setCheered((c) => ({ ...c, [m.id]: "already" })); // one cheer of each kind per friend per day
+    }
+  }
 
-      <div className="rounded-[22px] border-[1.5px] border-gold p-1">
-        <section className="flex flex-col gap-3 rounded-[18px] bg-card px-[18px] py-4">
-          <span className="text-xs text-subtle">The last ayah you read</span>
-          <p dir="rtl" lang="ar" className="font-arabic text-right text-[25px] leading-[1.9]">
+  if (reflecting) {
+    return (
+      <main>
+        <ReflectPanel
+          verse={verse}
+          surahName={surahName}
+          circleId={circleId}
+          onCancel={() => setReflecting(false)}
+          onDone={(visibility) => {
+            setReflecting(false);
+            setNote(visibility === "circle" ? "Shared with your circle." : "Saved to your private journal.");
+          }}
+        />
+      </main>
+    );
+  }
+
+  return (
+    <main className="flex flex-col gap-3 py-2">
+      {/* The moment: your part of the circle's khatm, just added (in white). */}
+      <section className="relative overflow-hidden rounded-[22px] bg-khatm px-4 pb-14 pt-10 text-white">
+        <FinishArt />
+        <div className="relative flex items-center gap-3.5">
+          <KhatmWheel filled={toward} fresh={juzRead ? toward - 1 : -1} size={96} />
+          <div className="flex min-w-0 flex-col gap-0.5">
+            <span className="text-xs text-khatmsub">Masha&apos;Allah</span>
+            <h1 className="font-serif text-[23px] leading-tight">
+              {last ? "You finished Juz 30, the last juz" : `You finished Juz ${juz}`}
+            </h1>
+            <span className="text-xs text-khatmsub">
+              {circle ? `Your circle has read ${juzRead} of 30 juz together` : "Your circle can see it on Circle home"}
+            </span>
+          </div>
+        </div>
+      </section>
+
+      {/* The last ayah, exactly as the Quran Foundation API gave it, and a prompt to reflect on the juz. */}
+      <section className="flex flex-col gap-2.5 rounded-[20px] border border-line bg-card p-4">
+        <span className="text-xs text-subtle">The last ayah you read</span>
+        <div className="rounded-b-2xl rounded-t-[60px] border border-paperline bg-paper px-3 pb-2 pt-6">
+          <p dir="rtl" lang="ar" className="font-arabic text-center text-[24px] leading-[1.9]">
             {verse.arabic}
           </p>
-          <p className="text-[15px] leading-relaxed text-body">{verse.translation}</p>
-          <span className="text-xs text-subtle">
-            {surahName} {verse.key} · {verse.translationName}
-          </span>
+        </div>
+        <p className="text-[15px] leading-relaxed text-body">{verse.translation}</p>
+        <span className="text-xs text-subtle">
+          {surahName} {verse.key} · {verse.translationName}
+        </span>
+        <div className="flex items-center justify-between gap-2.5 rounded-2xl bg-lapissoft py-1.5 pl-3 pr-1.5">
+          <span className="text-xs font-semibold text-lapisink">What stayed with you from this juz?</span>
+          <button onClick={() => setReflecting(true)} className="min-h-11 flex-shrink-0 rounded-xl bg-lapis px-4 text-[13px] font-bold text-white">
+            Reflect
+          </button>
+        </div>
+      </section>
+
+      {/* Friends still reading: cheer them on before you go. */}
+      {behind.length > 0 && (
+        <section className="flex flex-col rounded-[20px] bg-everyone px-4 pb-2 pt-3.5 text-everyoneink">
+          <span className="font-serif text-[16px]">Still reading</span>
+          <span className="text-xs text-everyonesub">Send them a cheer before you go on</span>
+          <ul className="mt-1 flex flex-col">
+            {behind.slice(0, 4).map((m) => (
+              <li key={m.id} className="flex min-h-12 items-center gap-2.5 border-b border-everyoneline last:border-b-0">
+                <span
+                  aria-hidden="true"
+                  className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full border-2 border-white text-[11px] font-bold text-ink"
+                  style={{ background: m.color }}
+                >
+                  {m.initial}
+                </span>
+                <span className="min-w-0 flex-grow truncate text-[13px]">
+                  <span className="font-semibold">{m.name}</span>{" "}
+                  <span className="text-everyonesub">
+                    {m.juz < juz ? `on Juz ${m.juz}` : m.verseKey ? `at ${m.verseKey}` : "not started"}
+                  </span>
+                </span>
+                {cheered[m.id] ? (
+                  <span className="text-[11px] font-semibold text-everyonesub">{cheered[m.id] === "sent" ? "Cheer sent" : "Sent today"}</span>
+                ) : (
+                  <button onClick={() => cheer(m)} className="tap min-h-7 rounded-full bg-cheers px-3 text-[11px] font-bold text-white">
+                    Cheer
+                  </button>
+                )}
+              </li>
+            ))}
+          </ul>
         </section>
-      </div>
+      )}
 
       <div className="flex flex-col gap-2.5">
         {last ? (
@@ -705,7 +799,11 @@ function FinishCard({ juz, verse, surahName }) {
           </Link>
         )}
         <div className={`grid gap-2.5 ${last ? "grid-cols-1" : "grid-cols-2"}`}>
-          <button onClick={share} className="min-h-12 rounded-xl border border-line bg-card text-sm font-bold text-teal">
+          <button
+            onClick={() => setSharing(!sharing)}
+            aria-expanded={sharing}
+            className="min-h-12 rounded-xl border border-line bg-card text-sm font-bold text-teal"
+          >
             Share
           </button>
           {!last && (
@@ -714,7 +812,19 @@ function FinishCard({ juz, verse, surahName }) {
             </Link>
           )}
         </div>
-        {shared && <p role="status" className="text-center text-xs text-body">{shared}</p>}
+        {sharing && (
+          <div className="flex flex-col gap-2 rounded-[18px] border border-line bg-card p-3">
+            <button onClick={() => share(true)} disabled={!circle} className="flex min-h-12 flex-col items-start justify-center rounded-xl bg-tealsoft px-3.5 py-2 text-left disabled:opacity-60">
+              <span className="text-sm font-bold text-teal">Invite friends to read along</span>
+              <span className="text-xs text-muted">Includes your circle&apos;s join link{circle ? ` (code ${circle.circle.invite_code})` : ""}</span>
+            </button>
+            <button onClick={() => share(false)} className="flex min-h-12 flex-col items-start justify-center rounded-xl bg-chip px-3.5 py-2 text-left">
+              <span className="text-sm font-bold text-ink">Just share the news</span>
+              <span className="text-xs text-muted">Only that you finished, no link to join</span>
+            </button>
+          </div>
+        )}
+        {note && <p role="status" className="text-center text-xs font-semibold text-teal">{note}</p>}
       </div>
     </main>
   );

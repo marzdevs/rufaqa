@@ -7,7 +7,7 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import BottomNav from "./BottomNav";
 import DuneScene, { pathPoint, useDayPhase } from "./DuneScene";
-import { EveryoneArt, KhatmArt, PointsArt, ReadingArt, TeaArt, VoteDunes, VoteSign, WindowArt } from "./CardArt";
+import { EveryoneArt, KhatmArt, KhatmWheel, PointsArt, ReadingArt, TeaArt, VoteDunes, VoteSign, WindowArt } from "./CardArt";
 import WeekStrip from "./WeekStrip";
 import {
   CIRCLE_GONE,
@@ -879,36 +879,6 @@ function shortAgo(at) {
   return `${Math.round(min / 1440)}d`;
 }
 
-// The khatm wheel: 30 segments, one per juz, filled in apricot as the circle finishes them.
-function KhatmWheel({ filled, size = 104 }) {
-  const c = size / 2;
-  const R = c - 4;
-  const r = R - 8;
-  const gap = 0.035;
-  const pt = (a, rad) => `${c + rad * Math.cos(a)} ${c + rad * Math.sin(a)}`;
-  return (
-    <svg aria-hidden="true" width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="flex-shrink-0">
-      {Array.from({ length: 30 }, (_, i) => {
-        const a0 = (i / 30) * 2 * Math.PI - Math.PI / 2 + gap;
-        const a1 = ((i + 1) / 30) * 2 * Math.PI - Math.PI / 2 - gap;
-        return (
-          <path
-            key={i}
-            d={`M${pt(a0, R)} A${R} ${R} 0 0 1 ${pt(a1, R)} L${pt(a1, r)} A${r} ${r} 0 0 0 ${pt(a0, r)}Z`}
-            fill={i < filled ? "#FFE1A0" : "#A34E26"}
-          />
-        );
-      })}
-      <circle cx={c} cy={c} r={r - 4} fill="#B65A2E" />
-      <text x={c} y={c + 2} textAnchor="middle" className="fill-white font-serif" fontSize="24">
-        {filled}
-      </text>
-      <text x={c} y={c + 18} textAnchor="middle" className="fill-khatmsub" fontSize="11">
-        of 30 juz
-      </text>
-    </svg>
-  );
-}
 
 // The circle's shared count: every juz anyone has finished, 30 juz = one khatm. Plus who finished a juz
 // in the last 24 hours, so the circle can congratulate them.

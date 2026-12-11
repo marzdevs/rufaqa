@@ -218,3 +218,60 @@ export function EveryoneArt() {
     </>
   );
 }
+
+// The khatm wheel: 30 segments, one per juz, filled in apricot as the circle finishes them.
+// fresh: the segment just added (on the finish screen), in white.
+export function KhatmWheel({ filled, size = 104, fresh = -1 }) {
+  const c = size / 2;
+  const R = c - 4;
+  const r = R - 8;
+  const gap = 0.035;
+  const pt = (a, rad) => `${c + rad * Math.cos(a)} ${c + rad * Math.sin(a)}`;
+  return (
+    <svg aria-hidden="true" width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="flex-shrink-0">
+      {Array.from({ length: 30 }, (_, i) => {
+        const a0 = (i / 30) * 2 * Math.PI - Math.PI / 2 + gap;
+        const a1 = ((i + 1) / 30) * 2 * Math.PI - Math.PI / 2 - gap;
+        return (
+          <path
+            key={i}
+            d={`M${pt(a0, R)} A${R} ${R} 0 0 1 ${pt(a1, R)} L${pt(a1, r)} A${r} ${r} 0 0 0 ${pt(a0, r)}Z`}
+            fill={i === fresh ? "#FFFFFF" : i < filled ? "#FFE1A0" : "#A34E26"}
+          />
+        );
+      })}
+      <circle cx={c} cy={c} r={r - 4} fill="#B65A2E" />
+      <text x={c} y={c + 2} textAnchor="middle" className="fill-white font-serif" fontSize="24">
+        {filled}
+      </text>
+      <text x={c} y={c + 18} textAnchor="middle" className="fill-khatmsub" fontSize="11">
+        of 30 juz
+      </text>
+    </svg>
+  );
+}
+
+// Finish screen: a string of glowing lanterns across the top and dunes along the bottom, in khatm terracotta.
+export function FinishArt() {
+  return (
+    <>
+      <svg aria-hidden="true" className="pointer-events-none absolute left-0 top-0 block h-[40px] w-full" viewBox="0 0 316 40" preserveAspectRatio="none">
+        <path d="M0 4 Q80 26 160 14 T316 8" fill="none" stroke="#FBE0CC" strokeOpacity="0.6" strokeWidth="1.2" />
+      </svg>
+      <svg aria-hidden="true" className="pointer-events-none absolute left-0 top-0 block w-full" height="40" viewBox="0 0 316 40" preserveAspectRatio="xMidYMin meet">
+        {[[60, 15], [150, 13], [250, 9]].map(([x, y]) => (
+          <g key={x}>
+            <line x1={x + 4.5} y1={y - 4} x2={x + 4.5} y2={y} stroke="#FBE0CC" strokeOpacity="0.6" strokeWidth="1" />
+            <path d={`M${x} ${y + 2} h9 l-1.5 -2 h-6z`} fill="#E8B04A" />
+            <rect x={x} y={y + 2} width="9" height="12" rx="3" fill="#FFE1A0" />
+            <path d={`M${x + 3} ${y + 14} h3 l-1.5 3z`} fill="#E8B04A" />
+          </g>
+        ))}
+      </svg>
+      <svg aria-hidden="true" className={`${art} h-[70px] w-full`} viewBox="0 0 316 70" preserveAspectRatio="none">
+        <path d="M0 40 Q90 18 170 34 T316 26 V70 H0Z" fill="#B65A2E" />
+        <path d="M0 56 Q120 40 220 52 T316 48 V70 H0Z" fill="#A34E26" />
+      </svg>
+    </>
+  );
+}
