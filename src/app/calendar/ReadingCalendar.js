@@ -8,8 +8,10 @@ import Link from "next/link";
 import BottomNav from "../BottomNav";
 import { getCurrentCircleId, loadCircle, loadReadingDays } from "@/lib/circle";
 import { todayKey } from "@/lib/private";
+import { useT } from "@/lib/lang";
 
-const WEEKDAYS = ["S", "M", "T", "W", "T", "F", "S"];
+// Weekday headers, Sunday first, in the reader's language (Jan 4, 2026 was a Sunday).
+const weekdays = (ar) => Array.from({ length: 7 }, (_, i) => new Date(2026, 0, 4 + i).toLocaleDateString(ar ? "ar" : "en", { weekday: ar ? "short" : "narrow" }));
 const pad = (n) => String(n).padStart(2, "0");
 const dayKey = (y, m, d) => `${y}-${pad(m + 1)}-${pad(d)}`; // m is 0-11
 
@@ -21,6 +23,7 @@ export default function ReadingCalendar() {
   const [circle, setCircle] = useState(null); // { name, members }
   const [days, setDays] = useState(null);
   const [error, setError] = useState(null);
+  const { t, ar } = useT();
 
   // Dates and the current circle are only known in the browser.
   useEffect(() => {
@@ -74,7 +77,7 @@ export default function ReadingCalendar() {
   if (circleId === null) {
     return (
       <p className="text-sm text-muted">
-        Join a circle first. <Link href="/" className="font-bold text-teal">Go to start</Link>
+        {t("Join a circle first.")} <Link href="/" className="font-bold text-teal">{t("Go to start")}</Link>
       </p>
     );
   }
@@ -93,62 +96,62 @@ export default function ReadingCalendar() {
       <BottomNav active="/" />
       <Link
         href="/"
-        aria-label="Back to circle"
+        aria-label={t("Back to circle")}
         className="flex h-11 w-11 items-center justify-center rounded-full border border-line bg-card text-teal"
       >
-        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+        <svg aria-hidden="true" className="flip-rtl" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
           <path d="M15 18l-6-6 6-6" />
         </svg>
       </Link>
       <div className="mt-3 flex flex-col gap-0.5">
         <span className="text-[13px] text-muted">{circle ? circle.name : " "}</span>
-        <h1 className="font-serif text-[31px] leading-tight">Reading calendar</h1>
+        <h1 className="font-serif text-[31px] leading-tight">{t("Reading calendar")}</h1>
       </div>
 
-      {error && <p className="mt-3 text-sm text-coral">{error}</p>}
+      {error && <p className="mt-3 text-sm text-coral">{t(error)}</p>}
 
       <section className="mt-4 rounded-[20px] border border-line bg-card p-3.5">
         <div className="flex items-center justify-between">
-          <button onClick={() => step(-1)} aria-label="Previous month" className="tap flex h-10 w-10 items-center justify-center rounded-xl text-teal" disabled={!month}>
-            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M15 18l-6-6 6-6" /></svg>
+          <button onClick={() => step(-1)} aria-label={t("Previous month")} className="tap flex h-10 w-10 items-center justify-center rounded-xl text-teal" disabled={!month}>
+            <svg aria-hidden="true" className="flip-rtl" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M15 18l-6-6 6-6" /></svg>
           </button>
           <span className="font-serif text-lg">
-            {month ? new Date(month.y, month.m, 1).toLocaleDateString(undefined, { month: "long", year: "numeric" }) : " "}
+            {month ? new Date(month.y, month.m, 1).toLocaleDateString(ar ? "ar" : undefined, { month: "long", year: "numeric" }) : " "}
           </span>
           <button
             onClick={() => step(1)}
-            aria-label="Next month"
+            aria-label={t("Next month")}
             disabled={!month || isThisMonth}
             className="tap flex h-10 w-10 items-center justify-center rounded-xl text-teal disabled:opacity-30"
           >
-            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 18l6-6-6-6" /></svg>
+            <svg aria-hidden="true" className="flip-rtl" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 18l6-6-6-6" /></svg>
           </button>
         </div>
 
         <div className="mt-2 grid grid-cols-7 gap-1 text-center">
-          {WEEKDAYS.map((w, i) => (
+          {weekdays(ar).map((w, i) => (
             <span key={i} aria-hidden="true" className="pb-1 text-[11px] font-semibold text-subtle">
               {w}
             </span>
           ))}
-          {month && <MonthCells month={month} today={today} selected={selected} onSelect={setSelected} byDay={byDay} />}
+          {month && <MonthCells month={month} today={today} selected={selected} onSelect={setSelected} byDay={byDay} t={t} />}
         </div>
       </section>
 
       {month && (
         <p className="mt-2 text-center text-xs text-muted">
           {daysRead === 0
-            ? "No reading logged this month yet."
-            : `The circle read together on ${daysRead} ${daysRead === 1 ? "day" : "days"} this month.`}
+            ? t("No reading logged this month yet.")
+            : t(daysRead === 1 ? "The circle read together on 1 day this month." : "The circle read together on {n} days this month.", { n: daysRead })}
         </p>
       )}
 
-      {selected && <DayDetail day={selected} today={today} rows={byDay[selected] ?? []} loading={!days || !circle} />}
+      {selected && <DayDetail day={selected} today={today} rows={byDay[selected] ?? []} loading={!days || !circle} t={t} ar={ar} />}
     </main>
   );
 }
 
-function MonthCells({ month, today, selected, onSelect, byDay }) {
+function MonthCells({ month, today, selected, onSelect, byDay, t }) {
   const firstWeekday = new Date(month.y, month.m, 1).getDay();
   const count = new Date(month.y, month.m + 1, 0).getDate();
   const cells = [];
@@ -164,7 +167,7 @@ function MonthCells({ month, today, selected, onSelect, byDay }) {
         onClick={() => onSelect(key)}
         disabled={future}
         aria-pressed={isSel}
-        aria-label={`${key}: ${rows.length ? rows.map((r) => r.member.name).join(", ") + " read" : "no reading"}`}
+        aria-label={`${key}: ${rows.length ? t("{names} read", { names: rows.map((r) => r.member.name).join(t(", ")) }) : t("no reading")}`}
         className={`flex min-h-[52px] flex-col items-center gap-1 rounded-xl border pt-1.5 text-xs disabled:opacity-35 ${
           isSel ? "border-teal bg-tealsoft" : rows.length ? "border-transparent bg-goldsoft" : "border-transparent"
         }`}
@@ -185,10 +188,10 @@ function MonthCells({ month, today, selected, onSelect, byDay }) {
 // Each companion's own color, in its strong shade so tiny dots stay readable.
 const dotColor = (member) => member.dot ?? "var(--muted)";
 
-function DayDetail({ day, today, rows, loading }) {
+function DayDetail({ day, today, rows, loading, t, ar }) {
   const [y, m, d] = day.split("-").map(Number);
   const label =
-    day === today ? "Today" : new Date(y, m - 1, d).toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" });
+    day === today ? t("Today") : new Date(y, m - 1, d).toLocaleDateString(ar ? "ar" : undefined, { weekday: "long", month: "long", day: "numeric" });
   return (
     <section className="mt-4 flex flex-col gap-2">
       <h2 className="font-serif text-[17px] font-semibold">{label}</h2>
@@ -196,7 +199,7 @@ function DayDetail({ day, today, rows, loading }) {
         <div className="h-16 animate-pulse rounded-[18px] bg-chip" />
       ) : rows.length === 0 ? (
         <p className="rounded-[18px] border border-dashed border-line px-4 py-4 text-center text-sm text-muted">
-          {day === today ? "Nobody has read yet today. Be the first to open the reader." : "No reading logged on this day."}
+          {day === today ? t("Nobody has read yet today. Be the first to open the reader.") : t("No reading logged on this day.")}
         </p>
       ) : (
         <ul className="flex flex-col rounded-[18px] border border-line bg-card px-3.5 py-1">
@@ -212,14 +215,14 @@ function DayDetail({ day, today, rows, loading }) {
               <span className="flex flex-grow flex-col gap-0.5">
                 <span className="text-sm font-semibold">
                   {r.member.name}
-                  {r.member.isMe && " (you)"}
+                  {r.member.isMe && ` ${t("(you)")}`}
                 </span>
                 <span className="text-xs text-muted">
-                  {r.first_key === r.last_key ? r.first_key : `${r.first_key} to ${r.last_key}`}
+                  {r.first_key === r.last_key ? r.first_key : t("{from} to {to}", { from: r.first_key, to: r.last_key })}
                 </span>
               </span>
               <span className="whitespace-nowrap rounded-full bg-goldsoft px-2 py-0.5 text-[11px] font-bold text-goldink">
-                {r.ayat} {r.ayat === 1 ? "ayah" : "ayat"}
+                {t(r.ayat === 1 ? "1 ayah" : "{n} ayat", { n: r.ayat })}
               </span>
             </li>
           ))}

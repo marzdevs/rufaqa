@@ -4,10 +4,12 @@
 // both read and save the same "water" count for today.
 
 import { GLASSES } from "@/lib/day";
+import { useT } from "@/lib/lang";
 
 const GLASS = "polygon(0 0, 100% 0, 86% 100%, 14% 100%)"; // a glass, wider at the top
 
 export default function WaterGlasses({ water, onChange }) {
+  const { t } = useT();
   return (
     <div className="grid grid-cols-8 gap-1.5">
       {Array.from({ length: GLASSES }, (_, i) => {
@@ -17,7 +19,7 @@ export default function WaterGlasses({ water, onChange }) {
             key={i}
             // Tap glass 3 to have 3. Tap the last full one again to take it back.
             onClick={() => onChange(water === i + 1 ? i : i + 1)}
-            aria-label={`${i + 1} ${i ? "glasses" : "glass"}`}
+            aria-label={t(i ? "{n} glasses" : "1 glass", { n: i + 1 })}
             aria-pressed={full}
             className="flex h-12 items-stretch justify-center"
           >

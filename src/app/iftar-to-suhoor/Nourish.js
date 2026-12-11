@@ -10,47 +10,49 @@ import { DAY_PREFIX, GLASSES, MEALS, emptyDay } from "@/lib/day";
 import WaterGlasses from "../WaterGlasses";
 import BottomNav from "../BottomNav";
 import PrivateNote from "../my-day/PrivateNote";
+import { useT } from "@/lib/lang";
 
 const FEELINGS = ["Tired", "Okay", "Energized"];
 
 export default function Nourish() {
   const today = useToday();
   const [day, setDay, loaded] = useStored(today && DAY_PREFIX + today, emptyDay());
-  const insight = useMemo(() => (loaded ? morningInsight() : null), [loaded, day.morning]); // eslint-disable-line react-hooks/exhaustive-deps
+  const { t } = useT();
+  const insight = useMemo(() => (loaded ? morningInsight(t) : null), [loaded, day.morning, t]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <main className="flex flex-col pb-24">
       <BottomNav active="/my-day" />
       <Link href="/my-day" className="mb-3 self-start text-[13px] font-semibold text-teal">
-        ‹ My day
+        <span className="flip-rtl inline-block">‹</span> {t("My day")}
       </Link>
       <div className="flex flex-col gap-0.5">
-        <span className="text-[13px] text-muted">Tonight · Maghrib to Fajr</span>
-        <h1 className="font-serif text-[31px] leading-tight">Iftar to suhoor</h1>
+        <span className="text-[13px] text-muted">{t("Tonight · Maghrib to Fajr")}</span>
+        <h1 className="font-serif text-[31px] leading-tight">{t("Iftar to suhoor")}</h1>
       </div>
-      <PrivateNote>Private. Feel good for tomorrow&apos;s fast.</PrivateNote>
+      <PrivateNote>{t("Private. Feel good for tomorrow's fast.")}</PrivateNote>
 
       <section className="mt-3.5 flex flex-col gap-3 rounded-[18px] border border-line bg-card p-4">
         <div className="flex items-baseline justify-between">
-          <span className="text-[15px] font-bold">Water</span>
+          <span className="text-[15px] font-bold">{t("Water")}</span>
           <span className="text-[13px] text-muted">
-            {day.water} of {GLASSES} glasses
+            {t("{n} of {total} glasses", { n: day.water, total: GLASSES })}
           </span>
         </div>
         <WaterGlasses water={day.water} onChange={(water) => setDay({ ...day, water })} />
         <div className="flex items-center justify-between gap-2.5">
-          <span className="text-xs text-muted">Tap a glass to set the count</span>
+          <span className="text-xs text-muted">{t("Tap a glass to set the count")}</span>
           <button
             onClick={() => setDay({ ...day, water: Math.min(GLASSES, day.water + 1) })}
             disabled={day.water >= GLASSES}
             className="min-h-10 rounded-xl bg-[#2F7FA3] px-3.5 text-[13px] font-bold text-white disabled:opacity-50"
           >
-            Add a glass
+            {t("Add a glass")}
           </button>
         </div>
       </section>
 
-      <span className="mt-4 font-serif text-[17px] font-semibold text-ink">Tonight&apos;s meals</span>
+      <span className="mt-4 font-serif text-[17px] font-semibold text-ink">{t("Tonight's meals")}</span>
       <div className="mt-2 flex flex-col rounded-[18px] border border-line bg-card px-3.5 py-1">
         {MEALS.map((m) => (
           <label key={m.id} className="flex min-h-[50px] cursor-pointer items-center gap-3 border-b border-chip py-1.5 last:border-b-0">
@@ -61,14 +63,14 @@ export default function Nourish() {
               className="m-0 h-5 w-5 accent-teal"
             />
             <span className="flex flex-col gap-px">
-              <span className="text-sm font-semibold">{m.title}</span>
-              <span className="text-xs text-muted">{m.sub}</span>
+              <span className="text-sm font-semibold">{t(m.title)}</span>
+              <span className="text-xs text-muted">{t(m.sub)}</span>
             </span>
           </label>
         ))}
       </div>
 
-      <span className="mt-4 font-serif text-[17px] font-semibold text-ink">This morning, how did you feel?</span>
+      <span className="mt-4 font-serif text-[17px] font-semibold text-ink">{t("This morning, how did you feel?")}</span>
       <div className="mt-2 grid grid-cols-3 gap-2">
         {FEELINGS.map((f) => (
           <button
@@ -79,13 +81,13 @@ export default function Nourish() {
               day.morning === f ? "bg-teal font-bold text-white" : "border border-line bg-card font-semibold"
             }`}
           >
-            {f}
+            {t(f)}
           </button>
         ))}
       </div>
 
       <div className="mt-3 rounded-2xl border border-[#CFE4EF] bg-[#EEF6FA] px-3.5 py-3 text-[13px] leading-snug text-[#24485A]">
-        {insight ?? "Check in for a few mornings and you'll see how suhoor and water relate to how you feel."}
+        {insight ?? t("Check in for a few mornings and you'll see how suhoor and water relate to how you feel.")}
       </div>
     </main>
   );
@@ -93,7 +95,7 @@ export default function Nourish() {
 
 // Looks at your last 7 recorded mornings: on how many were you energized after a night
 // with suhoor and 6+ glasses of water? Only uses what you've recorded. Needs 3+ mornings.
-function morningInsight() {
+function morningInsight(t) {
   const days = savedDays(DAY_PREFIX);
   const byDate = Object.fromEntries(days.map((d) => [d.date, d]));
   const mornings = days.filter((d) => d.morning).slice(0, 7);
@@ -110,10 +112,13 @@ function morningInsight() {
   });
   const energized = mornings.filter((m) => m.morning === "Energized").length;
   if (prepared.length === 0) {
-    return `Your last ${mornings.length} mornings: energized on ${energized}. Try suhoor and 6+ glasses tonight and see how tomorrow feels.`;
+    return t("Your last {n} mornings: energized on {e}. Try suhoor and 6+ glasses tonight and see how tomorrow feels.", { n: mornings.length, e: energized });
   }
   const preparedEnergized = prepared.filter((m) => m.morning === "Energized").length;
-  return `Your last ${mornings.length} mornings: you felt energized on ${preparedEnergized} of the ${prepared.length} ${
-    prepared.length === 1 ? "day" : "days"
-  } you had suhoor and 6+ glasses of water the night before.`;
+  return t(
+    prepared.length === 1
+      ? "Your last {n} mornings: you felt energized on {e} of the 1 day you had suhoor and 6+ glasses of water the night before."
+      : "Your last {n} mornings: you felt energized on {e} of the {p} days you had suhoor and 6+ glasses of water the night before.",
+    { n: mornings.length, e: preparedEnergized, p: prepared.length }
+  );
 }

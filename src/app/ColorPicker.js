@@ -4,10 +4,12 @@
 // `taken` (optional) maps a color id to the name of who has it in this circle: those swatches are locked
 // and show that person's initial, because each color belongs to one person per circle.
 import { MEMBER_COLORS } from "@/lib/colors";
+import { useT } from "@/lib/lang";
 
 export default function ColorPicker({ value, onChange, taken = {}, label = "Your color" }) {
+  const { t } = useT();
   return (
-    <div role="radiogroup" aria-label={label} className="grid grid-cols-8 gap-x-1.5 gap-y-1">
+    <div role="radiogroup" aria-label={t(label)} className="grid grid-cols-8 gap-x-1.5 gap-y-1">
       {MEMBER_COLORS.map((c) => {
         const on = value === c.id;
         const owner = on ? null : taken[c.id];
@@ -17,7 +19,7 @@ export default function ColorPicker({ value, onChange, taken = {}, label = "Your
             type="button"
             role="radio"
             aria-checked={on}
-            aria-label={owner ? `${c.name}, taken by ${owner}` : c.name}
+            aria-label={owner ? t("{color}, taken by {name}", { color: t(c.name), name: owner }) : t(c.name)}
             disabled={Boolean(owner)}
             onClick={() => onChange(c.id)}
             className="flex min-h-11 items-center justify-center"
