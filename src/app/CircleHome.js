@@ -493,8 +493,9 @@ function JuzChange({ circleId, circle, me, proposal, index, members, onChange })
     }
   }
 
-  const card = "mt-3 flex flex-col gap-2.5 rounded-[18px] border border-line bg-card p-4";
-  const errorLine = error && <p role="alert" className="text-xs text-coral">{error}</p>;
+  // Every state of the circle vote is the same deep blue card with the signpost scene.
+  const deep = "relative mt-3 min-h-[178px] overflow-hidden rounded-[20px] bg-vote text-white";
+  const deepError = error && <p role="alert" className="text-xs font-semibold text-white">{error}</p>;
 
   // 1. A suggestion is waiting for agreement.
   if (proposal?.open && !(later && !proposal.iAgreed)) {
@@ -563,16 +564,20 @@ function JuzChange({ circleId, circle, me, proposal, index, members, onChange })
   // 2. It passed: move with your companions, or finish your current juz first.
   if (proposal?.passed && circle.juz === proposal.juz && me && me.juz !== proposal.juz && !stayed) {
     return (
-      <section aria-label="The circle moved" className={card}>
-        <p className="text-sm leading-snug">
-          The circle moved to <span className="font-bold">Juz {proposal.juz}</span>
-          <span className="text-muted"> · agreed by {proposal.agreed.join(" and ")}</span>
-        </p>
-        <div className="grid grid-cols-2 gap-2">
+      <section aria-label="The circle moved" className={deep}>
+        <VoteDunes />
+        <VoteSign />
+        <div className="relative flex max-w-[210px] flex-col gap-2.5 p-4 pb-7">
+        <span className="text-xs text-votesub">Circle vote passed</span>
+        <div className="flex flex-col gap-0.5">
+          <span className="font-serif text-lg leading-tight">The circle moved to Juz {proposal.juz}</span>
+          <span className="text-xs text-votesub">Agreed by {proposal.agreed.join(" and ")}</span>
+        </div>
+        <div className="flex flex-col gap-2">
           <button
             disabled={busy}
             onClick={() => run(() => moveToJuz(circleId, proposal.juz))}
-            className="min-h-11 rounded-xl bg-teal px-2 text-[13px] font-bold text-white disabled:opacity-60"
+            className="min-h-11 rounded-xl bg-white px-3 text-[13px] font-bold text-vote disabled:opacity-60"
           >
             Move with my companions
           </button>
@@ -582,16 +587,17 @@ function JuzChange({ circleId, circle, me, proposal, index, members, onChange })
               localStorage.setItem(stayKey, "1");
               setStayed(true);
             }}
-            className="min-h-11 rounded-xl border border-line bg-card px-2 text-[13px] font-bold text-teal"
+            className="min-h-11 rounded-xl border-[1.5px] border-votesub/60 px-3 text-[13px] font-semibold text-white"
           >
             Keep reading Juz {me.juz}
           </button>
         </div>
-        <p className="text-xs text-subtle">Your finished juz stay on your record either way.</p>
+        <p className="text-[11px] leading-snug text-votesub">Your finished juz stay on your record either way.</p>
         {isDemo && (
-          <p className="text-xs text-subtle">Demo: try it. The demo goes back to Juz 29 about 10 minutes after the circle moves.</p>
+          <p className="text-[11px] leading-snug text-votesub">Demo: try it. The demo goes back to Juz 29 about 10 minutes after the circle moves.</p>
         )}
-        {errorLine}
+        {deepError}
+        </div>
       </section>
     );
   }
@@ -600,22 +606,28 @@ function JuzChange({ circleId, circle, me, proposal, index, members, onChange })
   if (isDemo) {
     return <p className="mt-2 px-1 text-xs text-subtle">The demo circle stays on Juz 29, so every visitor sees the same demo.</p>;
   }
-  if (!picking) {
-    return (
-      <button onClick={() => setPicking(true)} className="mt-2 self-start px-1 text-[13px] font-semibold text-teal underline-offset-2 hover:underline">
-        Suggest a different juz to the circle
-      </button>
-    );
-  }
   return (
-    <section aria-label="Suggest a juz" className={card}>
-      <p className="text-sm">Suggest a juz. It changes when one more companion agrees.</p>
-      <div className="flex gap-2">
+    <section aria-label="Suggest a juz" className={deep}>
+      <VoteDunes />
+      <VoteSign />
+      <div className="relative flex max-w-[200px] flex-col gap-2.5 p-4 pb-7">
+      <span className="text-xs text-votesub">Circle vote</span>
+      <div className="flex flex-col gap-0.5">
+        <span className="font-serif text-lg leading-tight">Read a different juz together?</span>
+        <span className="text-xs text-votesub">Suggest one. The circle moves when one more companion agrees.</span>
+      </div>
+      {!picking ? (
+        <button onClick={() => setPicking(true)} className="min-h-11 self-start rounded-xl bg-white px-4 text-sm font-bold text-vote">
+          Suggest a juz
+        </button>
+      ) : (
+      <>
+      <div className="flex flex-col gap-2">
         <select
           value={pick}
           onChange={(e) => setPick(Number(e.target.value))}
           aria-label="Juz"
-          className="min-h-11 min-w-0 flex-grow rounded-xl border border-line bg-card px-3 text-sm"
+          className="min-h-11 min-w-0 rounded-xl bg-white px-3 text-sm text-ink"
         >
           {index.juz.map((j) =>
             j.number === circle.juz ? null : (
@@ -628,15 +640,18 @@ function JuzChange({ circleId, circle, me, proposal, index, members, onChange })
         <button
           disabled={busy}
           onClick={() => run(() => proposeJuz(circleId, pick))}
-          className="min-h-11 rounded-xl bg-teal px-4 text-sm font-bold text-white disabled:opacity-60"
+          className="min-h-11 rounded-xl bg-white px-4 text-sm font-bold text-vote disabled:opacity-60"
         >
           Suggest
         </button>
       </div>
-      <button onClick={() => setPicking(false)} className="self-start text-xs font-semibold text-muted">
+      <button onClick={() => setPicking(false)} className="tap self-start text-xs font-semibold text-votesub">
         Cancel
       </button>
-      {errorLine}
+      </>
+      )}
+      {deepError}
+      </div>
     </section>
   );
 }
@@ -898,7 +913,6 @@ function KhatmWheel({ filled, size = 104 }) {
 // The circle's shared count: every juz anyone has finished, 30 juz = one khatm. Plus who finished a juz
 // in the last 24 hours, so the circle can congratulate them.
 function Together({ juzRead, recent }) {
-  if (!juzRead) return null;
   const khatms = Math.floor(juzRead / 30);
   const toward = juzRead % 30;
   return (
@@ -913,7 +927,9 @@ function Together({ juzRead, recent }) {
       <div className="relative flex min-w-0 max-w-[160px] flex-col gap-0.5 pt-2">
         <span className="font-serif text-[17px] leading-tight">Your circle&apos;s khatm</span>
         <span className="text-xs text-khatmsub">
-          {toward === 0
+          {!juzRead
+            ? "Each juz the circle finishes fills one part. 30 make a khatm."
+            : toward === 0
             ? "A full khatm, alhamdulillah. The next one starts now."
             : `${30 - toward} juz to go, together`}
           {khatms > 0 && ` · ${khatms} ${khatms === 1 ? "khatm" : "khatms"} done`}
