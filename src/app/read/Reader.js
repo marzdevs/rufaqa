@@ -237,16 +237,16 @@ export default function Reader({ title, subtitle, place, juz = null, quarters = 
       </div>
 
       <article key={verse.key} className="ayah-in mt-4 flex flex-col gap-3.5 overflow-hidden rounded-[22px] border border-line bg-card px-[18px] pb-5">
-        <StarBand />
-        <div role="tablist" className="flex gap-1 self-start rounded-full bg-chip p-1">
+        <AyahBand surah={verse.key.split(":")[0]} name={surahName} verseKey={verse.key} />
+        <div role="tablist" className="flex gap-1.5">
           {["meaning", "tafsir", "community"].map((t) => (
             <button
               key={t}
               role="tab"
               aria-selected={tab === t}
               onClick={() => setTab(t)}
-              className={`min-h-[34px] rounded-xl px-3.5 text-xs capitalize ${
-                tab === t ? "bg-card font-bold text-ink" : "font-semibold text-muted"
+              className={`min-h-[34px] rounded-full px-3.5 text-xs capitalize ${
+                tab === t ? "bg-teal font-bold text-white" : "bg-chip font-semibold text-muted"
               }`}
             >
               {t}
@@ -255,9 +255,7 @@ export default function Reader({ title, subtitle, place, juz = null, quarters = 
         </div>
 
         <div className="-mb-1 flex items-center justify-between gap-2">
-          <span className="text-xs font-semibold text-teal">
-            {surahName} · {verse.key}
-          </span>
+          <span className="text-xs text-muted">Ayah {verse.number}</span>
           <span className="flex items-center gap-2">
             <button
               onClick={() => setTajweed(!tajweed)}
@@ -272,8 +270,8 @@ export default function Reader({ title, subtitle, place, juz = null, quarters = 
             {verse.audio && <AyahAudio src={verse.audio} verseKey={verse.key} />}
           </span>
         </div>
-        {/* The ayah sits in a soft arch, like a mihrab. */}
-        <div className="rounded-b-2xl rounded-t-[70px] border border-line px-3 pb-2 pt-8">
+        {/* The ayah sits in a soft arch, like a mihrab, on warm mushaf paper. */}
+        <div className="rounded-b-2xl rounded-t-[70px] border border-paperline bg-paper px-3 pb-2 pt-8">
         <p dir="rtl" lang="ar" className="font-arabic text-center text-[27px] leading-[1.9]">
           {tajweed && verse.tajweed?.length
             ? verse.tajweed.map(([text, rule], i) =>
@@ -334,7 +332,7 @@ export default function Reader({ title, subtitle, place, juz = null, quarters = 
           </>
         )}
 
-        <div className="flex items-center justify-between gap-2.5 border-t border-chip pt-3">
+        <div className="flex items-center justify-between gap-2.5 rounded-2xl bg-lapissoft py-1.5 pl-3 pr-1.5">
           {here.length > 0 ? (
             <button
               onClick={() => setShowReflections((v) => !v)}
@@ -346,19 +344,21 @@ export default function Reader({ title, subtitle, place, juz = null, quarters = 
                   <span
                     key={r.id}
                     aria-hidden="true"
-                    className={`flex h-6 w-6 items-center justify-center rounded-full border-2 border-card text-[10px] font-bold ${i ? "-ml-1.5" : ""}`}
+                    className={`flex h-6 w-6 items-center justify-center rounded-full border-2 border-lapissoft text-[10px] font-bold ${i ? "-ml-1.5" : ""}`}
                     style={{ background: r.color }}
                   >
                     {r.initial}
                   </span>
                 ))}
               </span>
-              <span className="text-xs text-muted underline-offset-2 hover:underline">
+              <span className="text-xs font-semibold text-lapisink underline-offset-2 hover:underline">
                 {reflectedLabel(here)}
               </span>
             </button>
           ) : (
-            <span className="text-xs text-subtle">{circleId ? "No reflections here yet" : ""}</span>
+            <span className="text-xs font-semibold text-lapisink">
+              {circleId ? "Be the first to reflect here" : "Reflect on this ayah"}
+            </span>
           )}
           <button
             onClick={() => setReflecting(true)}
@@ -574,20 +574,30 @@ function reflectedLabel(list) {
 
 // The Masha'Allah moment: you finished your circle's juz. Shows the juz's last ayah exactly as the
 // Quran Foundation API gave it (Arabic, translation and citation), then lets you go on or share.
-// A thin band of eight-point stars (two overlapping squares, like the ۞ mark) across the top of the ayah card.
-function StarBand() {
+// The top of the ayah card: the surah and ayah over a small dune scene in lagoon blue (sun, two dunes,
+// a palm), drawn for Rufaqa like the dune track on Circle home.
+function AyahBand({ surah, name, verseKey }) {
   return (
-    <svg aria-hidden="true" className="-mx-[18px] block h-6 w-[calc(100%+36px)] max-w-none bg-tealsoft">
-      <defs>
-        <pattern id="star-band" width="24" height="24" patternUnits="userSpaceOnUse">
-          <g transform="translate(12 12)" fill="none" stroke="var(--pattern)" strokeWidth="1.2">
-            <rect x="-6" y="-6" width="12" height="12" />
-            <rect x="-6" y="-6" width="12" height="12" transform="rotate(45)" />
-          </g>
-        </pattern>
-      </defs>
-      <rect width="100%" height="100%" fill="url(#star-band)" />
-    </svg>
+    <div className="relative -mx-[18px] h-24 overflow-hidden bg-vote text-white">
+      <svg aria-hidden="true" className="absolute inset-0 h-full w-full" viewBox="0 0 330 96" preserveAspectRatio="xMaxYMax slice">
+        <circle cx="282" cy="30" r="12" fill="#FFE1A0" />
+        <circle cx="262" cy="20" r="1.3" fill="#fff" />
+        <circle cx="236" cy="40" r="1" fill="#fff" />
+        <path d="M0 70 Q90 50 180 64 T330 56 V96 H0Z" fill="#F0CDA8" />
+        <rect x="300" y="44" width="3" height="24" rx="1.5" fill="#4E7A69" />
+        <path
+          d="M301.5 46 q-10 -3 -15 4 q8 -3 15 -4z M301.5 46 q10 -4 16 3 q-8 -2 -16 -3z M301.5 46 q-4 -9 -12 -9 q7 3 12 9z M301.5 46 q4 -10 12 -8 q-7 2 -12 8z"
+          fill="#3F6B5A"
+        />
+        <path d="M0 84 Q110 70 220 80 T330 76 V96 H0Z" fill="#E3AE82" />
+      </svg>
+      <div className="relative flex flex-col px-[18px] pt-3.5">
+        <span className="text-[11px] text-votesub">Surah {surah}</span>
+        <span className="font-serif text-xl leading-tight">
+          {name} · {verseKey}
+        </span>
+      </div>
+    </div>
   );
 }
 

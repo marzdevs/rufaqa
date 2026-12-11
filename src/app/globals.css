@@ -43,6 +43,16 @@
   --sky: #D4E7F8; --moon: #FFE1A0; --dune1: #F3D5BA; --dune2: #EDC4A0; --dune3: #E3AE82; --palm: #5E8C7A;
   --pattern: #B9D3EC;
   --stars: 0.85; --pole: var(--ink);
+  /* Deep illustrated cards on Circle home (white text on each). */
+  --vote: #1F5F8B;  --votesub: #C9DDEE;
+  --here: #1E7A66;  --heresub: #BFE8DD;
+  --khatm: #C8693A; --khatmsub: #FBE0CC;
+  --cheers: #B4506F; --cheerssub: #F2C6D4;
+  --talk: #2E3F7A;  --talksub: #C5CEEA;
+  --week: #22386A;  --weeksub: #C5D0E6;
+  --points: #5E4A8C; --pointssub: #D9CFEF;
+  --paper: #FFF8EC; --paperline: #F3DEC4; /* the soft mushaf paper behind the Arabic in the reader */
+  --everyone: #F6E7D3; --everyonesub: #7A5A3A; --everyoneink: #3B2410; --everyoneline: #EAD3B8;
 }
 
 /* Scene colors for the older themes, so the dune scene still fits if you switch back.
@@ -92,6 +102,26 @@
   --color-dune3: var(--dune3);
   --color-palm: var(--palm);
   --color-pattern: var(--pattern);
+  --color-vote: var(--vote, #1F5F8B);
+  --color-votesub: var(--votesub, #C9DDEE);
+  --color-here: var(--here, #1E7A66);
+  --color-heresub: var(--heresub, #BFE8DD);
+  --color-khatm: var(--khatm, #C8693A);
+  --color-khatmsub: var(--khatmsub, #FBE0CC);
+  --color-cheers: var(--cheers, #B4506F);
+  --color-cheerssub: var(--cheerssub, #F2C6D4);
+  --color-talk: var(--talk, #2E3F7A);
+  --color-talksub: var(--talksub, #C5CEEA);
+  --color-week: var(--week, #22386A);
+  --color-weeksub: var(--weeksub, #C5D0E6);
+  --color-paper: var(--paper, #FFF8EC);
+  --color-paperline: var(--paperline, #F3DEC4);
+  --color-points: var(--points, #5E4A8C);
+  --color-pointssub: var(--pointssub, #D9CFEF);
+  --color-everyone: var(--everyone, #F6E7D3);
+  --color-everyonesub: var(--everyonesub, #7A5A3A);
+  --color-everyoneink: var(--everyoneink, #3B2410);
+  --color-everyoneline: var(--everyoneline, #EAD3B8);
   --font-sans: var(--font-noto);
   --font-serif: var(--font-kufi);
   --font-arabic: var(--font-amiri-quran);
