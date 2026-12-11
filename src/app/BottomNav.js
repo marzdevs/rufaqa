@@ -12,23 +12,25 @@ const ITEMS = [
   { href: "/my-day", label: "My day", icon: <><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></> },
 ];
 
-// The menu takes on the page you're on. On phones: a floating rounded bar, where the current page's icon sits
-// in a pill of the page's deep color and its label takes that color; the rest stay quiet and gray.
-// On computers: the side menu in the page's soft tint, the current page a full pill, and the page's scene.
-// [menu tint (computer), pill color, label color (phone), pill on computer, scene]
+// The menu takes on the page you're on: the whole menu in the page's soft tint, the current page in the
+// page's deep color (white icon), the other pages quiet and gray.
+// Phones: a floating rounded bar, the deep pill behind the current icon and its label in the deep color.
+// Computers: the side menu, the deep pill across the whole row, and the page's scene at the bottom.
+// [tint (phone + computer), deep pill behind the phone icon, deep pill on the computer row, deep label color, scene]
+// Every class is written out in full so Tailwind can find it.
 const LOOK = {
-  "/": ["lg:bg-circletint", "bg-vote", "text-vote", "lg:bg-vote", CircleMenuArt],
-  "/read": ["lg:bg-readtint", "bg-khatm", "text-khatm", "lg:bg-khatm", ReadMenuArt],
-  "/journal": ["lg:bg-journaltint", "bg-talk", "text-talk", "lg:bg-talk", JournalMenuArt],
-  "/my-day": ["lg:bg-mydaytint", "bg-here", "text-here", "lg:bg-here", MyDayMenuArt],
+  "/": ["bg-circletint/95 lg:bg-circletint", "bg-vote", "lg:bg-vote", "text-vote", CircleMenuArt],
+  "/read": ["bg-readtint/95 lg:bg-readtint", "bg-khatm", "lg:bg-khatm", "text-khatm", ReadMenuArt],
+  "/journal": ["bg-journaltint/95 lg:bg-journaltint", "bg-talk", "lg:bg-talk", "text-talk", JournalMenuArt],
+  "/my-day": ["bg-mydaytint/95 lg:bg-mydaytint", "bg-here", "lg:bg-here", "text-here", MyDayMenuArt],
 };
 
 export default function BottomNav({ active }) {
-  const [tint, pill, ink, deskPill, Art] = LOOK[active] ?? ["lg:bg-card", "bg-teal", "text-teal", "lg:bg-teal", null];
+  const [tint, pill, deskPill, ink, Art] = LOOK[active] ?? ["bg-card/95 lg:bg-card", "bg-teal", "lg:bg-teal", "text-teal", null];
   return (
     <nav
       aria-label="Main"
-      className={`fixed inset-x-3 bottom-[max(10px,env(safe-area-inset-bottom))] z-20 mx-auto max-w-[406px] rounded-[28px] border border-line/70 bg-card/95 px-1.5 py-1.5 shadow-[0_12px_32px_-10px_rgb(29_43_58/0.28)] backdrop-blur lg:inset-x-auto lg:bottom-auto lg:left-[calc(max(0px,50%-590px)+32px)] lg:top-8 lg:mx-0 lg:w-[184px] lg:max-w-none lg:overflow-hidden lg:rounded-[20px] lg:border-0 lg:p-3 lg:pb-0 lg:shadow-none lg:backdrop-blur-none ${tint}`}
+      className={`fixed inset-x-3 bottom-[max(10px,env(safe-area-inset-bottom))] z-20 mx-auto max-w-[406px] rounded-[28px] border border-white/70 px-1.5 py-1.5 shadow-[0_12px_32px_-10px_rgb(29_43_58/0.28)] backdrop-blur lg:inset-x-auto lg:bottom-auto lg:left-[calc(max(0px,50%-590px)+32px)] lg:top-8 lg:mx-0 lg:w-[184px] lg:max-w-none lg:overflow-hidden lg:rounded-[20px] lg:border-0 lg:p-3 lg:pb-0 lg:shadow-none lg:backdrop-blur-none ${tint}`}
     >
       <Link href="/" className="hidden px-3 pb-3 pt-1 font-serif text-[22px] text-ink lg:block">
         Rufaqa
@@ -45,7 +47,7 @@ export default function BottomNav({ active }) {
                   on ? `font-bold ${ink} lg:text-white ${deskPill}` : "font-semibold text-muted lg:text-body lg:hover:bg-white/60"
                 }`}
               >
-                {/* Phones: the icon sits in a soft pill when its page is open. */}
+                {/* Phones: the icon sits in the deep pill when its page is open. */}
                 <span
                   className={`flex h-8 w-14 items-center justify-center rounded-full transition-colors duration-200 lg:h-auto lg:w-auto lg:bg-transparent ${
                     on ? `${pill} text-white` : ""

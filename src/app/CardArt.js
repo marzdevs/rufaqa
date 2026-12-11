@@ -63,7 +63,6 @@ export function ReadingArt() {
       <path d="M66 124 L112 96" stroke="#9A6232" strokeWidth="3" strokeLinecap="round" />
       <path d="M90 106 Q76 94 60 98 L62 110 Q76 106 90 114Z" fill="#FFF6E8" />
       <path d="M90 106 Q104 94 120 98 L118 110 Q104 106 90 114Z" fill="#F3E6CF" />
-      <path d="M66 102 q10 -3 20 2 M66 106 q10 -3 20 2 M94 104 q10 -5 20 -2 M94 108 q10 -5 20 -2" stroke="#C9B89A" strokeWidth="1" fill="none" />
     </svg>
   );
 }
@@ -510,6 +509,7 @@ export function CircleMenuArt() {
 }
 
 // Read: an open mushaf on a carved wooden rehal (folding stand), on a prayer rug, a soft lamp glow behind.
+// The mushaf pages are left blank on purpose: no made-up lines standing in for the Quran's text.
 export function ReadMenuArt() {
   return (
     <svg aria-hidden="true" className={menuArt} viewBox="0 0 200 120">
@@ -533,10 +533,6 @@ export function ReadMenuArt() {
       <path d="M100 64 Q83 50 60 54 L63 78 Q83 74 100 85Z" fill="#FFF8EC" />
       <path d="M100 64 Q117 50 140 54 L137 78 Q117 74 100 85Z" fill="#FFFFFF" />
       <path d="M100 64 Q117 50 140 54 L139 58 Q118 55 100 68Z" fill="#F3E6D6" />
-      <g stroke="#D9B898" strokeWidth="1" strokeLinecap="round">
-        <path d="M68 60 Q82 58 94 64" /><path d="M68 65 Q82 63 94 69" /><path d="M68 70 Q82 68 94 74" /><path d="M69 75 Q82 73 92 78" />
-        <path d="M106 64 Q118 58 132 60" /><path d="M106 69 Q118 63 132 65" /><path d="M106 74 Q118 68 132 70" /><path d="M108 78 Q118 73 131 75" />
-      </g>
       <path d="M100 64 V86" stroke="#E2CDB6" strokeWidth="1" />
       <path d="M103 84 L105 96 L101 93 L98 96 L99 85Z" fill="#B4506F" />
     </svg>
