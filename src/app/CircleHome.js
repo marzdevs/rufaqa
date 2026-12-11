@@ -6,8 +6,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import BottomNav from "./BottomNav";
-import RubMark from "./RubMark";
-import DuneScene, { pathPoint } from "./DuneScene";
+import DuneScene, { pathPoint, useDayPhase } from "./DuneScene";
 import WeekStrip from "./WeekStrip";
 import {
   CIRCLE_GONE,
@@ -38,6 +37,7 @@ const STATUS_STYLE = {
 
 export default function CircleHome({ circleId, onLeave }) {
   const [data, setData] = useState(null);
+  const phase = useDayPhase(); // fajr, day, evening or night, for the greeting (the scene follows it too)
   const [error, setError] = useState(null);
   const [copied, setCopied] = useState(false);
   const [talkCount, setTalkCount] = useState(null);
@@ -110,6 +110,10 @@ export default function CircleHome({ circleId, onLeave }) {
   const hereNow = members.filter((m) => m.online && !m.isMe);
   const j = index.juz[juz - 1];
   const myDone = me?.done ?? 0;
+  const friends = members.filter((m) => !m.isMe);
+  const readingNow = friends.filter((m) => m.status === "Reading now");
+  const readToday = friends.filter((m) => m.updatedAt && todayKey(new Date(m.updatedAt)) === todayKey()).length;
+  const stillReading = friends.filter((m) => m.juz < juz || m.done < m.total).length;
 
   return (
     <main className="flex flex-col pb-24">
@@ -152,14 +156,21 @@ export default function CircleHome({ circleId, onLeave }) {
         <Track members={members} juz={juz} quarters={j.quarters} count={j.count} />
         <div className="flex flex-col gap-3 px-4 pb-4 pt-2">
           <div className="flex flex-col gap-0.5">
-            <span className="text-xs text-muted">Reading together</span>
-            <span className="font-serif text-[23px] leading-tight">Juz {juz}</span>
-            <span className="text-[13px] text-muted">{juzLabel(index, juz)}</span>
-          </div>
-          <div className="flex justify-between text-[11px] text-subtle">
-            <span>{j.firstKey}</span>
-            <span>{j.count} ayat</span>
-            <span>{j.lastKey}</span>
+            <span className="text-xs text-muted">
+              {GREETING[phase]}
+              {readingNow.length > 0 && ` · ${names(readingNow)} ${readingNow.length === 1 ? "is" : "are"} reading now`}
+            </span>
+            <span className="font-serif text-[23px] leading-tight">
+              Juz {juz} <span className="font-sans text-[13px] font-normal text-muted">{juzLabel(index, juz)}</span>
+            </span>
+            <span className="text-xs text-muted">
+              {myDone > 0 && myDone < j.count
+                ? `You're ${Math.round((myDone / j.count) * 100)}% through`
+                : myDone === 0
+                  ? `${j.count} ayat, from ${j.firstKey} to ${j.lastKey}`
+                  : `All ${j.count} ayat read`}
+              {readToday > 0 && ` · ${readToday} ${readToday === 1 ? "friend" : "friends"} read today`}
+            </span>
           </div>
           {myDone < j.count ? (
             <Link
@@ -169,8 +180,32 @@ export default function CircleHome({ circleId, onLeave }) {
               {me?.verseKey ? `Continue after ${me.verseKey}` : `Start Juz ${juz} at ${j.firstKey}`}
             </Link>
           ) : (
-            <div className="flex min-h-[46px] items-center justify-center rounded-xl bg-goldsoft text-[15px] font-bold text-goldink">
-              You finished Juz 30, alhamdulillah
+            // Finished the last juz: celebrate, then offer a next step (start again, cheer the others).
+            <div className="flex flex-col gap-2.5">
+              <div className="rounded-xl bg-goldsoft px-3.5 py-3 text-goldink">
+                <span className="block font-serif text-base">You finished Juz {juz}, alhamdulillah</span>
+                <span className="text-[13px]">
+                  {stillReading > 0
+                    ? `${stillReading} ${stillReading === 1 ? "friend is" : "friends are"} still reading. Send them a cheer.`
+                    : "Your whole circle has finished."}
+                </span>
+              </div>
+              <div className="flex gap-2">
+                <Link
+                  href="/read/juz/1"
+                  className="flex min-h-[46px] flex-grow items-center justify-center rounded-xl bg-teal text-[15px] font-bold text-white"
+                >
+                  Start Juz 1
+                </Link>
+                {stillReading > 0 && (
+                  <a
+                    href="#everyone"
+                    className="flex min-h-[46px] items-center justify-center rounded-xl border border-lapisline bg-lapissoft px-4 text-[15px] font-bold text-lapisink"
+                  >
+                    Cheer
+                  </a>
+                )}
+              </div>
             </div>
           )}
         </div>
@@ -221,7 +256,7 @@ export default function CircleHome({ circleId, onLeave }) {
         </span>
       </Link>
 
-      <div className="mt-4 flex items-baseline justify-between gap-2">
+      <div id="everyone" className="mt-4 flex scroll-mt-4 items-baseline justify-between gap-2">
         <span className="font-serif text-[17px] font-semibold text-ink">Where everyone is</span>
         {data.isHost && (
           <button
@@ -593,32 +628,40 @@ function Track({ members, juz, quarters = [], count }) {
 
   return (
     <DuneScene label={`Where each member is in Juz ${juz}. ${label}`} progress={mine}>
-      {/* The juz's ۞ quarter marks, where they fall in the mushaf (from the Quran Foundation API). */}
+      {/* The juz's quarter marks (the ۞ rub' al-hizb, from the Quran Foundation API) as small quiet dots:
+          apricot once you've passed them. */}
       {quarters.map((q) => {
         const at = (q / count) * 100;
         return (
-          <span key={q} className="absolute -translate-x-1/2 -translate-y-1/2 rounded-full bg-card p-[2px]" style={pathPoint(at)}>
-            <RubMark size={11} className={mine >= at ? "text-gold" : "text-tealmark"} />
-          </span>
+          <span
+            key={q}
+            className={`absolute h-[7px] w-[7px] -translate-x-1/2 -translate-y-1/2 rounded-full border-[1.5px] border-card ${mine >= at ? "bg-gold" : "bg-card"}`}
+            style={pathPoint(at)}
+          />
         );
       })}
       {spots(members, where).map(({ at, people }) => {
         // One avatar per spot: you first, then whoever is reading now. The rest become a "+2" badge.
         const lead = people.find((m) => m.isMe) ?? people.find((m) => m.status === "Reading now") ?? people[0];
         const extra = people.length - 1;
+        const live = people.some((m) => m.status === "Reading now");
+        // Keep avatars off the very ends, so the flag at the finish stays visible.
+        const shown = Math.min(94, Math.max(4, at));
         return (
           <div
             key={at}
             className={`absolute -translate-x-1/2 -translate-y-[calc(100%+3px)] ${lead.isMe ? "z-10" : ""}`}
-            style={pathPoint(at)}
+            style={pathPoint(shown)}
           >
+            {/* A soft growing ring when someone here is reading right now. */}
+            {live && <span aria-hidden="true" className="presence absolute inset-0 rounded-full border-2 border-live" />}
             <Avatar
               m={lead}
               size={28}
-              className={`border-[2.5px] ${lead.status === "Reading now" ? "border-live" : "border-card"}`}
+              className={`relative border-[2.5px] ${lead.status === "Reading now" ? "border-live" : lead.isMe ? "border-gold" : "border-card"}`}
             />
             {extra > 0 && (
-              <span className="absolute -right-2.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-teal px-1 text-[9px] font-bold text-white">
+              <span className="absolute left-[calc(100%-5px)] top-1/2 flex h-4 min-w-4 -translate-y-1/2 items-center justify-center rounded-full border-[1.5px] border-card bg-teal px-1 text-[9px] font-bold text-white">
                 +{extra}
               </span>
             )}
@@ -633,6 +676,8 @@ function Track({ members, juz, quarters = [], count }) {
     </DuneScene>
   );
 }
+
+const GREETING = { fajr: "Good morning", day: "Good afternoon", evening: "Good evening", night: "Good evening" };
 
 // Group members who stopped at the same ayah.
 function spots(members, where) {
