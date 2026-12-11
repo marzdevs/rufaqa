@@ -9,12 +9,14 @@ import Link from "next/link";
 import BottomNav from "../BottomNav";
 import { getCurrentCircleId, loadCircle, loadPoints } from "@/lib/circle";
 import { todayKey } from "@/lib/private";
+import { PointsArt } from "../CardArt";
 
+// Each rule with the color of the card it belongs to on Circle home.
 const RULES = [
-  ["Each day you read", 10],
-  ["Each juz you finish", 50],
-  ["Each reflection you share (up to 3 a day)", 5],
-  ["Each Benefited from a friend", 2],
+  ["Each day you read", 10, "bg-vote"],
+  ["Each juz you finish", 50, "bg-khatm"],
+  ["Each reflection you share (up to 3 a day)", 5, "bg-talk"],
+  ["Each Benefited from a friend", 2, "bg-cheers"],
 ];
 
 // This week starts on Sunday, in your own time zone (like the reading calendar).
@@ -73,6 +75,8 @@ export default function CirclePoints() {
       });
   }, [rows, circle]);
 
+  const top = ranked?.[0]?.points ?? 0;
+
   if (circleId === null) {
     return (
       <p className="text-sm text-muted">
@@ -93,13 +97,17 @@ export default function CirclePoints() {
           <path d="M15 18l-6-6 6-6" />
         </svg>
       </Link>
-      <div className="mt-3 flex flex-col gap-0.5">
-        <span className="text-[13px] text-muted">{circle ? circle.name : " "}</span>
-        <h1 className="font-serif text-[31px] leading-tight">Circle points</h1>
-        <span className="text-sm text-muted">Only your circle sees this. Read steadily, share what benefits.</span>
-      </div>
-
-      <div role="tablist" aria-label="Period" className="mt-4 grid grid-cols-2 gap-1 rounded-xl bg-chip p-1">
+      {/* The deep violet card from Circle home, with its rising steps, holding the title and the tabs. */}
+      <section className="relative mt-3 overflow-hidden rounded-[20px] bg-points px-4 pb-4 pt-4 text-white">
+        <div aria-hidden="true" className="absolute right-0 top-3 h-[88px] w-[130px]">
+          <PointsArt />
+        </div>
+        <div className="relative flex max-w-[190px] flex-col gap-0.5">
+          <span className="text-xs text-pointssub">{circle ? circle.name : "\u00a0"}</span>
+          <h1 className="font-serif text-[27px] leading-tight">Circle points</h1>
+          <span className="text-xs text-pointssub">Only your circle sees this. Read steadily, share what benefits.</span>
+        </div>
+      <div role="tablist" aria-label="Period" className="relative mt-4 grid grid-cols-2 gap-1 rounded-xl bg-white/15 p-1">
         {[
           ["week", "This week"],
           ["all", "All time"],
@@ -113,12 +121,13 @@ export default function CirclePoints() {
               setRows(null);
               setOpen(null);
             }}
-            className={`min-h-10 rounded-lg text-sm font-bold ${tab === id ? "bg-card text-teal shadow-sm" : "text-muted"}`}
+            className={`min-h-10 rounded-lg text-sm font-bold ${tab === id ? "bg-white text-points" : "text-white"}`}
           >
             {label}
           </button>
         ))}
       </div>
+      </section>
 
       {error && <p className="mt-3 text-sm text-coral">{error}</p>}
 
@@ -135,7 +144,13 @@ export default function CirclePoints() {
                   aria-expanded={isOpen}
                   className="flex min-h-[60px] w-full items-center gap-3 text-left"
                 >
-                  <span className="w-5 flex-shrink-0 text-center text-sm font-bold text-muted">{r.place}</span>
+                  <span
+                    className={`flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full text-xs font-bold ${
+                      r.place === 1 && r.points > 0 ? "bg-moon text-goldink" : "bg-chip text-muted"
+                    }`}
+                  >
+                    {r.place}
+                  </span>
                   <span
                     aria-hidden="true"
                     className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full text-sm font-bold"
@@ -143,9 +158,15 @@ export default function CirclePoints() {
                   >
                     {r.person.initial}
                   </span>
-                  <span className="min-w-0 flex-1 truncate text-[15px] font-semibold">
-                    {r.person.name}
-                    {r.person.isMe && <span className="font-normal text-muted"> (you)</span>}
+                  <span className="flex min-w-0 flex-1 flex-col gap-1.5">
+                    <span className="truncate text-[15px] font-semibold">
+                      {r.person.name}
+                      {r.person.isMe && <span className="font-normal text-muted"> (you)</span>}
+                    </span>
+                    {/* How far along, next to the top of the circle. */}
+                    <span className="h-1.5 overflow-hidden rounded-full bg-chip">
+                      <span className="block h-full rounded-full bg-points" style={{ width: `${top ? Math.max(4, (r.points / top) * 100) : 0}%` }} />
+                    </span>
                   </span>
                   <span className="flex flex-shrink-0 items-baseline gap-1">
                     <span className="text-lg font-bold text-ink">{r.points}</span>
@@ -170,17 +191,18 @@ export default function CirclePoints() {
         </ul>
       )}
 
-      <section className="mt-4 flex flex-col gap-1.5 rounded-[18px] border border-line bg-card p-3.5">
-        <span className="text-sm font-semibold">How points work</span>
-        <dl className="grid grid-cols-[1fr_auto] gap-x-3 gap-y-1 text-xs">
-          {RULES.map(([label, pts]) => (
-            <div key={label} className="contents">
-              <dt className="text-body">{label}</dt>
-              <dd className="text-right font-semibold">{pts}</dd>
+      <section className="mt-4 flex flex-col gap-2 rounded-[20px] bg-everyone p-4 text-everyoneink">
+        <span className="font-serif text-[17px]">How points work</span>
+        <dl className="flex flex-col">
+          {RULES.map(([label, pts, color]) => (
+            <div key={label} className="flex min-h-10 items-center gap-2.5 border-b border-everyoneline last:border-b-0">
+              <span aria-hidden="true" className={`h-3 w-3 flex-shrink-0 rounded-full ${color}`} />
+              <dt className="flex-1 text-[13px]">{label}</dt>
+              <dd className="rounded-full bg-white px-2.5 py-0.5 text-xs font-bold">{pts}</dd>
             </div>
           ))}
         </dl>
-        <span className="text-xs text-subtle">
+        <span className="text-xs leading-relaxed text-everyonesub">
           No points per ayah, so reading fast never beats reading steadily. This week starts on Sunday. Prayers, du&apos;a and
           your private pages never count.
         </span>

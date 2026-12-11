@@ -278,73 +278,110 @@ export function FinishArt() {
 
 // ---------- My day ----------
 
-// Prayers: a mosque on green hills under a bright sun with rings of light, a palm beside it. Top-right.
+// Prayers: a mosque with real volume, drawn flat: each shape has a lit face and a shaded face (no gradients).
+// A layered sun with rings of light, green hills, a palm. Top-right.
 export function PrayerArt() {
   return (
-    <svg aria-hidden="true" className="pointer-events-none absolute right-0 top-0 block" width="170" height="92" viewBox="0 0 170 92">
-      <circle cx="118" cy="30" r="27" fill="#2A8F75" />
-      <circle cx="118" cy="30" r="19" fill="#3BA386" />
-      <circle cx="118" cy="30" r="12" fill="#FFD27A" />
-      <circle cx="118" cy="30" r="8.5" fill="#FFE7A8" />
-      <circle cx="62" cy="16" r="1.4" fill="#fff" />
-      <circle cx="80" cy="40" r="1" fill="#fff" />
-      <path d="M20 92 Q70 58 120 70 T170 62 V92Z" fill="#2A9578" />
-      {/* the mosque: a dome on a hall, a minaret with a small cap, a glowing arched door */}
-      <rect x="62" y="62" width="44" height="30" rx="2" fill="#0F4D3D" />
-      <path d="M68 62 a16 16 0 0 1 32 0z" fill="#0F4D3D" />
-      <rect x="83" y="40" width="2" height="7" fill="#0F4D3D" />
-      <circle cx="84" cy="39" r="2" fill="#FFD27A" />
-      <path d="M79 92 v-12 a5 5 0 0 1 10 0 v12z" fill="#FFD27A" />
-      <path d="M68 76 v-5 a2.5 2.5 0 0 1 5 0 v5z M95 76 v-5 a2.5 2.5 0 0 1 5 0 v5z" fill="#FFE7A8" />
-      <rect x="110" y="44" width="7" height="48" rx="1.5" fill="#0F4D3D" />
-      <path d="M108.5 44 h10 l-5 -10z" fill="#0F4D3D" />
-      <rect x="109" y="55" width="9" height="3" rx="1" fill="#17644F" />
-      <path d="M0 92 Q60 72 110 84 T170 80 V92Z" fill="#17644F" />
-      <rect x="146" y="58" width="3" height="26" rx="1.5" fill="#6B4A2E" />
-      <path d="M147.5 60 q-11 -3 -16 4 q8 -3 16 -4z M147.5 60 q11 -4 17 3 q-8 -2 -17 -3z M147.5 60 q-4 -10 -13 -10 q7 3 13 10z M147.5 60 q4 -11 13 -9 q-7 2 -13 9z" fill="#7BC4A4" />
+    <svg aria-hidden="true" className="pointer-events-none absolute right-0 top-0 block" width="200" height="130" viewBox="0 0 200 130">
+      {/* sun: two rings of light, then a sun with a lit half and a warmer half, and a small highlight */}
+      <circle cx="150" cy="36" r="30" fill="#2A8F75" />
+      <circle cx="150" cy="36" r="21" fill="#3BA386" />
+      <circle cx="150" cy="36" r="13" fill="#FFD27A" />
+      <path d="M150 23 a13 13 0 0 1 0 26z" fill="#F7BC55" />
+      <circle cx="145.5" cy="31.5" r="3.2" fill="#FFE9B5" />
+      <circle cx="84" cy="18" r="1.4" fill="#fff" />
+      <circle cx="110" cy="50" r="1" fill="#fff" />
+      <path d="M30 130 Q90 92 150 104 T200 96 V130Z" fill="#2A9578" />
+      <ellipse cx="112" cy="122" rx="52" ry="5" fill="#17644F" />
+      {/* hall: top, front and side faces */}
+      <path d="M72 92 h44 v30 h-44z" fill="#EAF2EC" />
+      <path d="M116 92 l12 -6 v30 l-12 6z" fill="#B9CFC2" />
+      <path d="M72 92 l12 -6 h44 l-12 6z" fill="#F7FBF8" />
+      {/* dome: lit half, shaded half, a highlight */}
+      <path d="M78 92 a16 16 0 0 1 32 0z" fill="#3FB58F" />
+      <path d="M94 76 a16 16 0 0 1 16 16 h-16z" fill="#2A8F75" />
+      <path d="M82 88 a12 12 0 0 1 8 -9" fill="none" stroke="#7FE0BC" strokeWidth="2" strokeLinecap="round" />
+      <rect x="93" y="69" width="2" height="7" fill="#C98F2E" />
+      <circle cx="94" cy="68" r="2.2" fill="#FFD27A" />
+      <path d="M89 122 v-13 a5 5 0 0 1 10 0 v13z" fill="#1E7A66" />
+      <path d="M90.5 122 v-12 a3.5 3.5 0 0 1 7 0 v12z" fill="#FFD27A" />
+      <path d="M76 106 v-5 a2.5 2.5 0 0 1 5 0 v5z M107 106 v-5 a2.5 2.5 0 0 1 5 0 v5z" fill="#2A8F75" />
+      {/* minaret: front and side, a two-tone cap and a balcony */}
+      <path d="M134 66 h7 v52 h-7z" fill="#EAF2EC" />
+      <path d="M141 66 l4 -2 v52 l-4 2z" fill="#B9CFC2" />
+      <path d="M132.5 66 h10 l-5 -12z" fill="#3FB58F" />
+      <path d="M137.5 54 l5 12 h-5z" fill="#2A8F75" />
+      <rect x="132.5" y="80" width="12" height="3" rx="1" fill="#3FB58F" />
+      <path d="M0 130 Q70 108 130 120 T200 116 V130Z" fill="#17644F" />
+      <rect x="172" y="88" width="3.5" height="30" rx="1.5" fill="#6B4A2E" />
+      <rect x="174" y="88" width="1.5" height="30" fill="#4E351F" />
+      <path d="M173.7 90 q-12 -3 -18 5 q9 -4 18 -5z M173.7 90 q12 -4 19 4 q-9 -3 -19 -4z M173.7 90 q-4 -11 -14 -11 q8 3 14 11z" fill="#7BC4A4" />
+      <path d="M173.7 90 q4 -12 14 -10 q-8 2 -14 10z" fill="#5FAE8B" />
     </svg>
   );
 }
 
-// A small sky for each prayer: where the sun (or moon) is at that time.
+// Each prayer as a small window onto its sky. The one place soft gradients are used (the sky and a sheen),
+// so each window reads like a little lit tile; the sun and moon inside stay flat.
+const SKY = {
+  Fajr: ["#F6C9B6", "dawn"],
+  Dhuhr: ["#9FD3F2", "high"],
+  Asr: ["#F7D9A6", "low"],
+  Maghrib: ["#E98A5E", "set"],
+  Isha: ["#2B3F78", "moon"],
+};
+
 export function PrayerIcon({ prayer }) {
-  const sun = "#F2A33A";
+  const [bg, kind] = SKY[prayer];
+  const id = `sky-${prayer}`;
   return (
-    <svg aria-hidden="true" width="26" height="22" viewBox="0 0 26 22">
-      {prayer === "Fajr" && (
+    <svg aria-hidden="true" width="34" height="34" viewBox="0 0 34 34" className="block">
+      <defs>
+        <linearGradient id={id} x1="0" x2="0" y1="0" y2="1">
+          <stop offset="0" stopColor={bg} />
+          <stop offset="1" stopColor="#fff" stopOpacity="0.55" />
+        </linearGradient>
+      </defs>
+      <rect width="34" height="34" fill={bg} />
+      <rect width="34" height="34" fill={`url(#${id})`} />
+      {kind === "dawn" && (
         <>
-          <path d="M5 17 a8 8 0 0 1 16 0z" fill="#F4B7A0" />
-          <path d="M8 17 a5 5 0 0 1 10 0z" fill="#FFD27A" />
-          <rect x="2" y="17" width="22" height="2" rx="1" fill="#7BC4A4" />
+          <circle cx="17" cy="27" r="8" fill="#FFE1A0" />
+          <path d="M0 26 Q17 20 34 26 V34 H0Z" fill="#7BC4A4" />
+          <path d="M0 30 Q17 26 34 30 V34 H0Z" fill="#4E9E80" />
         </>
       )}
-      {prayer === "Dhuhr" && (
+      {kind === "high" && (
         <>
-          <circle cx="13" cy="9" r="5" fill={sun} />
-          <path d="M13 1v2M13 15v2M5 9h2M19 9h2M7.3 3.3l1.4 1.4M17.3 13.3l1.4 1.4M7.3 14.7l1.4-1.4M17.3 4.7l1.4-1.4" stroke={sun} strokeWidth="1.6" strokeLinecap="round" />
+          <circle cx="17" cy="13" r="10" fill="none" stroke="#FFD27A" strokeOpacity="0.5" strokeWidth="2" />
+          <circle cx="17" cy="13" r="7" fill="#FFD27A" />
+          <path d="M0 28 Q17 24 34 28 V34 H0Z" fill="#7BC4A4" />
         </>
       )}
-      {prayer === "Asr" && (
+      {kind === "low" && (
         <>
-          <circle cx="17" cy="12" r="4.5" fill={sun} />
-          <path d="M17 4.5v2M10 12h-1.5M11.7 6.7l1.1 1.1M22.3 6.7l-1.1 1.1" stroke={sun} strokeWidth="1.6" strokeLinecap="round" />
-          <rect x="2" y="18" width="22" height="2" rx="1" fill="#7BC4A4" />
+          <circle cx="23" cy="19" r="6.5" fill="#F2A33A" />
+          <path d="M0 26 Q17 21 34 26 V34 H0Z" fill="#C9A06A" />
+          <path d="M0 30 Q17 27 34 30 V34 H0Z" fill="#A9804E" />
         </>
       )}
-      {prayer === "Maghrib" && (
+      {kind === "set" && (
         <>
-          <path d="M6 17 a7 7 0 0 1 14 0z" fill="#E8693A" />
-          <rect x="2" y="17" width="22" height="2" rx="1" fill="#B65A2E" />
-          <path d="M4 13h3M19 13h3" stroke="#E8955A" strokeWidth="1.6" strokeLinecap="round" />
+          <circle cx="17" cy="26" r="9" fill="#FFC870" />
+          <path d="M0 25 Q17 21 34 25 V34 H0Z" fill="#B65A2E" />
+          <path d="M0 29 Q17 26 34 29 V34 H0Z" fill="#8F4220" />
         </>
       )}
-      {prayer === "Isha" && (
+      {kind === "moon" && (
         <>
-          <circle cx="12" cy="11" r="7" fill="#8E9BD6" />
-          <circle cx="15.5" cy="8.5" r="6" fill="#fff" />
-          <path d="M21 4 l0.8 1.7 1.7 0.8 -1.7 0.8 -0.8 1.7 -0.8 -1.7 -1.7 -0.8 1.7 -0.8z" fill="#8E9BD6" />
+          <circle cx="18" cy="14" r="7" fill="#FFE1A0" />
+          <circle cx="21.5" cy="11.5" r="6" fill={bg} />
+          <circle cx="7" cy="8" r="1" fill="#fff" />
+          <circle cx="28" cy="20" r="1" fill="#fff" />
+          <path d="M0 28 Q17 24 34 28 V34 H0Z" fill="#1A2C57" />
         </>
       )}
+      <rect x="1" y="1" width="32" height="32" rx="10" fill="none" stroke="#fff" strokeOpacity="0.6" strokeWidth="2" />
     </svg>
   );
 }

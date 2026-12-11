@@ -6,6 +6,7 @@ import BottomNav from "../BottomNav";
 import { getCurrentCircleId, loadReflections, postReflection } from "@/lib/circle";
 import { useMyJuz } from "@/lib/useMyJuz";
 import ReflectionCard from "../ReflectionCard";
+import { WindowArt } from "../CardArt";
 
 export default function CircleTalk() {
   const [circleId, setCircleId] = useState(undefined);
@@ -67,30 +68,36 @@ export default function CircleTalk() {
           <path d="M15 18l-6-6 6-6" />
         </svg>
       </Link>
-      <div className="mt-3 flex flex-col gap-0.5">
-        <span className="text-[13px] text-muted">
-          {mine ? `${mine.circleName} · Juz ${mine.juz}` : "\u00a0"}
-        </span>
-        <h1 className="font-serif text-[31px] leading-tight">Circle talk</h1>
-      </div>
-
-      <form onSubmit={share} className="mt-3.5 flex items-center gap-2.5 rounded-[18px] border border-line bg-card py-1.5 pl-4 pr-1.5">
-        <label htmlFor="share" className="sr-only">Share what you learned</label>
-        <input
-          id="share"
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          maxLength={1000}
-          placeholder="What did you learn today?"
-          className="min-h-11 flex-grow bg-transparent text-[15px] outline-none"
-        />
-        <button disabled={busy || !text.trim()} className="min-h-11 rounded-xl bg-teal px-4 text-sm font-bold text-white disabled:opacity-50">
-          Share
-        </button>
-      </form>
-      <p className="mt-2 text-xs text-subtle">
-        To reflect on one ayah, tap <span className="font-semibold">Reflect</span> while reading.
-      </p>
+      {/* The deep indigo Circle talk card from Circle home, with its night window, holding the share box. */}
+      <section className="relative mt-3 overflow-hidden rounded-[20px] bg-talk p-4 text-white">
+        <div aria-hidden="true" className="absolute right-0 top-0 h-[150px] w-[140px]">
+          <WindowArt />
+        </div>
+        <div className="relative flex max-w-[180px] flex-col gap-0.5">
+          <span className="text-xs text-talksub">{mine ? `${mine.circleName} · Juz ${mine.juz}` : "\u00a0"}</span>
+          <h1 className="font-serif text-[27px] leading-tight">Circle talk</h1>
+          <span className="text-xs text-talksub">
+            {items?.length ? `${items.length} ${items.length === 1 ? "reflection" : "reflections"} from your circle` : "Share what stayed with you"}
+          </span>
+        </div>
+        <form onSubmit={share} className="relative mt-[74px] flex items-center gap-2 rounded-2xl bg-white py-1.5 pl-3.5 pr-1.5 text-ink">
+          <label htmlFor="share" className="sr-only">Share what you learned</label>
+          <input
+            id="share"
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            maxLength={1000}
+            placeholder="What did you learn today?"
+            className="min-h-11 min-w-0 flex-grow bg-transparent text-[15px] outline-none"
+          />
+          <button disabled={busy || !text.trim()} className="min-h-11 rounded-xl bg-talk px-4 text-sm font-bold text-white disabled:opacity-50">
+            Share
+          </button>
+        </form>
+        <p className="relative mt-2 text-xs text-talksub">
+          To reflect on one ayah, tap <span className="font-semibold text-white">Reflect</span> while reading.
+        </p>
+      </section>
 
       {error && <p role="alert" className="mt-3 text-sm text-coral">{error}</p>}
 
