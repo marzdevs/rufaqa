@@ -12,9 +12,9 @@
 import { useDayPhase } from "./DuneScene";
 
 const SKY = {
-  fajr: { sky: "#F8E9E3", sun: "#F7C98E", glow: "#FCE0CB", dunes: ["#F2D7C3", "#EBC4A6", "#E0AF8C"], palm: "#7C8C86", star: "#E7B9C4", halo: "#FFFFFF", cloud: "#FFF4EF", shade: "#F3D6CC", bird: "#A98A8E" },
-  day: { sky: "#EAF3FB", sun: "#FFD77A", glow: "#FFE9B0", dunes: ["#F1DEC8", "#EACBAA", "#E0B690"], palm: "#5E8A74", star: "#FFFFFF", halo: "#FFFFFF", cloud: "#FFFFFF", shade: "#DCEAF6", bird: "#6E8296" },
-  evening: { sky: "#FBE7D8", sun: "#F4955E", glow: "#FCCBA6", dunes: ["#F0CDB2", "#E6B494", "#D99D7A"], palm: "#6A6F5E", star: "#F2B48E", halo: "#FFF1E0", cloud: "#FFEFE3", shade: "#F5CDB2", bird: "#9A6A58" },
+  fajr: { sky: "#F8E9E3", sun: "#F7C98E", sunShade: "#EFA96A", glow: "#FCE0CB", dunes: ["#F2D7C3", "#EBC4A6", "#E0AF8C"], palm: "#7C8C86", star: "#E7B9C4", halo: "#FFFFFF", cloud: "#FFF4EF", shade: "#F3D6CC", bird: "#A98A8E" },
+  day: { sky: "#EAF3FB", sun: "#FFD77A", sunShade: "#F5B847", glow: "#FFE9B0", dunes: ["#F1DEC8", "#EACBAA", "#E0B690"], palm: "#5E8A74", star: "#FFFFFF", halo: "#FFFFFF", cloud: "#FFFFFF", shade: "#DCEAF6", bird: "#6E8296" },
+  evening: { sky: "#FBE7D8", sun: "#F4955E", sunShade: "#DE6F3A", glow: "#FCCBA6", dunes: ["#F0CDB2", "#E6B494", "#D99D7A"], palm: "#6A6F5E", star: "#F2B48E", halo: "#FFF1E0", cloud: "#FFEFE3", shade: "#F5CDB2", bird: "#9A6A58" },
   night: { sky: "#E3E7F3", sun: null, glow: null, dunes: ["#D3D8EC", "#C1C8E2", "#AEB7D8"], palm: "#5D6A8E", star: "#8D99C6", halo: "#F7E3A6", cloud: "#EEF0F8", shade: "#D5DAEC", bird: null },
 };
 
@@ -62,6 +62,54 @@ function Bird({ color, delay }) {
   );
 }
 
+// The sun: soft glow rings that breathe, short rounded rays turning slowly, a warm disc with a shaded side
+// and a highlight. At night, a crescent with a gold halo and two small stars. Drawn at 190×190.
+function SunMoon({ phase, s, className }) {
+  return (
+    <svg className={`overflow-visible ${className}`} viewBox="0 0 190 190">
+      {s.sun ? (
+        <>
+          <circle className="glow" cx="95" cy="95" r="90" fill={s.glow} opacity="0.5" />
+          <circle cx="95" cy="95" r="68" fill={s.glow} opacity="0.75" />
+          <g className="spin">
+            {Array.from({ length: 16 }, (_, i) => (
+              <line
+                key={i}
+                x1="95"
+                y1={i % 2 ? 30 : 24}
+                x2="95"
+                y2="36"
+                stroke={s.sun}
+                strokeWidth={i % 2 ? 4 : 5}
+                strokeLinecap="round"
+                transform={`rotate(${i * 22.5} 95 95)`}
+              />
+            ))}
+          </g>
+          <circle cx="95" cy="95" r="46" fill={s.sun} />
+          <path d="M95 49 a46 46 0 0 1 0 92 a30 46 0 0 0 0 -92z" fill={s.sunShade} opacity="0.55" />
+          <path d="M66 86 a31 31 0 0 1 21 -24" stroke="#FFFFFF" strokeWidth="6" strokeLinecap="round" fill="none" opacity="0.65" />
+          <circle cx="62" cy="100" r="3.5" fill="#FFFFFF" opacity="0.6" />
+          {phase === "fajr" && <path d="M30 28 a17 17 0 1 0 15 25 a14 14 0 1 1 -15 -25z" fill="#F3D8D2" />}
+        </>
+      ) : (
+        <>
+          <circle className="glow" cx="95" cy="95" r="88" fill="#F7E3A6" opacity="0.35" />
+          <circle cx="95" cy="95" r="64" fill="#F7E3A6" opacity="0.4" />
+          <path d="M112 38 a58 58 0 1 0 50 84 a47 47 0 1 1 -50 -84z" fill="#F2CF7E" />
+          <path d="M112 38 a58 58 0 0 0 -32 102 a52 52 0 0 1 32 -102z" fill="#E2B455" opacity="0.6" />
+          <path d="M70 82 a36 36 0 0 1 16 -28" stroke="#FFF4D2" strokeWidth="5" strokeLinecap="round" fill="none" opacity="0.8" />
+          <path d="M150 50 l2.5 6 l6 2.5 l-6 2.5 l-2.5 6 l-2.5 -6 l-6 -2.5 l6 -2.5z" fill="#FFFFFF" />
+          <circle cx="168" cy="92" r="2.4" fill="#FFFFFF" />
+        </>
+      )}
+    </svg>
+  );
+}
+
+// Phones: the sky lives in a band at the top, around the page title, so nothing passes behind card text.
+const PHONE_STARS = [[6, 14, 10], [30, 8, 8], [46, 30, 9], [58, 10, 7], [20, 40, 7], [72, 46, 8]]; // [left %, top px ×2, size]
+
 export default function SkyBackdrop() {
   const phase = useDayPhase();
   const s = SKY[phase];
@@ -71,8 +119,10 @@ export default function SkyBackdrop() {
   const shown = { day: 8, fajr: 6, evening: 9, night: SPARKLES.length }[phase];
 
   return (
+    <>
     <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10 overflow-hidden transition-colors duration-[2000ms]" style={{ background: s.sky }}>
-      {/* sparkles and stars across the whole sky */}
+      {/* Computers: sparkles, clouds and birds across the whole sky. */}
+      <div className="absolute inset-0 hidden lg:block">
       {SPARKLES.slice(0, shown).map(([x, y, size], i) => (
         <span
           key={i}
@@ -111,6 +161,7 @@ export default function SkyBackdrop() {
             </span>
           </span>
         ))}
+      </div>
 
       {night && (
         // A shooting star, now and then.
@@ -123,45 +174,13 @@ export default function SkyBackdrop() {
         </span>
       )}
 
-      {/* the sun with slowly turning rays, or the crescent glowing at night; low and small on phones */}
-      <span className="absolute bottom-[130px] right-4 lg:bottom-auto lg:right-[4%] lg:top-[6%]">
-        <svg className="h-[90px] w-[90px] overflow-visible lg:h-[190px] lg:w-[190px]" viewBox="0 0 190 190">
-          {s.sun ? (
-            <>
-              <circle className="glow" cx="95" cy="95" r="88" fill={s.glow} />
-              <g className="spin">
-                {Array.from({ length: 12 }, (_, i) => (
-                  <path
-                    key={i}
-                    d="M95 14 L101 40 L89 40Z"
-                    fill={s.sun}
-                    opacity="0.55"
-                    transform={`rotate(${i * 30} 95 95)`}
-                  />
-                ))}
-              </g>
-              <circle cx="95" cy="95" r="50" fill={s.glow} />
-              <circle cx="95" cy="95" r="40" fill={s.sun} />
-              <path d="M95 55 a40 40 0 0 1 0 80z" fill="#E8955A" opacity="0.14" />
-              <path d="M70 82 a28 28 0 0 1 18 -20" stroke="#FFFFFF" strokeWidth="5" strokeLinecap="round" fill="none" opacity="0.7" />
-              {phase === "fajr" && <path d="M34 34 a16 16 0 1 0 14 23 a13 13 0 1 1 -14 -23z" fill="#F3D8D2" />}
-            </>
-          ) : (
-            <>
-              <circle className="glow" cx="95" cy="95" r="86" fill="#F7E3A6" opacity="0.4" />
-              <circle cx="95" cy="95" r="62" fill="#F7E3A6" opacity="0.35" />
-              <path d="M110 40 a56 56 0 1 0 48 80 a45 45 0 1 1 -48 -80z" fill="#F2CF7E" />
-              <path d="M110 40 a56 56 0 0 0 -30 98 a50 50 0 0 1 30 -98z" fill="#E7BC5E" opacity="0.55" />
-              <circle cx="150" cy="56" r="3" fill="#FFFFFF" />
-              <circle cx="164" cy="84" r="2" fill="#FFFFFF" />
-            </>
-          )}
-        </svg>
-      </span>
+      {/* the sun (or the crescent at night): on wide screens top right in the open margin; on laptops low on the right,
+          above the dunes, so it never sits behind headings. (On phones it sits beside the page title, below.) */}
+      <SunMoon phase={phase} s={s} className="absolute bottom-[210px] right-[3%] hidden h-[140px] w-[140px] lg:block 2xl:bottom-auto 2xl:right-[4%] 2xl:top-[6%] 2xl:h-[190px] 2xl:w-[190px]" />
 
-      {/* the dunes along the bottom, with palms; lanterns at maghrib and night */}
+      {/* the dunes along the bottom (on phones just above the bottom bar), with palms; lanterns at maghrib and night */}
       <svg
-        className="absolute inset-x-0 bottom-0 h-[150px] w-full opacity-80 lg:h-[300px] lg:opacity-100"
+        className="absolute inset-x-0 bottom-[56px] h-[120px] w-full lg:bottom-0 lg:h-[300px]"
         viewBox="0 0 1200 300"
         preserveAspectRatio="xMidYMax slice"
       >
@@ -193,5 +212,35 @@ export default function SkyBackdrop() {
         </g>
       </svg>
     </div>
+      {/* Phones: a sky band at the top of the page, around the title: the sun or crescent, stars, one cloud,
+          a small flock. It scrolls away with the title, so nothing passes behind card text. */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[150px] overflow-hidden lg:hidden">
+        <SunMoon phase={phase} s={s} className="absolute right-2 top-[max(6px,env(safe-area-inset-top))] h-[88px] w-[88px]" />
+        {PHONE_STARS.slice(0, night ? PHONE_STARS.length : 3).map(([x, y, size], i) => (
+          <span
+            key={i}
+            className="sparkle absolute"
+            style={{ left: `${x}%`, top: `${y * 2}px`, animationDelay: `${i * 0.5}s` }}
+          >
+            <Sparkle size={size} color={s.star} halo={s.halo} />
+          </span>
+        ))}
+        <span className="sail absolute left-0 top-[86px]" style={{ animationDuration: "90s", animationDelay: "-30s", opacity: night ? 0.5 : 0.9 }}>
+          <Cloud width={150} color={s.cloud} shade={s.shade} />
+        </span>
+        {s.bird && (
+          <span className="fly absolute left-0 top-[58px]" style={{ animationDuration: "26s", animationDelay: "-8s" }}>
+            <span className="bob flex gap-2">
+              {[0, 1, 2].map((b) => (
+                <span key={b} style={{ marginTop: `${(b % 2) * 10}px` }}>
+                  <Bird color={s.bird} delay={b * 0.18} />
+                </span>
+              ))}
+            </span>
+          </span>
+        )}
+      </div>
+
+    </>
   );
 }

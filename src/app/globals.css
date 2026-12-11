@@ -229,9 +229,10 @@ a:active {
 /* Clouds sail across the whole screen and come back round; negative delays spread them out from the start. */
 @keyframes sail { from { transform: translateX(-35vw); } to { transform: translateX(110vw); } }
 .sail { animation: sail 150s linear infinite; }
-/* Birds fly across with a gentle rise and fall, flapping as they go. */
-@keyframes fly { from { transform: translateX(-20vw); } to { transform: translateX(115vw); } }
-.fly { animation: fly 42s linear infinite; }
+/* Birds glide from the left side to the right side and back, always staying on screen, with a gentle rise
+   and fall, flapping as they go. */
+@keyframes fly { from { transform: translateX(3vw); } to { transform: translateX(calc(100vw - 180px)); } }
+.fly { animation: fly 42s ease-in-out infinite alternate; }
 @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-14px); } }
 .bob { animation: bob 5s ease-in-out infinite; }
 @keyframes flap { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(-0.45); } }
