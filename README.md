@@ -35,7 +35,7 @@ Also included:
 - **Tajweed colors.** One tap in the reader colors the ayah by tajweed rule (madd in reds, ghunnah rules in greens, qalqalah in blue, silent letters in grey), with a key naming the rules in that ayah.
 - **The whole Quran.** The Read tab lists all 30 juz and all 114 surahs (with search). Any of them opens in the same one-ayah-at-a-time reader with translation and tafsir.
 - **Journal.** Notes linked to any ayah of the Quran (with its Arabic and translation), or free notes, with search and filters. Private by default, or shared with your circle.
-- **My day (private).** Your juz progress, five daily prayers, tahajjud, water glasses and a du'a list.
+- **My day (private).** Your juz progress, five daily prayers, tahajjud, a "Fasting today" switch, a dhikr counter (SubhanAllah, Alhamdulillah, Allahu akbar, 33 each, with a small buzz on each tap), water glasses and a du'a list.
 - **Me (private).** Days read over the last 30 days, reflections shared, tafsir passages read, prayers and tahajjud.
 - **Iftar to suhoor (private).** Water glasses, meal habits and a morning check-in, with a simple insight based only on the days you recorded. Habits only: no calories, no weight.
 

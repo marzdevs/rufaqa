@@ -79,6 +79,8 @@ export default function Me() {
   const tracked = grid.filter((g) => g.day);
   const prayed = tracked.reduce((n, g) => n + PRAYERS.filter((p) => g.day.prayers?.[p]).length, 0);
   const tahajjud = tracked.filter((g) => g.day.tahajjud).length;
+  const fasted = tracked.filter((g) => g.day.fasting).length;
+  const dhikr = tracked.reduce((n, g) => n + Object.values(g.day.dhikr ?? {}).reduce((a, b) => a + b, 0), 0);
   const shared = journal?.filter((e) => e.kind === "reflection").length;
   const notes = journal?.filter((e) => e.kind === "note").length;
   const duasDone = local.duas.filter((d) => d.done).length;
@@ -158,12 +160,14 @@ export default function Me() {
       <section className="mt-3 flex flex-col rounded-[18px] border border-line bg-card px-4 py-1">
         <Row label="Prayers" value={tracked.length ? `${prayed} of ${tracked.length * 5} on the ${tracked.length} ${tracked.length === 1 ? "day" : "days"} you tracked` : "Not tracked yet"} href="/my-day" />
         <Row label="Tahajjud" value={`${tahajjud} ${tahajjud === 1 ? "night" : "nights"} in the last ${DAYS} days`} href="/my-day" />
+        <Row label="Days fasted" value={`${fasted} ${fasted === 1 ? "day" : "days"} in the last ${DAYS} days`} href="/my-day" />
+        <Row label="Dhikr" value={dhikr ? `${dhikr.toLocaleString()} in the last ${DAYS} days` : "Not counted yet"} href="/my-day" />
         <Row label="Du'a list" value={local.duas.length ? `${local.duas.length} du'as · ${duasDone} ticked` : "Empty"} href="/my-day" />
         <Row label="Private journal notes" value={notes ?? "–"} href="/journal" />
       </section>
 
       <p className="mt-3 text-center text-xs text-subtle">
-        Prayers, du&apos;a and reading days are saved on this device only.
+        Prayers, fasting, dhikr, du&apos;a and reading days are saved on this device only.
       </p>
 
       {circle?.me && (
