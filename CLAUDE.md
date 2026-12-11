@@ -73,13 +73,14 @@ See `supabase/schema.sql` (tables + RLS). Summary:
 8. **Journal** — entries list with search and filters, New entry (free notes or verse-linked).
 - Plus a first screen: enter your name → create a circle, join with a code, or **Try the demo circle**.
 
-## Design tokens (two themes, Dec 10)
+## Design tokens (three themes; "dawn" is current, Dec 11)
 - Colors are CSS variables in `src/app/globals.css`, with two themes. Pick one with `THEME` in `src/app/layout.js` (sets `data-theme` on `<html>`). Never hardcode hex in components; use the tokens (avatar pastels and water blues are the only exceptions).
-- **night** (current): background `#EDF0F6`, cards `#FAFBFD`, ink `#16213A`, night blue `#22386A` (main), sea glass `#4FB3A1` (progress, markers), rose `#C0587A` (Reflect and friends' reflections), presence `#2E9C88`.
+- **dawn** (current, "Dunes at dawn"): background `#F5F8FC`, white cards, ink `#1D2B3A`, lagoon blue `#1F5F8B` (main), apricot `#E8955A` (progress), rose `#D46A8C` (reflections), presence `#2FA58C`. Scene tokens `--sky`, `--moon`, `--dune1..3`, `--palm`, `--pattern` (set in every theme).
+- **night** (previous): background `#EDF0F6`, cards `#FAFBFD`, ink `#16213A`, night blue `#22386A` (main), sea glass `#4FB3A1` (progress, markers), rose `#C0587A` (Reflect and friends' reflections), presence `#2E9C88`.
 - **mushaf** (previous): stone paper `#F1F0E8`, cards `#FBFAF5`, ink `#13261F`, mushaf green `#1E5245`, gold leaf `#B8913A`, lapis `#2F4C8A`.
 - Token names are roles, kept from the first design: `teal` = main color, `gold` = progress, `lapis` = reflections, `live` = presence, `coral` = errors, `sand` = page background; plus `card`, `body`, `muted`, `subtle`, `faint`, `line`, `chip` and `-soft`/`-line`/`-ink` tints.
 - Headings: **Reem Kufi** (semibold, sentence case, no all-caps labels). Body: **Noto Sans**. Arabic: **Amiri Quran**, `dir="rtl"`.
-- Signature marks: the juz's real ۞ quarter marks (from `/rub_el_hizbs`) on the track and reader progress; the end-of-ayah medallion with Arabic-Indic numerals in the reader; a thin gold frame around the hero card.
+- Signature marks: the reading track is a dotted path through a dune scene under an arch (`src/app/DuneScene.js`, original SVG drawn for Rufaqa) with friends' initials on it; a band of eight-point stars on the ayah card and the Arabic in a soft arch frame; the juz's real ۞ quarter marks (from `/rub_el_hizbs`) on the track and reader progress; the end-of-ayah medallion with Arabic-Indic numerals in the reader; a thin gold frame around the hero card.
 - Buttons have 12px corners (`rounded-xl`); cards 14–20px; min touch target 44px. Mobile-first; on desktop, center a ~430px column.
 - No emoji, no gradient washes, no 3D gems. Calm and flat.
 

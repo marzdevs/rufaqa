@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { createCircle, joinCircle, setMyColor, DEMO_CODE } from "@/lib/circle";
 import { MEMBER_COLORS, isMemberColor } from "@/lib/colors";
 import ColorPicker from "./ColorPicker";
+import DuneScene, { pathPoint } from "./DuneScene";
 
 const NAME_KEY = "rufaqa:name";
 const COLOR_KEY = "rufaqa:color";
@@ -185,40 +186,40 @@ export default function Welcome({ onJoined }) {
   );
 }
 
-// A small picture of the idea: friends' initials at their spots on today's portion.
+// A small picture of the idea: friends' initials at their spots on a path through the dunes (today's juz).
 function TrackPreview() {
   const people = [
     { i: "S", at: 100, bg: "#F3E3BF" },
-    { i: "A", at: 86, bg: "#D6E8E6" },
+    { i: "A", at: 78, bg: "#D6E8E6" },
     { i: "H", at: 46, bg: "#E3DAF2", live: true },
     { i: "You", at: 20, bg: "#F6D7CC", me: true },
   ];
   return (
-    <figure className="flex flex-col gap-3 rounded-[22px] bg-teal px-[18px] pb-4 pt-[18px] text-white">
-      <figcaption className="flex items-baseline justify-between">
-        <span className="text-[15px] font-bold">Juz 29</span>
-        <span className="text-xs text-tealline">Reading together</span>
-      </figcaption>
-      <div role="img" aria-label="Illustration: four friends' initials placed along today's portion, one of them reading now" className="relative mx-4 h-11">
-        <div className="absolute inset-x-0 top-[30px] h-1.5 rounded-full bg-teal2" />
-        <div className="absolute left-0 top-[30px] h-1.5 w-[20%] rounded-full bg-gold" />
+    <figure className="overflow-hidden rounded-[22px] border border-line bg-card">
+      <DuneScene label="Illustration: four friends' initials along a path through the dunes, one of them reading now" progress={20}>
         {people.map((p) => (
           <span
             key={p.i}
             aria-hidden="true"
-            className={`absolute top-0 flex h-[26px] -translate-x-1/2 items-center justify-center rounded-full border-2 font-bold text-ink ${
-              p.me ? "w-auto border-card px-1.5 text-[10px]" : "w-[26px] text-[11px]"
-            } ${p.live ? "border-liveglow" : p.me ? "" : "border-teal"}`}
-            style={{ left: `${p.at}%`, background: p.bg }}
+            className={`absolute flex h-7 -translate-x-1/2 -translate-y-[calc(100%+3px)] items-center justify-center rounded-full border-[2.5px] font-bold text-ink ${
+              p.me ? "z-10 w-auto px-1.5 text-[10px]" : "w-7 text-[11px]"
+            } ${p.live ? "border-live" : "border-card"}`}
+            style={{ ...pathPoint(p.at), background: p.bg }}
           >
             {p.i}
           </span>
         ))}
-      </div>
-      <p className="flex items-center gap-1.5 text-xs text-tealline">
-        <span className="h-2 w-2 rounded-full bg-liveglow" />
-        See where each friend stopped, and who is reading right now.
-      </p>
+      </DuneScene>
+      <figcaption className="flex flex-col gap-1 px-4 pb-4 pt-2">
+        <span className="flex items-baseline justify-between">
+          <span className="font-serif text-[19px]">Juz 29</span>
+          <span className="text-xs text-muted">Reading together</span>
+        </span>
+        <span className="flex items-center gap-1.5 text-xs text-muted">
+          <span className="h-2 w-2 rounded-full bg-live" />
+          See where each friend stopped, and who is reading right now.
+        </span>
+      </figcaption>
     </figure>
   );
 }

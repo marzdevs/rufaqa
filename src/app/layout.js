@@ -2,9 +2,9 @@ import { Noto_Sans, Reem_Kufi, Amiri_Quran } from "next/font/google";
 import "./globals.css";
 import Presence from "./Presence";
 
-// The color theme: "night" (night blue, rose, sea glass) or "mushaf" (green, gold, lapis).
-// Both live in src/app/globals.css. Change this one word to switch.
-const THEME = "night";
+// The color theme: "dawn" (sky, sand, lagoon blue, apricot, rose), "night" (night blue, rose, sea glass)
+// or "mushaf" (green, gold, lapis). All live in src/app/globals.css. Change this one word to switch.
+const THEME = "dawn";
 
 const noto = Noto_Sans({ variable: "--font-noto", subsets: ["latin"] });
 // Reem Kufi: a geometric Kufic-style face for headings. Amiri Quran: made for Quran text.

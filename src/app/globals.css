@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* Rufaqa has two color themes. Pick one with data-theme on <html> in src/app/layout.js.
+/* Rufaqa has three color themes. Pick one with data-theme on <html> in src/app/layout.js.
    The token names come from the first design: "teal" is the main color, "gold" is progress,
    "lapis" is reflections, "live" is presence, "coral" is errors. */
 
@@ -27,6 +27,32 @@
   --lapis: #C0587A; --lapisink: #7A2E48; --lapissoft: #FBEAF0; --lapisline: #F0C9D6;
   --live: #2E9C88;  --liveink: #1D6658; --liveglow: #8FE3D1;
   --coral: #B4483A;
+}
+
+/* "dawn": Dunes at dawn (Dec 11). Bright sky, warm sand, lagoon blue, apricot, rose. */
+[data-theme="dawn"] {
+  --sand: #F5F8FC;  --card: #FFFFFF;  --ink: #1D2B3A;  --body: #3A4858;
+  --muted: #5E6B7C; --subtle: #687587; --faint: #A9B4C2;
+  --line: #E1E7EF;  --hairline: #EAEFF5; --chip: #EDF2F8;
+  --teal: #1F5F8B;  --teal2: #3A7BA8; --tealline: #C9DDEE; --tealsoft: #E2EEF8; --tealmark: #8DB3D3;
+  --gold: #E8955A;  --goldink: #8A4F1C; --goldsoft: #FDEBDA; --goldline: #F3C9A2;
+  --lapis: #D46A8C; --lapisink: #8A3352; --lapissoft: #FBE9EF; --lapisline: #F2C6D4;
+  --live: #2FA58C;  --liveink: #1D6E5D; --liveglow: #8FE0CC;
+  --coral: #B4483A;
+  /* The dune scene on Circle home and the welcome screen. */
+  --sky: #D4E7F8; --moon: #FFE1A0; --dune1: #F3D5BA; --dune2: #EDC4A0; --dune3: #E3AE82; --palm: #5E8C7A;
+  --pattern: #B9D3EC;
+}
+
+/* Scene colors for the older themes, so the dune scene still fits if you switch back. */
+:root,
+[data-theme="mushaf"] {
+  --sky: #E3EEE7; --moon: #F3E6C2; --dune1: #E6DFC6; --dune2: #D9CFAE; --dune3: #C9BB90; --palm: #3D7B6B;
+  --pattern: #C3D6CC;
+}
+[data-theme="night"] {
+  --sky: #DCE4F2; --moon: #F6E7B8; --dune1: #CBD5E8; --dune2: #B7C4DE; --dune3: #A2B2D2; --palm: #2E9C88;
+  --pattern: #C5D0E6;
 }
 
 @theme inline {
@@ -57,6 +83,13 @@
   --color-liveink: var(--liveink);
   --color-liveglow: var(--liveglow);
   --color-coral: var(--coral);
+  --color-sky: var(--sky);
+  --color-moon: var(--moon);
+  --color-dune1: var(--dune1);
+  --color-dune2: var(--dune2);
+  --color-dune3: var(--dune3);
+  --color-palm: var(--palm);
+  --color-pattern: var(--pattern);
   --font-sans: var(--font-noto);
   --font-serif: var(--font-kufi);
   --font-arabic: var(--font-amiri-quran);
