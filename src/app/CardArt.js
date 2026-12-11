@@ -468,3 +468,161 @@ export function DeskArt() {
     </svg>
   );
 }
+
+// ---- Side menu scenes (computers only): one per page, at the bottom of the tinted menu. ----
+// Each is 200×120, drawn with flat light and shadow faces like the My day mosque.
+const menuArt = "pointer-events-none block h-auto w-full";
+
+// Circle: a string of lanterns over the dunes at dusk, a palm, a crescent.
+export function CircleMenuArt() {
+  const lanterns = [
+    [44, 40, "#E8955A", "#C8693A"],
+    [84, 50, "#3A7BA8", "#1F5F8B"],
+    [124, 46, "#E8955A", "#C8693A"],
+    [160, 34, "#3A7BA8", "#1F5F8B"],
+  ];
+  return (
+    <svg aria-hidden="true" className={menuArt} viewBox="0 0 200 120">
+      <path d="M150 18 a10 10 0 1 0 9 14 a8 8 0 1 1 -9 -14z" fill="#F7D488" />
+      <circle cx="30" cy="16" r="1.2" fill="#8DB3D3" />
+      <circle cx="104" cy="12" r="1" fill="#8DB3D3" />
+      <path d="M10 20 Q60 46 100 36 T196 18" fill="none" stroke="#7E95A8" strokeWidth="1.2" />
+      {lanterns.map(([x, y, lit, shade]) => (
+        <g key={x}>
+          <path d={`M${x} ${y - 14} V${y - 6}`} stroke="#7E95A8" strokeWidth="1" />
+          <path d={`M${x - 4} ${y - 6} h8 l2 3 h-12z`} fill="#B9862F" />
+          <path d={`M${x - 6} ${y - 3} h12 l-1 13 h-10z`} fill={lit} />
+          <path d={`M${x} ${y - 3} h6 l-1 13 h-5z`} fill={shade} />
+          <path d={`M${x - 3} ${y} h4 v7 h-4z`} fill="#FFE7B0" />
+          <path d={`M${x - 4} ${y + 10} h8 l-2 3 h-4z`} fill="#B9862F" />
+          <circle cx={x} cy={y + 4} r="11" fill="#FFE1A0" opacity="0.18" />
+        </g>
+      ))}
+      <path d="M0 92 Q50 74 104 86 T200 80 V120 H0Z" fill="#C9DFF0" />
+      <path d="M104 86 Q150 96 200 80 V120 H104Z" fill="#B7D2E8" />
+      <rect x="168" y="62" width="3" height="26" rx="1.5" fill="#8A6A4A" />
+      <path d="M169.5 63 q-12 -3 -17 5 q8 -4 17 -5z M169.5 63 q12 -4 18 4 q-9 -3 -18 -4z M169.5 63 q-4 -11 -14 -10 q8 3 14 10z M169.5 63 q5 -11 14 -9 q-8 2 -14 9z" fill="#4E8A73" />
+      <path d="M0 104 Q70 90 130 100 T200 96 V120 H0Z" fill="#F3D5BA" />
+      <path d="M0 104 Q40 96 70 98 Q40 104 0 112z" fill="#F9E4D0" />
+      <path d="M0 114 Q90 104 200 110 V120 H0Z" fill="#E9BF97" />
+    </svg>
+  );
+}
+
+// Read: an open mushaf on a carved wooden rehal (folding stand), on a prayer rug, a soft lamp glow behind.
+export function ReadMenuArt() {
+  return (
+    <svg aria-hidden="true" className={menuArt} viewBox="0 0 200 120">
+      <circle cx="100" cy="52" r="44" fill="#FFF4E6" />
+      <circle cx="100" cy="52" r="30" fill="#FFFAF2" />
+      <circle cx="30" cy="24" r="2" fill="#E8955A" opacity="0.7" />
+      <circle cx="172" cy="30" r="3" fill="#E8955A" opacity="0.7" />
+      <circle cx="160" cy="16" r="1.4" fill="#E8955A" opacity="0.6" />
+      {/* the rug */}
+      <path d="M22 104 L178 104 L190 118 L10 118Z" fill="#C8693A" />
+      <path d="M30 106 L170 106 L178 116 L22 116Z" fill="none" stroke="#F3C9A2" strokeWidth="1" strokeDasharray="3 3" />
+      <path d="M22 104 L178 104 L180 107 L20 107Z" fill="#A9562D" />
+      {/* the rehal: two crossed boards, lit and shaded */}
+      <path d="M58 104 L120 58 L128 62 L68 104Z" fill="#8A4A24" />
+      <path d="M142 104 L80 58 L72 62 L132 104Z" fill="#A9612F" />
+      <path d="M80 58 L74 62 L132 104 L136 104Z" fill="#C27A44" />
+      <path d="M95 80 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0" fill="#7A3F1E" />
+      {/* the open mushaf */}
+      <path d="M100 66 Q82 54 56 58 L60 82 Q82 78 100 88Z" fill="#2F6B55" />
+      <path d="M100 66 Q118 54 144 58 L140 82 Q118 78 100 88Z" fill="#245744" />
+      <path d="M100 64 Q83 50 60 54 L63 78 Q83 74 100 85Z" fill="#FFF8EC" />
+      <path d="M100 64 Q117 50 140 54 L137 78 Q117 74 100 85Z" fill="#FFFFFF" />
+      <path d="M100 64 Q117 50 140 54 L139 58 Q118 55 100 68Z" fill="#F3E6D6" />
+      <g stroke="#D9B898" strokeWidth="1" strokeLinecap="round">
+        <path d="M68 60 Q82 58 94 64" /><path d="M68 65 Q82 63 94 69" /><path d="M68 70 Q82 68 94 74" /><path d="M69 75 Q82 73 92 78" />
+        <path d="M106 64 Q118 58 132 60" /><path d="M106 69 Q118 63 132 65" /><path d="M106 74 Q118 68 132 70" /><path d="M108 78 Q118 73 131 75" />
+      </g>
+      <path d="M100 64 V86" stroke="#E2CDB6" strokeWidth="1" />
+      <path d="M103 84 L105 96 L101 93 L98 96 L99 85Z" fill="#B4506F" />
+    </svg>
+  );
+}
+
+// Journal: an evening desk: a lamp with its warm light, an open notebook and pen, a tea glass, a plant.
+export function JournalMenuArt() {
+  return (
+    <svg aria-hidden="true" className={menuArt} viewBox="0 0 200 120">
+      {/* window with a crescent */}
+      <path d="M22 64 V26 a18 18 0 0 1 36 0 V64Z" fill="#3B4C8A" />
+      <path d="M40 8 a18 18 0 0 1 18 18 V64 H40Z" fill="#33437C" />
+      <path d="M44 22 a6 6 0 1 0 6 8 a5 5 0 1 1 -6 -8z" fill="#F7D488" />
+      <circle cx="30" cy="34" r="1" fill="#fff" /><circle cx="36" cy="50" r="0.9" fill="#fff" />
+      <path d="M40 10 V64 M22 40 H58" stroke="#E9EBF6" strokeWidth="2" />
+      <path d="M18 64 H62 v4 H18z" fill="#C9CEE6" />
+      {/* light from the lamp */}
+      <path d="M150 44 L120 98 L186 98 L162 44Z" fill="#FFE7B0" opacity="0.35" />
+      {/* desk */}
+      <path d="M0 98 H200 V106 H0Z" fill="#B7BDD9" />
+      <path d="M0 106 H200 V120 H0Z" fill="#9EA6CC" />
+      {/* lamp */}
+      <path d="M144 24 h24 l9 20 h-42z" fill="#E8955A" />
+      <path d="M156 24 h12 l9 20 h-21z" fill="#C8693A" />
+      <path d="M140 44 h32 l-2 3 h-28z" fill="#FFE7B0" />
+      <path d="M155 47 v46" stroke="#B9862F" strokeWidth="3" />
+      <path d="M145 93 h20 a3 3 0 0 1 3 3 v2 h-26 v-2 a3 3 0 0 1 3 -3z" fill="#B9862F" />
+      {/* notebook and pen */}
+      <path d="M72 96 L76 80 Q90 78 104 84 L104 98Z" fill="#FFF8EC" />
+      <path d="M104 84 Q118 78 132 80 L136 96 L104 98Z" fill="#FFFFFF" />
+      <path d="M72 96 L104 98 L136 96 L136 99 L104 101 L72 99Z" fill="#2E3F7A" />
+      <g stroke="#B7BDD9" strokeWidth="1"><path d="M80 85 Q90 83 100 87" /><path d="M79 90 Q90 88 100 92" /><path d="M108 87 Q118 83 128 85" /><path d="M108 92 Q118 88 130 90" /></g>
+      <path d="M112 94 L132 76 L135 79 L115 97Z" fill="#D46A8C" />
+      <path d="M112 94 L115 97 L110 99Z" fill="#7A3F1E" />
+      {/* tea glass */}
+      <path d="M178 82 h12 l-2 16 h-8z" fill="#F2E7DA" opacity="0.9" />
+      <path d="M179 87 h10 l-1.5 11 h-7z" fill="#C8693A" />
+      <path d="M182 74 q-3 -4 0 -8 M186 74 q3 -4 0 -8" stroke="#B7BDD9" strokeWidth="1.2" fill="none" strokeLinecap="round" />
+      {/* plant */}
+      <path d="M8 98 V86 H22 V98Z" fill="#C8693A" />
+      <path d="M15 86 V98 H22 V86Z" fill="#A9562D" />
+      <path d="M15 86 Q4 74 8 62 Q18 72 15 86Z" fill="#5E9C82" />
+      <path d="M15 86 Q26 72 22 60 Q12 70 15 86Z" fill="#4E8A73" />
+      <path d="M15 86 Q15 70 15 56 Q20 70 15 86Z" fill="#6FAE92" />
+    </svg>
+  );
+}
+
+// My day: a small mosque in morning light (lit front, shaded side, two-tone dome), the sun, a palm.
+export function MyDayMenuArt() {
+  return (
+    <svg aria-hidden="true" className={menuArt} viewBox="0 0 200 120">
+      <circle cx="152" cy="30" r="22" fill="#FFE9B5" opacity="0.6" />
+      <circle cx="152" cy="30" r="15" fill="#FFD27A" />
+      <path d="M152 15 a15 15 0 0 1 0 30z" fill="#F7BC55" />
+      <path d="M144 22 a9 9 0 0 1 6 -3" stroke="#FFF1CC" strokeWidth="2" fill="none" strokeLinecap="round" />
+      <path d="M14 30 q8 -6 14 0 q6 -5 12 0z" fill="#FFFFFF" opacity="0.9" />
+      <path d="M0 96 Q60 84 120 92 T200 88 V120 H0Z" fill="#BFE2D5" />
+      {/* minaret */}
+      <rect x="48" y="40" width="9" height="58" fill="#FFFFFF" />
+      <rect x="57" y="40" width="4" height="58" fill="#D7ECE4" />
+      <path d="M45 56 h19 v4 h-19z" fill="#2FA58C" />
+      <path d="M47 40 L54 26 L62 40Z" fill="#2FA58C" />
+      <path d="M54 26 L62 40 H56Z" fill="#1E7A66" />
+      <path d="M54 26 v-5" stroke="#B9862F" strokeWidth="1.4" />
+      {/* hall */}
+      <path d="M70 66 H128 V100 H70Z" fill="#FFFFFF" />
+      <path d="M128 66 L140 62 V98 L128 100Z" fill="#D7ECE4" />
+      <path d="M70 66 L82 62 H140 L128 66Z" fill="#EAF6F1" />
+      {/* dome */}
+      <path d="M78 66 Q78 38 99 36 Q120 38 120 66Z" fill="#2FA58C" />
+      <path d="M99 36 Q120 38 120 66 H99Z" fill="#1E7A66" />
+      <path d="M86 56 Q88 44 98 40" stroke="#7FD0B8" strokeWidth="2.5" fill="none" strokeLinecap="round" />
+      <path d="M99 36 v-7" stroke="#B9862F" strokeWidth="1.4" />
+      <path d="M96 29 a3 3 0 1 0 4 -2 a2.4 2.4 0 1 1 -4 2z" fill="#B9862F" />
+      {/* door and windows */}
+      <path d="M92 100 V86 a7 7 0 0 1 14 0 V100Z" fill="#E8955A" />
+      <path d="M99 79 a7 7 0 0 1 7 7 V100 H99Z" fill="#C8693A" />
+      <path d="M76 78 a4 4 0 0 1 8 0 v8 h-8z M114 78 a4 4 0 0 1 8 0 v8 h-8z" fill="#9FD3C2" />
+      {/* palm */}
+      <path d="M170 100 Q168 80 172 64" stroke="#8A6A4A" strokeWidth="3.5" fill="none" strokeLinecap="round" />
+      <path d="M171 82 Q169 74 172 64" stroke="#6E5236" strokeWidth="1.5" fill="none" />
+      <path d="M172 64 q-14 -4 -20 4 q10 -4 20 -4z M172 64 q14 -5 21 3 q-10 -3 -21 -3z M172 64 q-5 -13 -16 -12 q9 3 16 12z M172 64 q6 -13 16 -10 q-9 2 -16 10z" fill="#4E8A73" />
+      <path d="M0 106 Q80 96 200 104 V120 H0Z" fill="#9FD3C2" />
+      <path d="M0 106 Q40 100 80 101 Q40 106 0 112z" fill="#B7E0D1" />
+    </svg>
+  );
+}

@@ -4,7 +4,8 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { getCurrentCircleId, loadCircle } from "@/lib/circle";
+import { getCurrentCircleId, loadCircle, loadReflections } from "@/lib/circle";
+import { READ_DAYS, TAFSIR_SEEN, todayKey } from "@/lib/private";
 import BottomNav from "../BottomNav";
 
 export default function QuranHome({ index }) {
@@ -12,10 +13,45 @@ export default function QuranHome({ index }) {
   const [finished, setFinished] = useState([]); // juz you've finished in your circle
   const [view, setView] = useState("juz");
   const [query, setQuery] = useState("");
+  const [reflected, setReflected] = useState([]); // ayat your circle reflected on: [{ key, names, body }]
+  const [recent, setRecent] = useState([]); // juz and surahs you started on this device: [{ place, key }]
+  const [week, setWeek] = useState(null); // { days: [true, false, ...], tafsir }
+
+  // Your own reading on this device (private): recently read places and this week's days.
+  useEffect(() => {
+    const list = (k) => JSON.parse(localStorage.getItem(k) ?? "[]");
+    const read = new Set(list(READ_DAYS));
+    const days = Array.from({ length: 7 }, (_, i) => {
+      const d = new Date();
+      d.setDate(d.getDate() - 6 + i);
+      return { key: todayKey(d), letter: d.toLocaleDateString("en", { weekday: "narrow" }) };
+    });
+    const spots = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k.startsWith("rufaqa:spot:")) spots.push({ place: k.slice(12), key: localStorage.getItem(k) });
+    }
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- localStorage is only readable after mount
+    setRecent(spots.filter((x) => x.key).slice(0, 3));
+    setWeek({ days: days.map((d) => ({ ...d, on: read.has(d.key) })), tafsir: list(TAFSIR_SEEN).length });
+  }, []);
 
   useEffect(() => {
     const id = getCurrentCircleId();
     if (!id) return;
+    // Ayat your circle reflected on, newest first, one row per ayah (their own words, never AI).
+    loadReflections(id)
+      .then((all) => {
+        const byKey = new Map();
+        for (const r of all) {
+          if (!r.verse_key) continue;
+          const row = byKey.get(r.verse_key) ?? { key: r.verse_key, names: [], body: r.body };
+          if (!row.names.includes(r.name)) row.names.push(r.name);
+          byKey.set(r.verse_key, row);
+        }
+        setReflected([...byKey.values()].slice(0, 4));
+      })
+      .catch(() => {});
     loadCircle(id)
       .then(({ circle, members, myFinished }) => {
         const me = members.find((m) => m.isMe);
@@ -33,6 +69,21 @@ export default function QuranHome({ index }) {
     );
   }, [query, index.surahs]);
 
+  // "67:9" -> its place in the whole Quran, to measure progress inside a juz or surah.
+  const idOf = (key) => {
+    const [su, ay] = key.split(":").map(Number);
+    return index.surahs[su - 1].offset + ay;
+  };
+  const recentRow = ({ place, key }) => {
+    const [kind, n] = place.split(":");
+    if (kind === "juz") {
+      const j = index.juz[n - 1];
+      return { href: `/read/juz/${n}`, name: `Juz ${n}`, sub: label(j), part: (idOf(key) - j.firstId + 1) / j.count };
+    }
+    const su = index.surahs[n - 1];
+    return { href: `/read/surah/${n}`, name: su.name, sub: `Surah ${n}`, part: Number(key.split(":")[1]) / su.count };
+  };
+
   const label = (j) => {
     const first = index.surahs[j.surahs[0] - 1].name;
     const last = index.surahs[j.surahs[j.surahs.length - 1] - 1].name;
@@ -44,7 +95,7 @@ export default function QuranHome({ index }) {
       <BottomNav active="/read" />
       {/* On a computer: your juz card stays on the left while the list scrolls on the right. */}
       <div className="lg:grid lg:grid-cols-[340px_minmax(0,1fr)] lg:items-start lg:gap-6">
-      <div className="flex flex-col lg:sticky lg:top-8">
+      <div className="flex flex-col">
       <h1 className="font-serif text-[31px] leading-tight">The Quran</h1>
       <p className="mt-1 text-[13px] text-muted">Read any juz or surah, one ayah at a time, with translation and tafsir.</p>
 
@@ -84,16 +135,74 @@ export default function QuranHome({ index }) {
         </Link>
       )}
 
+      {/* On a computer the left column also holds these (phones keep the short page). */}
+      <div className="hidden flex-col gap-3 lg:mt-3 lg:flex">
+        {reflected.length > 0 && (
+          <section className="flex flex-col gap-2 rounded-[20px] border border-paperline bg-paper p-4">
+            <span className="flex flex-col">
+              <span className="font-serif text-[17px] text-goldink">Ayat your circle reflected on</span>
+              <span className="text-xs text-goldink/75">Tap one to open its surah</span>
+            </span>
+            {reflected.map((r) => (
+              <Link key={r.key} href={`/read/surah/${r.key.split(":")[0]}`} className="tap flex min-h-11 items-center gap-2.5 rounded-xl bg-card px-2.5 py-2">
+                <span className="flex-shrink-0 rounded-full bg-teal px-2 py-0.5 text-[11px] font-bold text-white">{r.key}</span>
+                <span className="min-w-0 flex-1 truncate text-[13px] text-body">&ldquo;{r.body}&rdquo;</span>
+                <span className="flex-shrink-0 text-[11px] text-goldink">{r.names.length > 1 ? `${r.names.length} friends` : r.names[0]}</span>
+              </Link>
+            ))}
+          </section>
+        )}
+
+        {recent.length > 0 && (
+          <section className="flex flex-col gap-1 rounded-[20px] border border-line bg-card p-4">
+            <span className="font-serif text-[17px]">Recently read</span>
+            {recent.map((x) => {
+              const r = recentRow(x);
+              return (
+                <Link key={x.place} href={r.href} className="tap flex flex-col gap-1.5 py-2">
+                  <span className="flex items-baseline justify-between gap-2 text-[13px]">
+                    <span className="truncate"><span className="font-semibold">{r.name}</span> <span className="text-muted">· {r.sub}</span></span>
+                    <span className="flex-shrink-0 font-bold text-teal">{x.key}</span>
+                  </span>
+                  <span className="h-1.5 overflow-hidden rounded-full bg-goldsoft">
+                    <span className="block h-full rounded-full bg-gold" style={{ width: `${Math.min(100, Math.max(3, r.part * 100))}%` }} />
+                  </span>
+                </Link>
+              );
+            })}
+          </section>
+        )}
+
+        {week && (
+          <section className="flex flex-col gap-2 rounded-[20px] bg-khatm p-4 text-white">
+            <span className="font-serif text-[17px]">Your week</span>
+            <span className="grid grid-cols-7 gap-1.5">
+              {week.days.map((d, i) => (
+                <span key={d.key} className="flex flex-col items-center gap-1 text-[10px] text-khatmsub">
+                  <span
+                    className={`h-6 w-full rounded-md ${d.on ? "bg-white" : i === 6 ? "border-[1.5px] border-dashed border-white/80" : "bg-white/25"}`}
+                  />
+                  {d.letter}
+                </span>
+              ))}
+            </span>
+            <span className="text-xs text-khatmsub">
+              {week.days.filter((d) => d.on).length} of 7 days read · {week.tafsir} tafsir {week.tafsir === 1 ? "passage" : "passages"} opened
+            </span>
+          </section>
+        )}
+      </div>
+
       </div>
       <div className="flex flex-col">
-      <div role="tablist" aria-label="Browse by" className="mt-5 lg:mt-0 flex gap-1.5 self-start rounded-full bg-chip p-1">
+      <div role="tablist" aria-label="Browse by" className="mt-5 flex gap-1.5 self-start rounded-full bg-readtint p-1 lg:mt-0">
         {[["juz", "Juz"], ["surah", "Surah"]].map(([v, l]) => (
           <button
             key={v}
             role="tab"
             aria-selected={view === v}
             onClick={() => setView(v)}
-            className={`tap min-h-9 rounded-full px-4 text-[13px] ${view === v ? "bg-teal font-bold text-white" : "font-semibold text-muted"}`}
+            className={`tap min-h-9 rounded-full px-4 text-[13px] ${view === v ? "bg-khatm font-bold text-white" : "font-semibold text-goldink"}`}
           >
             {l}
           </button>

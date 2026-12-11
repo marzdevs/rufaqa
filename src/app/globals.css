@@ -54,6 +54,8 @@
   --points: #5E4A8C; --pointssub: #D9CFEF;
   --paper: #FFF8EC; --paperline: #F3DEC4; /* the soft mushaf paper behind the Arabic in the reader */
   --everyone: #F6E7D3; --everyonesub: #7A5A3A; --everyoneink: #3B2410; --everyoneline: #EAD3B8;
+  /* Soft tints of each page's deep color: the side menu on computers, and light cards on Read and Journal. */
+  --circletint: #E5F0F9; --readtint: #FBEADB; --journaltint: #E6E8F4; --mydaytint: #E0F1EB;
 }
 
 /* Scene colors for the older themes, so the dune scene still fits if you switch back.
@@ -120,6 +122,10 @@
   --color-paper: var(--paper, #FFF8EC);
   --color-paperline: var(--paperline, #F3DEC4);
   --color-points: var(--points, #5E4A8C);
+  --color-circletint: var(--circletint, #E5F0F9);
+  --color-readtint: var(--readtint, #FBEADB);
+  --color-journaltint: var(--journaltint, #E6E8F4);
+  --color-mydaytint: var(--mydaytint, #E0F1EB);
   --color-pointssub: var(--pointssub, #D9CFEF);
   --color-everyone: var(--everyone, #F6E7D3);
   --color-everyonesub: var(--everyonesub, #7A5A3A);
