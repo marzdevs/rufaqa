@@ -579,20 +579,20 @@ function reflectedLabel(list) {
 // a palm), drawn for Rufaqa like the dune track on Circle home.
 function AyahBand({ surah, name, verseKey }) {
   return (
-    <div className="relative -mx-[18px] h-24 overflow-hidden bg-vote text-white">
-      <svg aria-hidden="true" className="absolute inset-0 h-full w-full" viewBox="0 0 330 96" preserveAspectRatio="xMaxYMax slice">
+    <div className="relative -mx-[18px] h-[104px] overflow-hidden bg-vote text-white">
+      <svg aria-hidden="true" className="absolute inset-0 h-full w-full" viewBox="0 0 330 104" preserveAspectRatio="xMaxYMax slice">
         <circle cx="282" cy="30" r="12" fill="#FFE1A0" />
         <circle cx="262" cy="20" r="1.3" fill="#fff" />
         <circle cx="236" cy="40" r="1" fill="#fff" />
-        <path d="M0 70 Q90 50 180 64 T330 56 V96 H0Z" fill="#F0CDA8" />
-        <rect x="300" y="44" width="3" height="24" rx="1.5" fill="#4E7A69" />
+        <path d="M0 86 Q90 74 180 82 T330 76 V104 H0Z" fill="#F0CDA8" />
+        <rect x="300" y="56" width="3" height="24" rx="1.5" fill="#4E7A69" />
         <path
-          d="M301.5 46 q-10 -3 -15 4 q8 -3 15 -4z M301.5 46 q10 -4 16 3 q-8 -2 -16 -3z M301.5 46 q-4 -9 -12 -9 q7 3 12 9z M301.5 46 q4 -10 12 -8 q-7 2 -12 8z"
+          d="M301.5 58 q-10 -3 -15 4 q8 -3 15 -4z M301.5 58 q10 -4 16 3 q-8 -2 -16 -3z M301.5 58 q-4 -9 -12 -9 q7 3 12 9z M301.5 58 q4 -10 12 -8 q-7 2 -12 8z"
           fill="#3F6B5A"
         />
-        <path d="M0 84 Q110 70 220 80 T330 76 V96 H0Z" fill="#E3AE82" />
+        <path d="M0 96 Q110 88 220 94 T330 92 V104 H0Z" fill="#E3AE82" />
       </svg>
-      <div className="relative flex flex-col px-[18px] pt-3.5">
+      <div className="relative flex flex-col px-[18px] pt-3">
         <span className="text-[11px] text-votesub">Surah {surah}</span>
         <span className="font-serif text-xl leading-tight">
           {name} · {verseKey}
