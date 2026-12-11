@@ -1,6 +1,6 @@
 "use client";
 
-// The interactive part of the reader: which ayah you're on, the Meaning/Tafsir tabs, next/previous.
+// The interactive part of the reader: which ayah you're on, the Meaning/Tafsir/Community tabs, next/previous.
 // Works for a juz or a whole surah. Your spot = the last ayah you finished.
 // Reading your circle's current juz saves your spot to the circle (friends see it on the track);
 // anything else you read is saved only in this browser.
@@ -26,6 +26,7 @@ export default function Reader({ title, subtitle, place, juz = null, quarters = 
   const [tajweed, setTajweed] = useStored("rufaqa:tajweed", false);
   const [showKey, setShowKey] = useState(false); // the color key stays folded until you ask for it
   const [tafsirs, setTafsirs] = useState({}); // verse key -> { name, covers, paragraphs } or { error }
+  const [community, setCommunity] = useState({}); // verse key -> { total, posts } or { error } (QuranReflect)
   const [circleId, setCircleId] = useState(null);
   const [tracked, setTracked] = useState(false); // true = this is your circle's juz, so your spot is shared
   const [spot, setSpot] = useState(null); // last ayah finished, e.g. "67:3"
@@ -124,6 +125,15 @@ export default function Reader({ title, subtitle, place, juz = null, quarters = 
       })
       .catch(() => setTafsirs((t) => ({ ...t, [verse.key]: { error: "Couldn't load the tafsir." } })));
   }, [tab, verse.key, tafsirs]);
+
+  // QuranReflect reflections load only when someone opens the Community tab.
+  useEffect(() => {
+    if (tab !== "community" || community[verse.key]) return;
+    fetch(`/api/community?key=${verse.key}`)
+      .then((r) => r.json())
+      .then((data) => setCommunity((c) => ({ ...c, [verse.key]: data })))
+      .catch(() => setCommunity((c) => ({ ...c, [verse.key]: { error: "Couldn't load reflections from QuranReflect." } })));
+  }, [tab, verse.key, community]);
 
   function goTo(i) {
     setIndex(i);
@@ -227,9 +237,8 @@ export default function Reader({ title, subtitle, place, juz = null, quarters = 
       </div>
 
       <article key={verse.key} className="ayah-in mt-4 flex flex-col gap-3.5 rounded-[20px] border border-line bg-card px-[18px] py-5 outline outline-1 outline-offset-[-7px] outline-hairline">
-        <div className="flex items-center justify-between gap-2">
-        <div role="tablist" className="flex gap-1.5 self-start rounded-full bg-chip p-1">
-          {["meaning", "tafsir"].map((t) => (
+        <div role="tablist" className="flex gap-1 self-start rounded-full bg-chip p-1">
+          {["meaning", "tafsir", "community"].map((t) => (
             <button
               key={t}
               role="tab"
@@ -243,23 +252,24 @@ export default function Reader({ title, subtitle, place, juz = null, quarters = 
             </button>
           ))}
         </div>
-          <button
-            onClick={() => setTajweed(!tajweed)}
-            aria-pressed={tajweed}
-            className={`flex min-h-[34px] items-center gap-1.5 rounded-xl border px-3 text-xs font-semibold ${
-              tajweed ? "border-teal bg-tealsoft text-teal" : "border-line bg-card text-muted"
-            }`}
-          >
-            <TajweedDots />
-            Tajweed
-          </button>
-        </div>
 
         <div className="-mb-1 flex items-center justify-between gap-2">
           <span className="text-xs font-semibold text-teal">
             {surahName} · {verse.key}
           </span>
-          {verse.audio && <AyahAudio src={verse.audio} verseKey={verse.key} />}
+          <span className="flex items-center gap-2">
+            <button
+              onClick={() => setTajweed(!tajweed)}
+              aria-pressed={tajweed}
+              className={`flex min-h-[34px] items-center gap-1.5 rounded-xl border px-3 text-xs font-semibold ${
+                tajweed ? "border-teal bg-tealsoft text-teal" : "border-line bg-card text-muted"
+              }`}
+            >
+              <TajweedDots />
+              Tajweed
+            </button>
+            {verse.audio && <AyahAudio src={verse.audio} verseKey={verse.key} />}
+          </span>
         </div>
         <p dir="rtl" lang="ar" className="font-arabic text-right text-[27px] leading-[1.9]">
           {tajweed && verse.tajweed?.length
@@ -292,6 +302,8 @@ export default function Reader({ title, subtitle, place, juz = null, quarters = 
               {tajweed && " · Tajweed marks: Quran Foundation"}
             </span>
           </>
+        ) : tab === "community" ? (
+          <CommunityReflections data={community[verse.key]} verseKey={verse.key} />
         ) : !tafsir ? (
           <p className="text-sm text-muted">Loading tafsir…</p>
         ) : tafsir.error ? (
@@ -558,6 +570,53 @@ function reflectedLabel(list) {
 
 // The Masha'Allah moment: you finished your circle's juz. Shows the juz's last ayah exactly as the
 // Quran Foundation API gave it (Arabic, translation and citation), then lets you go on or share.
+// Public reflections on this ayah from QuranReflect (Quran Foundation's reflection community).
+// Personal thoughts by readers, clearly labelled as not tafsir, each with its author and a link to the original.
+function CommunityReflections({ data, verseKey }) {
+  const [open, setOpen] = useState(null);
+
+  if (!data) return <p className="text-sm text-muted">Loading reflections…</p>;
+  if (data.error) return <p className="text-sm text-coral">{data.error}</p>;
+
+  return (
+    <div className="flex flex-col gap-3">
+      <p className="text-xs text-muted">
+        Personal reflections by Quran.com readers on QuranReflect. They are not tafsir; for the meaning, see the Tafsir tab.
+      </p>
+      {data.posts.length === 0 ? (
+        <p className="text-sm text-muted">No one has shared a reflection on {verseKey} on QuranReflect yet.</p>
+      ) : (
+        <div className="flex max-h-[45dvh] flex-col gap-2.5 overflow-y-auto pr-1">
+          {data.posts.map((p) => {
+            const isOpen = open === p.id;
+            return (
+              <div key={p.id} className="flex flex-col gap-1.5 rounded-xl bg-sand px-3 py-2.5">
+                <div className="flex items-baseline justify-between gap-2">
+                  <span className="truncate text-[13px] font-semibold text-ink">{p.author}</span>
+                  <span className="flex-shrink-0 text-[11px] text-subtle">{p.likes} likes</span>
+                </div>
+                <p className={`whitespace-pre-line text-[14px] leading-relaxed text-body ${isOpen ? "" : "line-clamp-5"}`}>{p.body}</p>
+                {p.alsoAbout.length > 0 && <span className="text-[11px] text-subtle">Also about {p.alsoAbout.join(", ")}</span>}
+                <div className="flex items-center justify-between gap-2">
+                  <button onClick={() => setOpen(isOpen ? null : p.id)} aria-expanded={isOpen} className="min-h-9 text-xs font-bold text-teal">
+                    {isOpen ? "Show less" : "Read more"}
+                  </button>
+                  <a href={p.url} target="_blank" rel="noopener noreferrer" className="min-h-9 content-center text-xs font-semibold text-muted underline">
+                    Open on QuranReflect
+                  </a>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+      <span className="text-xs text-subtle">
+        {data.total > data.posts.length ? `Most liked of ${data.total} reflections on ${verseKey}` : `Reflections on ${verseKey}`} · QuranReflect, Quran Foundation
+      </span>
+    </div>
+  );
+}
+
 function FinishCard({ juz, verse, surahName }) {
   const [shared, setShared] = useState(null);
   const last = juz === 30;
