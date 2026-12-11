@@ -436,7 +436,7 @@ function AyahAudio({ src, verseKey }) {
       <button
         onClick={toggle}
         aria-label={state === "playing" ? `Pause the recitation of ${verseKey}` : `Listen to ${verseKey}, recited by ${RECITATION.name}`}
-        className={`flex h-10 w-10 items-center justify-center rounded-full border ${
+        className={`tap flex h-10 w-10 items-center justify-center rounded-full border ${
           state === "playing" ? "border-teal bg-teal text-white" : "border-tealline bg-tealsoft text-teal"
         }`}
       >
@@ -619,10 +619,10 @@ function CommunityReflections({ data, verseKey }) {
                 <p className={`whitespace-pre-line text-[14px] leading-relaxed text-body ${isOpen ? "" : "line-clamp-5"}`}>{p.body}</p>
                 {p.alsoAbout.length > 0 && <span className="text-[11px] text-subtle">Also about {p.alsoAbout.join(", ")}</span>}
                 <div className="flex items-center justify-between gap-2">
-                  <button onClick={() => setOpen(isOpen ? null : p.id)} aria-expanded={isOpen} className="min-h-9 text-xs font-bold text-teal">
+                  <button onClick={() => setOpen(isOpen ? null : p.id)} aria-expanded={isOpen} className="tap min-h-9 text-xs font-bold text-teal">
                     {isOpen ? "Show less" : "Read more"}
                   </button>
-                  <a href={p.url} target="_blank" rel="noopener noreferrer" className="min-h-9 content-center text-xs font-semibold text-muted underline">
+                  <a href={p.url} target="_blank" rel="noopener noreferrer" className="tap min-h-9 content-center text-xs font-semibold text-muted underline">
                     Open on QuranReflect
                   </a>
                 </div>

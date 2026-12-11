@@ -109,7 +109,7 @@ export default function ReadingCalendar() {
 
       <section className="mt-4 rounded-[20px] border border-line bg-card p-3.5">
         <div className="flex items-center justify-between">
-          <button onClick={() => step(-1)} aria-label="Previous month" className="flex h-10 w-10 items-center justify-center rounded-xl text-teal" disabled={!month}>
+          <button onClick={() => step(-1)} aria-label="Previous month" className="tap flex h-10 w-10 items-center justify-center rounded-xl text-teal" disabled={!month}>
             <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M15 18l-6-6 6-6" /></svg>
           </button>
           <span className="font-serif text-lg">
@@ -119,7 +119,7 @@ export default function ReadingCalendar() {
             onClick={() => step(1)}
             aria-label="Next month"
             disabled={!month || isThisMonth}
-            className="flex h-10 w-10 items-center justify-center rounded-xl text-teal disabled:opacity-30"
+            className="tap flex h-10 w-10 items-center justify-center rounded-xl text-teal disabled:opacity-30"
           >
             <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 18l6-6-6-6" /></svg>
           </button>

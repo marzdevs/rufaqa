@@ -153,3 +153,18 @@ a:active {
   font-weight: 600;
   word-spacing: 0.14em; /* Reem Kufi's own word space is narrow */
 }
+
+/* "tap": a 44×44 touch area around small buttons and links, without changing how they look
+   (Apple and Android both ask for at least 44 points). */
+.tap {
+  position: relative;
+}
+.tap::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(100%, 44px);
+  height: max(100%, 44px);
+  transform: translate(-50%, -50%);
+}

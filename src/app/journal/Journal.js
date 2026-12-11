@@ -102,7 +102,7 @@ export default function Journal({ surahs }) {
             key={value}
             onClick={() => setFilter(value)}
             aria-pressed={filter === value}
-            className={`min-h-9 rounded-xl px-3.5 text-[13px] ${
+            className={`tap min-h-9 rounded-xl px-3.5 text-[13px] ${
               filter === value ? "bg-ink font-bold text-white" : "border border-line bg-card font-semibold"
             }`}
           >
@@ -140,7 +140,7 @@ export default function Journal({ surahs }) {
               <p className="whitespace-pre-line text-[13px] leading-normal text-body">{e.body}</p>
               <div className="flex items-center justify-between">
                 <span className="text-[11px] text-subtle">{e.kind === "reflection" ? "Shared with circle · in Circle talk" : "Private"}</span>
-                <button onClick={() => remove(e)} className="min-h-9 px-2 text-[11px] font-semibold text-muted underline">
+                <button onClick={() => remove(e)} className="tap min-h-9 px-2 text-[11px] font-semibold text-muted underline">
                   Delete
                 </button>
               </div>

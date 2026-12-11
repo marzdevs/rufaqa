@@ -119,7 +119,7 @@ export default function MyDay() {
               <button
                 onClick={() => setDuas(duas.filter((x) => x.id !== d.id))}
                 aria-label={`Remove: ${d.text}`}
-                className="flex h-9 w-9 items-center justify-center text-subtle"
+                className="tap flex h-9 w-9 items-center justify-center text-subtle"
               >
                 <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
               </button>
@@ -135,7 +135,7 @@ export default function MyDay() {
               aria-label="New du'a"
               className="min-h-10 flex-grow bg-transparent text-sm outline-none placeholder:text-faint"
             />
-            {newDua.trim() && <button className="min-h-9 rounded-xl bg-teal px-4 text-sm font-bold text-white">Add</button>}
+            {newDua.trim() && <button className="tap min-h-9 rounded-xl bg-teal px-4 text-sm font-bold text-white">Add</button>}
           </form>
         </div>
       </Section>
@@ -242,7 +242,7 @@ function Dhikr({ counts, onChange }) {
       <div className="mt-2 flex items-center justify-between">
         <span className="text-xs text-subtle">Tap a phrase each time you say it. 33 each.</span>
         {any && (
-          <button onClick={() => onChange({})} className="min-h-9 px-1 text-xs font-semibold text-teal">
+          <button onClick={() => onChange({})} className="tap min-h-9 px-1 text-xs font-semibold text-teal">
             Start over
           </button>
         )}

@@ -45,7 +45,7 @@ export default function WeekStrip({ circleId, members }) {
     <section className="mt-3 rounded-[18px] border border-line bg-card px-3 pb-2.5 pt-3">
       <div className="flex items-center justify-between px-1">
         <span className="text-sm font-bold">This week</span>
-        <Link href="/calendar" className="flex min-h-8 items-center gap-0.5 text-xs font-semibold text-teal">
+        <Link href="/calendar" className="tap flex min-h-8 items-center gap-0.5 text-xs font-semibold text-teal">
           Calendar
           <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M9 18l6-6-6-6" /></svg>
         </Link>

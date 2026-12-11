@@ -129,7 +129,7 @@ export default function CircleHome({ circleId, onLeave }) {
           <span className="truncate text-[13px] text-muted">{circle.name}</span>
         </div>
         <div className="flex flex-shrink-0 items-center gap-2">
-          <button onClick={invite} className="min-h-10 rounded-xl border border-line bg-card px-3.5 text-[13px] font-bold text-teal">
+          <button onClick={invite} className="tap min-h-10 rounded-xl border border-line bg-card px-3.5 text-[13px] font-bold text-teal">
             {copied ? "Copied" : "Invite"}
           </button>
           {me && (
@@ -230,7 +230,7 @@ export default function CircleHome({ circleId, onLeave }) {
               setConfirming(null);
               setHostNote(null);
             }}
-            className="min-h-9 px-1 text-xs font-semibold text-teal underline-offset-2 hover:underline"
+            className="tap min-h-9 px-1 text-xs font-semibold text-teal underline-offset-2 hover:underline"
           >
             {managing ? "Done" : "Manage"}
           </button>
@@ -265,7 +265,7 @@ export default function CircleHome({ circleId, onLeave }) {
             {managing && !m.isMe ? (
               <button
                 onClick={() => setConfirming(m)}
-                className="min-h-9 rounded-xl border border-line bg-sand px-3 text-xs font-semibold text-coral"
+                className="tap min-h-9 rounded-xl border border-line bg-sand px-3 text-xs font-semibold text-coral"
               >
                 Remove
               </button>
@@ -283,7 +283,7 @@ export default function CircleHome({ circleId, onLeave }) {
                     setCheerNote(null);
                   }}
                   aria-expanded={cheering === m.id}
-                  className="min-h-7 rounded-full border border-lapisline bg-lapissoft px-2.5 text-[11px] font-bold text-lapisink"
+                  className="tap min-h-7 rounded-full border border-lapisline bg-lapissoft px-2.5 text-[11px] font-bold text-lapisink"
                 >
                   Cheer
                 </button>
@@ -684,7 +684,7 @@ function CheerPicker({ friend, sent, note, onSend }) {
                 await onSend(kind);
                 setBusy(null);
               }}
-              className={`min-h-9 rounded-xl border px-3 text-left text-xs font-semibold ${
+              className={`tap min-h-9 rounded-xl border px-3 text-left text-xs font-semibold ${
                 done ? "border-lapisline bg-card text-subtle" : "border-lapisline bg-card text-lapisink"
               }`}
             >
