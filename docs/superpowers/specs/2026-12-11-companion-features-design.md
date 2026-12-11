@@ -22,6 +22,7 @@ their progress. Judges still get in with one tap.
 - Family circle (later).
 - Moving My day, Iftar to suhoor and private journal entries to Supabase (later; they stay in localStorage).
 - Quran ID login.
+- Morning/evening hadith adhkar (needs a reliable hadith source with references; after the deadline).
 
 ## Anti-goals (a failure even if it works)
 
@@ -95,6 +96,30 @@ their progress. Judges still get in with one tap.
 - An image route using Next's `ImageResponse`: "I finished juz 5 with my circle", Rufaqa name,
   link to the site. No private data, no member names except your own display name.
 
+### 7. Du'as from the Quran (My day)
+- A "Du'as from the Quran" list: a fixed set of verse keys (2:201, 2:250, 2:286, 3:8, 3:16, 3:147, 3:193,
+  7:23, 14:40, 14:41, 17:24, 18:10, 20:114, 23:118, 25:74, 59:10, 66:8). We pick which ayat; the Arabic,
+  translation and citation come only from the Content API. Tap to open, "Made today" check, Listen.
+- Marwa checks each one shows the expected du'a before we ship.
+- Private, localStorage, like the rest of My day. The existing personal du'a list stays.
+
+### 8. Dhikr counter (My day)
+- Three tap counters: SubhanAllah, Alhamdulillah, Allahu akbar, 33 each, with a gentle "Done" at 33.
+- Only these short phrases are typed in the app (not Quran text, no explanations). Saved per day in localStorage.
+
+### 9. Days fasted (My day)
+- One toggle per day: "Fasting today". Private, localStorage.
+
+### 10. Stats page (private)
+- A new `/stats` screen, opened from My day and the Me page. Week by week (Saturday to Friday), with
+  previous/next week arrows.
+- Quran: pages read, ayat read, days read (from your own `reading_days` rows in Supabase).
+- Pages: the Content API gives each ayah's mushaf page; a server route builds and caches the first ayah
+  of each of the 604 pages, and a day's pages are the pages its ayah range spans ("about 6 pages").
+- Health (habits only, no calories or weight): water glasses per day, meals checked, morning check-in mix.
+- Worship: prayers prayed, tahajjud nights, days fasted, dhikr totals, Quran du'as made.
+- Everything except Quran reading stays in localStorage and is never sent to the circle.
+
 ### Docs
 - Update CLAUDE.md: "No global leaderboards" becomes "Circle-only leaderboard with points; no global
   rankings". Add Google sign-in to the stack.
@@ -116,6 +141,9 @@ their progress. Judges still get in with one tap.
 - [ ] Leaderboard screen (This week / All time)
 - [ ] SQL: `cheers` table → Marwa runs it in Supabase
 - [ ] One-tap cheers
+- [ ] Days fasted toggle + dhikr counter in My day
+- [ ] Du'as from the Quran in My day (Marwa checks each du'a)
+- [ ] Stats page (week by week, pages read)
 - [ ] Shareable finish card (if time)
 - [ ] Update CLAUDE.md and README
 - [ ] Sunday: demo video, submit, tag the commit, stop pushing
