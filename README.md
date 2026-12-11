@@ -29,7 +29,7 @@ Also included:
 - **Host controls.** Whoever made the circle can remove someone who wasn't invited (they're blocked from rejoining) and make a new invite code so the old one stops working. Enforced in the database.
 - **Change the juz together.** Anyone can suggest a juz; it changes when 2 people agree. Each person then chooses to move with their companions or finish their current juz first.
 - **Listen to each ayah.** A play button on the ayah card plays Mishary Rashid Alafasy's recitation of that ayah (recorded audio from the Quran Foundation API).
-- **Tajweed colors.** One tap in the reader colors the ayah by tajweed rule (madd in reds, ghunnah rules in greens, qalqalah in blue, silent letters in grey), with a key naming the rules in that ayah. Tap a rule for a one-line note on how to read it.
+- **Tajweed colors.** One tap in the reader colors the ayah by tajweed rule (madd in reds, ghunnah rules in greens, qalqalah in blue, silent letters in grey), with a key naming the rules in that ayah.
 - **The whole Quran.** The Read tab lists all 30 juz and all 114 surahs (with search). Any of them opens in the same one-ayah-at-a-time reader with translation and tafsir.
 - **Journal.** Notes linked to any ayah of the Quran (with its Arabic and translation), or free notes, with search and filters. Private by default, or shared with your circle.
 - **My day (private).** Your juz progress, five daily prayers, tahajjud, water glasses and a du'a list.

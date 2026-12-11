@@ -24,7 +24,6 @@ export default function Reader({ title, subtitle, place, juz = null, quarters = 
   const [tab, setTab] = useState("meaning");
   // Tajweed colors: off by default, remembered on this device.
   const [tajweed, setTajweed] = useStored("rufaqa:tajweed", false);
-  const [openRule, setOpenRule] = useState(null); // { key, rule }: the rule whose note is showing
   const [showKey, setShowKey] = useState(false); // the color key stays folded until you ask for it
   const [tafsirs, setTafsirs] = useState({}); // verse key -> { name, covers, paragraphs } or { error }
   const [circleId, setCircleId] = useState(null);
@@ -282,8 +281,6 @@ export default function Reader({ title, subtitle, place, juz = null, quarters = 
             shown={showKey}
             onToggle={() => setShowKey(!showKey)}
             rules={rulesIn(verse.tajweed)}
-            open={openRule?.key === verse.key ? openRule.rule : null}
-            onOpen={(rule) => setOpenRule(rule ? { key: verse.key, rule } : null)}
           />
         )}
 
@@ -453,8 +450,8 @@ function AyahAudio({ src, verseKey }) {
   );
 }
 
-// The rules used in this ayah, folded behind a small "Color key" toggle. Tap a rule to see what it means.
-function TajweedKey({ shown, onToggle, rules, open, onOpen }) {
+// The rules used in this ayah, folded behind a small "Color key" toggle: each color and its rule name.
+function TajweedKey({ shown, onToggle, rules }) {
   if (!rules.length) return <p className="-mt-2 text-[11px] text-subtle">No tajweed rules marked in this ayah.</p>;
   return (
     <div className="-mt-2 flex flex-col gap-1.5">
@@ -469,29 +466,17 @@ function TajweedKey({ shown, onToggle, rules, open, onOpen }) {
         </svg>
       </button>
       {shown && (
-        <div className="flex flex-wrap gap-1">
+        <ul className="flex flex-wrap gap-1">
           {rules.map((r) => (
-            <button
+            <li
               key={r}
-              onClick={() => onOpen(open === r ? null : r)}
-              aria-expanded={open === r}
-              className={`flex min-h-[24px] items-center gap-1 rounded-md border px-1.5 text-[10px] font-semibold ${
-                open === r ? "border-ink bg-card text-ink" : "border-line bg-sand text-body"
-              }`}
+              className="flex min-h-[24px] items-center gap-1 rounded-md border border-line bg-sand px-1.5 text-[10px] font-semibold text-body"
             >
               <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full" style={{ background: TAJWEED[r].color }} />
               {TAJWEED[r].name}
-            </button>
+            </li>
           ))}
-        </div>
-      )}
-      {shown && open && (
-        <p className="rounded-md bg-sand px-2.5 py-1.5 text-[11px] leading-normal text-body">
-          <span className="font-semibold" style={{ color: TAJWEED[open].color }}>
-            {TAJWEED[open].name}:
-          </span>{" "}
-          {TAJWEED[open].note}
-        </p>
+        </ul>
       )}
     </div>
   );
