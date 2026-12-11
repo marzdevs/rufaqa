@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { createCircle, joinCircle, setMyColor, DEMO_CODE } from "@/lib/circle";
 import { MEMBER_COLORS, isMemberColor } from "@/lib/colors";
 import ColorPicker from "./ColorPicker";
-import DuneScene, { pathPoint } from "./DuneScene";
+import DuneScene, { pathPoint, useDayPhase } from "./DuneScene";
 import { LangSwitch } from "./LangRoot";
 import { useT } from "@/lib/lang";
 
@@ -68,7 +68,10 @@ export default function Welcome({ onJoined }) {
   const demo = () => run(() => joinCircle(DEMO_CODE, name));
 
   return (
-    <main className="flex flex-col gap-6 lg:mx-auto lg:w-full lg:max-w-[460px]">
+    // Phones: one column. Computers: two columns (the idea on one side, your name and the buttons on the
+    // other), so the whole screen fits without scrolling.
+    <main className="flex flex-col gap-6 lg:mx-auto lg:grid lg:min-h-[calc(100dvh-4rem)] lg:w-full lg:max-w-[980px] lg:grid-cols-2 lg:items-center lg:gap-x-14">
+      <div className="flex flex-col gap-6">
       <header className="flex flex-col gap-2 pt-2">
         {/* English or Arabic, chosen before anything else */}
         <LangSwitch className="self-start" />
@@ -80,7 +83,9 @@ export default function Welcome({ onJoined }) {
       </header>
 
       <TrackPreview />
+      </div>
 
+      <div className="flex flex-col gap-6">
       <label className="flex flex-col gap-2">
         <span className="font-serif text-[17px] text-ink">{t("Your name")}</span>
         <input
@@ -186,13 +191,16 @@ export default function Welcome({ onJoined }) {
 
       {error && <p className="text-sm text-coral" role="alert">{t(error)}</p>}
       <p className="text-center text-xs text-subtle">{t("No sign-up needed. Your circle only sees your name and reading spot.")}</p>
+      </div>
     </main>
   );
 }
 
 // A small picture of the idea: friends' initials at their spots on a path through the dunes (today's juz).
+// Like the Circle home hero, the card is the arch itself: the caption sits on the front dune's color.
 function TrackPreview() {
   const { t } = useT();
+  const phase = useDayPhase();
   const people = [
     { i: "S", at: 100, bg: "#F3E3BF" },
     { i: "A", at: 78, bg: "#D6E8E6" },
@@ -200,7 +208,7 @@ function TrackPreview() {
     { i: "You", at: 20, bg: "#F6D7CC", me: true },
   ];
   return (
-    <figure className="overflow-hidden rounded-[22px] border border-line bg-card">
+    <figure data-sky={phase} className="overflow-hidden rounded-[22px] text-sceneink">
       <DuneScene label={t("Illustration: four friends' initials along a path through the dunes, one of them reading now")} progress={20}>
         {people.map((p) => (
           <span
@@ -215,12 +223,12 @@ function TrackPreview() {
           </span>
         ))}
       </DuneScene>
-      <figcaption className="flex flex-col gap-1 px-4 pb-4 pt-2">
+      <figcaption className="-mt-px flex flex-col gap-1 bg-dune3 px-4 pb-4 pt-1">
         <span className="flex items-baseline justify-between">
           <span className="font-serif text-[19px]">{t("Juz {n}", { n: 29 })}</span>
-          <span className="text-xs text-muted">{t("Reading together")}</span>
+          <span className="text-xs text-scenesub">{t("Reading together")}</span>
         </span>
-        <span className="flex items-center gap-1.5 text-xs text-muted">
+        <span className="flex items-center gap-1.5 text-xs text-scenesub">
           <span className="h-2 w-2 rounded-full bg-live" />
           {t("See where each friend stopped, and who is reading right now.")}
         </span>
