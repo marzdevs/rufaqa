@@ -150,13 +150,13 @@ export default function MyDay() {
             <span className="text-xs">{meals} of 4 meal habits</span>
           </span>
         </Link>
-        <Link href="/me" className="flex min-h-[96px] flex-col justify-between rounded-[18px] border border-line bg-card p-3.5">
+        <Link href="/stats" className="flex min-h-[96px] flex-col justify-between rounded-[18px] border border-line bg-card p-3.5">
           <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" className="stroke-teal" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <rect x="4" y="4" width="6" height="6" rx="1.5" /><rect x="14" y="4" width="6" height="6" rx="1.5" /><rect x="4" y="14" width="6" height="6" rx="1.5" /><rect x="14" y="14" width="6" height="6" rx="1.5" />
           </svg>
           <span className="flex flex-col gap-0.5">
-            <span className="text-sm font-bold">Your progress</span>
-            <span className="text-xs text-muted">Last 30 days</span>
+            <span className="text-sm font-bold">Your stats</span>
+            <span className="text-xs text-muted">Day by day, week by week</span>
           </span>
         </Link>
       </div>

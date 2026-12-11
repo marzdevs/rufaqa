@@ -71,6 +71,7 @@ See `supabase/schema.sql` (tables + RLS). Summary:
 5. **My day (private)** — 5 prayers, tahajjud toggle, du'a list, link to Iftar to suhoor.
 6. **Progress** — days read, reflections, 30-day grid, circle journey, private prayer count.
 7. **Iftar to suhoor (private)** — 8 water glasses, meal checklist, morning check-in (Tired / Okay / Energized), simple insight. Habits only: no calories or weight.
+9. **Your stats (private)** — `/stats`, Day and Week tabs, from your own `reading_days` rows plus My day's localStorage. No pages read (cut for time), no calories or weight.
 8. **Journal** — entries list with search and filters, New entry (free notes or verse-linked).
 - Plus a first screen: enter your name → create a circle, join with a code, or **Try the demo circle**.
 

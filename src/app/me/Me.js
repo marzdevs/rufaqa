@@ -166,6 +166,11 @@ export default function Me() {
         <Row label="Private journal notes" value={notes ?? "–"} href="/journal" />
       </section>
 
+      <Link href="/stats" className="mt-3 flex min-h-12 items-center justify-between rounded-[18px] border border-line bg-card px-4">
+        <span className="text-sm font-bold">Your stats by day and week</span>
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" className="stroke-teal" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 18l6-6-6-6" /></svg>
+      </Link>
+
       <p className="mt-3 text-center text-xs text-subtle">
         Prayers, fasting, dhikr, du&apos;a and reading days are saved on this device only.
       </p>
