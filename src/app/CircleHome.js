@@ -29,6 +29,7 @@ import {
 import { todayKey } from "@/lib/private";
 import { juzLabel } from "@/lib/quranIndex";
 import { useT } from "@/lib/lang";
+import { LangToggle } from "./LangRoot";
 
 // Status chips on the warm sand "Where everyone is" card.
 const STATUS_STYLE = {
@@ -130,17 +131,18 @@ export default function CircleHome({ circleId, onLeave }) {
         <div className="flex min-w-0 items-center gap-2.5">
           <div className="flex">
             {members.slice(0, 3).map((m, i) => (
-              <Avatar key={m.id} m={m} size={30} className={`border-2 border-sand ${i ? "-ml-2" : ""}`} />
+              <Avatar key={m.id} m={m} size={30} className={`border-2 border-sand ${i ? "-ms-2" : ""}`} />
             ))}
             {members.length > 3 && (
-              <span className="-ml-2 flex h-[30px] w-[30px] items-center justify-center rounded-full border-2 border-sand bg-line text-[10px] font-bold">
+              <span className="-ms-2 flex h-[30px] w-[30px] items-center justify-center rounded-full border-2 border-sand bg-line text-[10px] font-bold">
                 <bdi dir="ltr">+{members.length - 3}</bdi>
               </span>
             )}
           </div>
-          <span className="truncate text-[13px] text-muted">{circle.name}</span>
+          <span dir="auto" className="truncate text-[13px] text-muted">{circle.name}</span>
         </div>
         <div className="flex flex-shrink-0 items-center gap-2">
+          <LangToggle />
           <button onClick={invite} className="tap min-h-10 rounded-xl border border-line bg-card px-3.5 text-[13px] font-bold text-teal">
             {copied ? t("Copied") : t("Invite")}
           </button>

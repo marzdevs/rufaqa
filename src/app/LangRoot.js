@@ -15,6 +15,24 @@ export default function LangRoot() {
   return null;
 }
 
+// One small button for the top of Circle home: it names the other language, so one tap switches.
+// Shown in that language's own words, so someone who can't read the current one still finds it.
+export function LangToggle({ className = "" }) {
+  const { lang } = useT();
+  const next = lang === "ar" ? "en" : "ar";
+  return (
+    <button
+      type="button"
+      lang={next}
+      onClick={() => setLang(next)}
+      aria-label={next === "ar" ? "التبديل إلى العربية" : "Switch to English"}
+      className={`tap min-h-10 rounded-xl border border-line bg-card px-3 text-[13px] font-bold text-ink ${className}`}
+    >
+      {next === "ar" ? "العربية" : "English"}
+    </button>
+  );
+}
+
 // A small English / العربية switch, used on the first screen and on your profile.
 export function LangSwitch({ className = "" }) {
   const { t, lang } = useT();
