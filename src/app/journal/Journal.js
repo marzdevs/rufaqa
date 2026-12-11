@@ -7,6 +7,14 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { deleteJournalEntry, deleteReflection, getCurrentCircleId, loadMyJournal, postReflection, saveJournalEntry } from "@/lib/circle";
 import BottomNav from "../BottomNav";
+import { DeskArt } from "../CardArt";
+
+// One tap starts an entry with one of these as its title. Prompts for your own writing only.
+const PROMPTS = [
+  ["An ayah that stayed with me", "bg-lapissoft text-lapisink"],
+  ["Something I'm grateful for", "bg-goldsoft text-goldink"],
+  ["A du'a I'm making", "bg-tealsoft text-teal"],
+];
 
 const FILTERS = [
   ["all", "All"],
@@ -19,12 +27,18 @@ export default function Journal({ surahs }) {
   const [error, setError] = useState(null);
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState("all");
-  const [writing, setWriting] = useState(false);
+  const [writing, setWriting] = useState(false); // false, or the title to start with ("" for none)
   const [circleId, setCircleId] = useState(null);
+  const [weekDays, setWeekDays] = useState(0);
 
   const refresh = useCallback(() => {
     loadMyJournal()
-      .then(setEntries)
+      .then((list) => {
+        setEntries(list);
+        // Days you wrote in the last 7, for a gentle nudge in the header.
+        const since = Date.now() - 7 * 86400000;
+        setWeekDays(new Set(list.filter((e) => new Date(e.created_at) > since).map((e) => new Date(e.created_at).toDateString())).size);
+      })
       .catch((err) => setError(err.message));
   }, []);
 
@@ -43,6 +57,7 @@ export default function Journal({ surahs }) {
     );
   }, [entries, query, filter]);
 
+
   async function remove(entry) {
     const msg = entry.kind === "reflection"
       ? "Delete this reflection? Your circle won't see it anymore."
@@ -55,22 +70,40 @@ export default function Journal({ surahs }) {
   return (
     <main className="flex flex-col pb-24">
       <BottomNav active="/journal" />
-      <div className="flex items-end justify-between">
-        <div className="flex flex-col gap-0.5">
-          <span className="text-[13px] text-muted">
-            {entries === null ? " " : `${entries.length} ${entries.length === 1 ? "entry" : "entries"}`}
-          </span>
-          <h1 className="font-serif text-[31px] leading-tight">Journal</h1>
-        </div>
-        {!writing && (
-          <button onClick={() => setWriting(true)} className="min-h-11 rounded-xl bg-lapis px-4 text-sm font-bold text-white">
-            New entry
-          </button>
-        )}
-      </div>
+      <h1 className="font-serif text-[31px] leading-tight">Journal</h1>
 
-      {writing && (
+      {/* A warm desk to write at: the invitation to write comes first. */}
+      {writing === false && (
+        <>
+          <section className="relative mt-3 min-h-[156px] overflow-hidden rounded-[20px] bg-talk p-4 text-white">
+            <DeskArt />
+            <div className="relative flex max-w-[185px] flex-col gap-1">
+              <span className="text-xs text-talksub">
+                {entries === null
+                  ? "\u00a0"
+                  : entries.length === 0
+                    ? "Your first entry is waiting"
+                    : `${entries.length} ${entries.length === 1 ? "entry" : "entries"}${weekDays ? ` · wrote ${weekDays} ${weekDays === 1 ? "day" : "days"} this week` : ""}`}
+              </span>
+              <span className="font-serif text-[21px] leading-tight">What&apos;s on your heart today?</span>
+              <button onClick={() => setWriting("")} className="mt-2 min-h-11 self-start rounded-xl bg-white px-4 text-sm font-bold text-talk">
+                Write an entry
+              </button>
+            </div>
+          </section>
+          <div className="mt-2.5 flex flex-wrap gap-1.5">
+            {PROMPTS.map(([p, style]) => (
+              <button key={p} onClick={() => setWriting(p)} className={`tap min-h-8 rounded-full px-3 text-xs font-semibold ${style}`}>
+                {p}
+              </button>
+            ))}
+          </div>
+        </>
+      )}
+
+      {writing !== false && (
         <NewEntry
+          startTitle={writing}
           surahs={surahs}
           circleId={circleId}
           onCancel={() => setWriting(false)}
@@ -102,8 +135,8 @@ export default function Journal({ surahs }) {
             key={value}
             onClick={() => setFilter(value)}
             aria-pressed={filter === value}
-            className={`tap min-h-9 rounded-xl px-3.5 text-[13px] ${
-              filter === value ? "bg-ink font-bold text-white" : "border border-line bg-card font-semibold"
+            className={`tap min-h-9 rounded-full px-3.5 text-[13px] ${
+              filter === value ? "bg-talk font-bold text-white" : "border border-line bg-card font-semibold"
             }`}
           >
             {label}
@@ -124,20 +157,26 @@ export default function Journal({ surahs }) {
           </p>
         ) : (
           shown.map((e) => (
-            <article key={`${e.kind}-${e.id}`} className="flex flex-col gap-1.5 rounded-[18px] border border-line bg-card px-4 py-3.5">
+            // Warm paper cards: a rose edge when shared with the circle, blue when private.
+            <article
+              key={`${e.kind}-${e.id}`}
+              className={`flex flex-col gap-1.5 rounded-[18px] border border-l-[5px] border-paperline bg-paper px-4 py-3.5 ${
+                e.kind === "reflection" ? "border-l-lapis" : "border-l-teal"
+              }`}
+            >
               <div className="flex items-center justify-between gap-2">
-                <span className="text-xs text-subtle">{formatDate(e.created_at)}</span>
+                <span className="text-xs text-everyonesub">{formatDate(e.created_at)}</span>
                 <span
                   className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${
-                    e.verse_key ? "bg-tealsoft text-teal" : "bg-lapissoft text-lapis"
+                    e.kind === "reflection" ? "bg-lapissoft text-lapisink" : "bg-tealsoft text-teal"
                   }`}
                 >
-                  {e.verse_key ?? "Free note"}
+                  {e.verse_key ?? "Free note"} · {e.kind === "reflection" ? "Shared" : "Private"}
                 </span>
               </div>
               {e.title && <span className="text-base font-bold">{e.title}</span>}
               {e.verse_key && <LinkedAyah verseKey={e.verse_key} compact />}
-              <p className="whitespace-pre-line text-[13px] leading-normal text-body">{e.body}</p>
+              <p className="whitespace-pre-line text-[14px] leading-relaxed text-ink">{e.body}</p>
               <div className="flex items-center justify-between">
                 <span className="text-[11px] text-subtle">{e.kind === "reflection" ? "Shared with circle · in Circle talk" : "Private"}</span>
                 <button onClick={() => remove(e)} className="tap min-h-9 px-2 text-[11px] font-semibold text-muted underline">
@@ -152,8 +191,8 @@ export default function Journal({ surahs }) {
   );
 }
 
-function NewEntry({ surahs, circleId, onCancel, onSaved }) {
-  const [title, setTitle] = useState("");
+function NewEntry({ startTitle = "", surahs, circleId, onCancel, onSaved }) {
+  const [title, setTitle] = useState(startTitle);
   const [body, setBody] = useState("");
   const [surah, setSurah] = useState("");
   const [ayah, setAyah] = useState("1");
@@ -177,24 +216,24 @@ function NewEntry({ surahs, circleId, onCancel, onSaved }) {
   }
 
   return (
-    <form onSubmit={save} className="mt-3.5 flex flex-col gap-2.5 rounded-[18px] border border-teal bg-card p-4">
+    <form onSubmit={save} className="mt-3.5 flex flex-col gap-2.5 rounded-[18px] border border-paperline bg-paper p-4">
       <input
         value={title}
         onChange={(e) => setTitle(e.target.value)}
         maxLength={80}
         placeholder="Title (optional)"
         aria-label="Title"
-        className="min-h-11 border-b border-chip text-base font-bold outline-none"
+        className="min-h-11 border-b border-paperline bg-transparent font-serif text-lg outline-none"
       />
       <textarea
         value={body}
         onChange={(e) => setBody(e.target.value)}
-        rows={4}
+        rows={6}
         maxLength={4000}
         autoFocus
         placeholder="What's on your heart today?"
         aria-label="Entry"
-        className="resize-none text-[15px] leading-normal outline-none"
+        className="resize-none bg-transparent text-[15px] leading-[28px] outline-none [background-image:linear-gradient(transparent_27px,var(--paperline)_28px)] [background-size:100%_28px]"
       />
       <div className="flex flex-col gap-2">
         <span className="text-sm text-muted">Link to an ayah</span>
@@ -295,7 +334,7 @@ function LinkedAyah({ verseKey, compact = false }) {
 // The linked ayah: Arabic, translation and citation, all from the Quran Foundation API.
 function AyahPreview({ verse, compact = false }) {
   return (
-    <div className="flex flex-col gap-1.5 rounded-2xl bg-chip px-3.5 py-3">
+    <div className="flex flex-col gap-1.5 rounded-b-2xl rounded-t-[40px] border border-paperline bg-card px-3.5 pb-3 pt-4">
       <p dir="rtl" lang="ar" className={`font-arabic text-right leading-[1.9] ${compact ? "text-lg" : "text-[22px]"}`}>
         {verse.arabic}
       </p>

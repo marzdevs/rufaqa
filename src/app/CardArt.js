@@ -275,3 +275,159 @@ export function FinishArt() {
     </>
   );
 }
+
+// ---------- My day ----------
+
+// Prayers: a mosque on green hills under a bright sun with rings of light, a palm beside it. Top-right.
+export function PrayerArt() {
+  return (
+    <svg aria-hidden="true" className="pointer-events-none absolute right-0 top-0 block" width="170" height="92" viewBox="0 0 170 92">
+      <circle cx="118" cy="30" r="27" fill="#2A8F75" />
+      <circle cx="118" cy="30" r="19" fill="#3BA386" />
+      <circle cx="118" cy="30" r="12" fill="#FFD27A" />
+      <circle cx="118" cy="30" r="8.5" fill="#FFE7A8" />
+      <circle cx="62" cy="16" r="1.4" fill="#fff" />
+      <circle cx="80" cy="40" r="1" fill="#fff" />
+      <path d="M20 92 Q70 58 120 70 T170 62 V92Z" fill="#2A9578" />
+      {/* the mosque: a dome on a hall, a minaret with a small cap, a glowing arched door */}
+      <rect x="62" y="62" width="44" height="30" rx="2" fill="#0F4D3D" />
+      <path d="M68 62 a16 16 0 0 1 32 0z" fill="#0F4D3D" />
+      <rect x="83" y="40" width="2" height="7" fill="#0F4D3D" />
+      <circle cx="84" cy="39" r="2" fill="#FFD27A" />
+      <path d="M79 92 v-12 a5 5 0 0 1 10 0 v12z" fill="#FFD27A" />
+      <path d="M68 76 v-5 a2.5 2.5 0 0 1 5 0 v5z M95 76 v-5 a2.5 2.5 0 0 1 5 0 v5z" fill="#FFE7A8" />
+      <rect x="110" y="44" width="7" height="48" rx="1.5" fill="#0F4D3D" />
+      <path d="M108.5 44 h10 l-5 -10z" fill="#0F4D3D" />
+      <rect x="109" y="55" width="9" height="3" rx="1" fill="#17644F" />
+      <path d="M0 92 Q60 72 110 84 T170 80 V92Z" fill="#17644F" />
+      <rect x="146" y="58" width="3" height="26" rx="1.5" fill="#6B4A2E" />
+      <path d="M147.5 60 q-11 -3 -16 4 q8 -3 16 -4z M147.5 60 q11 -4 17 3 q-8 -2 -17 -3z M147.5 60 q-4 -10 -13 -10 q7 3 13 10z M147.5 60 q4 -11 13 -9 q-7 2 -13 9z" fill="#7BC4A4" />
+    </svg>
+  );
+}
+
+// A small sky for each prayer: where the sun (or moon) is at that time.
+export function PrayerIcon({ prayer }) {
+  const sun = "#F2A33A";
+  return (
+    <svg aria-hidden="true" width="26" height="22" viewBox="0 0 26 22">
+      {prayer === "Fajr" && (
+        <>
+          <path d="M5 17 a8 8 0 0 1 16 0z" fill="#F4B7A0" />
+          <path d="M8 17 a5 5 0 0 1 10 0z" fill="#FFD27A" />
+          <rect x="2" y="17" width="22" height="2" rx="1" fill="#7BC4A4" />
+        </>
+      )}
+      {prayer === "Dhuhr" && (
+        <>
+          <circle cx="13" cy="9" r="5" fill={sun} />
+          <path d="M13 1v2M13 15v2M5 9h2M19 9h2M7.3 3.3l1.4 1.4M17.3 13.3l1.4 1.4M7.3 14.7l1.4-1.4M17.3 4.7l1.4-1.4" stroke={sun} strokeWidth="1.6" strokeLinecap="round" />
+        </>
+      )}
+      {prayer === "Asr" && (
+        <>
+          <circle cx="17" cy="12" r="4.5" fill={sun} />
+          <path d="M17 4.5v2M10 12h-1.5M11.7 6.7l1.1 1.1M22.3 6.7l-1.1 1.1" stroke={sun} strokeWidth="1.6" strokeLinecap="round" />
+          <rect x="2" y="18" width="22" height="2" rx="1" fill="#7BC4A4" />
+        </>
+      )}
+      {prayer === "Maghrib" && (
+        <>
+          <path d="M6 17 a7 7 0 0 1 14 0z" fill="#E8693A" />
+          <rect x="2" y="17" width="22" height="2" rx="1" fill="#B65A2E" />
+          <path d="M4 13h3M19 13h3" stroke="#E8955A" strokeWidth="1.6" strokeLinecap="round" />
+        </>
+      )}
+      {prayer === "Isha" && (
+        <>
+          <circle cx="12" cy="11" r="7" fill="#8E9BD6" />
+          <circle cx="15.5" cy="8.5" r="6" fill="#fff" />
+          <path d="M21 4 l0.8 1.7 1.7 0.8 -1.7 0.8 -0.8 1.7 -0.8 -1.7 -1.7 -0.8 1.7 -0.8z" fill="#8E9BD6" />
+        </>
+      )}
+    </svg>
+  );
+}
+
+// Tahajjud: the night sky with a glowing crescent, a hanging lantern and a dome on the horizon.
+export function TahajjudArt() {
+  return (
+    <svg aria-hidden="true" className={art} width="120" height="118" viewBox="0 0 120 118">
+      <circle cx="80" cy="26" r="20" fill="#2F4A86" />
+      <circle cx="80" cy="26" r="14" fill="#3B5A9C" />
+      <circle cx="80" cy="26" r="10" fill="#FFE1A0" />
+      <circle cx="84.5" cy="21.5" r="8.5" fill="#3B5A9C" />
+      <path d="M50 58 l1 2.2 2.2 1 -2.2 1 -1 2.2 -1 -2.2 -2.2 -1 2.2 -1z" fill="#fff" />
+      <circle cx="112" cy="54" r="1.2" fill="#fff" />
+      <circle cx="62" cy="44" r="1" fill="#fff" />
+      <circle cx="104" cy="10" r="1" fill="#fff" />
+      {/* lantern on a cord */}
+      <line x1="108" y1="0" x2="108" y2="52" stroke="#E8B04A" strokeWidth="1.2" />
+      <path d="M101 56 h14 l-3 -4 h-8z" fill="#E8B04A" />
+      <path d="M100 58 q8 -5 16 0 v16 q-8 7 -16 0z" fill="#C98F2E" />
+      <rect x="104" y="61" width="8" height="12" rx="3" fill="#FFE7A8" />
+      <path d="M105.5 78 h5 l-2.5 5z" fill="#E8B04A" />
+      {/* horizon with a small dome and minaret */}
+      <path d="M0 118 Q40 96 80 104 T120 98 V118Z" fill="#1A2C57" />
+      <path d="M70 104 a11 11 0 0 1 22 0z" fill="#14234A" />
+      <rect x="68" y="103" width="26" height="15" fill="#14234A" />
+      <rect x="56" y="92" width="5" height="26" fill="#14234A" />
+      <path d="M55 92 h7 l-3.5 -7z" fill="#14234A" />
+      <path d="M78 118 v-7 a3 3 0 0 1 6 0 v7z" fill="#FFD27A" />
+    </svg>
+  );
+}
+
+// Fasting: the sun setting over the dunes in bands of light, with dates and a glass of water for iftar.
+export function FastingArt() {
+  return (
+    <svg aria-hidden="true" className={art} width="130" height="118" viewBox="0 0 130 118">
+      <circle cx="80" cy="74" r="40" fill="#D27A48" />
+      <circle cx="80" cy="74" r="29" fill="#DD8A55" />
+      <circle cx="80" cy="74" r="18" fill="#FFC870" />
+      <circle cx="80" cy="74" r="12" fill="#FFE1A0" />
+      <path d="M96 16 q5 -3.5 10 0 q5 -3.5 10 0" fill="none" stroke="#FBE0CC" strokeWidth="1.4" strokeLinecap="round" />
+      <path d="M0 118 V88 Q40 70 80 82 T130 76 V118Z" fill="#B65A2E" />
+      <path d="M0 118 V100 Q50 88 100 98 T130 96 V118Z" fill="#A34E26" />
+      {/* a low tray with a bowl of dates and a glass of water */}
+      <ellipse cx="74" cy="108" rx="34" ry="5" fill="#E8B04A" />
+      <path d="M50 104 q12 9 24 0z" fill="#FBE0CC" />
+      <ellipse cx="56" cy="102" rx="3.2" ry="2.2" fill="#6B3420" />
+      <ellipse cx="62" cy="101" rx="3.2" ry="2.2" fill="#7E4026" />
+      <ellipse cx="68" cy="102" rx="3.2" ry="2.2" fill="#6B3420" />
+      <path d="M84 88 h12 l-1.5 18 h-9z" fill="#E6F3FA" />
+      <path d="M85 95 h10 l-1 11 h-8z" fill="#7FC1DE" />
+    </svg>
+  );
+}
+
+// Journal: a writing desk at night: an open notebook, a warm lamp, a small plant, under a few stars.
+export function DeskArt() {
+  return (
+    <svg aria-hidden="true" className={art} width="160" height="150" viewBox="0 0 160 150">
+      <circle cx="58" cy="26" r="1.3" fill="#fff" />
+      <circle cx="96" cy="16" r="1" fill="#fff" />
+      <circle cx="140" cy="34" r="1.2" fill="#fff" />
+      {/* warm light from the lamp */}
+      <path d="M100 72 L76 128 H150 L126 72Z" fill="#FFE1A0" opacity="0.16" />
+      <rect x="0" y="126" width="160" height="24" fill="#24346A" />
+      <rect x="0" y="122" width="160" height="7" rx="2" fill="#4A5C9E" />
+      {/* open notebook */}
+      <path d="M38 122 L44 100 H80 L82 122Z" fill="#FFF8EC" />
+      <path d="M82 122 L84 100 H120 L124 122Z" fill="#FFF3E2" />
+      <path d="M82 100 V122" stroke="#E3D3BC" strokeWidth="1.2" />
+      <path d="M49 106 h26 M48 111 h22 M47 116 h25 M89 106 h26 M89 111 h20 M90 116 h24" stroke="#C9B79E" strokeWidth="1.4" strokeLinecap="round" />
+      <rect x="112" y="96" width="3" height="20" rx="1.5" transform="rotate(28 113 106)" fill="#E8955A" />
+      {/* lamp */}
+      <rect x="111" y="70" width="3.5" height="52" fill="#C98F2E" />
+      <ellipse cx="113" cy="122" rx="10" ry="2.5" fill="#C98F2E" />
+      <path d="M99 72 h28 l-6 -20 h-16z" fill="#E8955A" />
+      <rect x="99" y="70" width="28" height="3" rx="1.5" fill="#C8693A" />
+      {/* plant */}
+      <path d="M14 122 h16 l-2 -16 h-12z" fill="#C8693A" />
+      <path d="M22 106 q-12 -14 -4 -26 q8 12 4 26z" fill="#7BC4A4" />
+      <path d="M22 106 q10 -12 10 -24 q-12 8 -10 24z" fill="#5FAE8B" />
+      <path d="M22 106 q-2 -16 4 -30 q4 16 -4 30z" fill="#8FD0B2" />
+    </svg>
+  );
+}

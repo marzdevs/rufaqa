@@ -96,7 +96,9 @@ export async function loadCircle(circleId) {
   const cheers = (cheerRows.error ? [] : cheerRows.data)
     .filter((c) => byId[c.from_user] && byId[c.to_user])
     .map((c) => ({ ...c, from: byId[c.from_user], to: byId[c.to_user], text: cheerText(c.kind, c.detail) }));
-  return { circle: circle.data, me: user.id, members: list, index, proposal, isHost, juzRead: current.length, recentFinishes, cheers };
+  // myFinished: the juz you've finished in this circle (the Read tab marks them).
+  const myFinished = [...new Set((finishes.data ?? []).filter((f) => f.user_id === user.id).map((f) => f.juz))];
+  return { circle: circle.data, me: user.id, members: list, index, proposal, isHost, juzRead: current.length, recentFinishes, cheers, myFinished };
 }
 
 // ---------- Changing the circle's juz together ----------

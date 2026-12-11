@@ -105,7 +105,7 @@ export default function Stats() {
             role="tab"
             aria-selected={tab === id}
             onClick={() => setTab(id)}
-            className={`min-h-10 rounded-lg text-sm font-bold ${tab === id ? "bg-card text-teal shadow-sm" : "text-muted"}`}
+            className={`min-h-10 rounded-lg text-sm font-bold ${tab === id ? "bg-teal text-white" : "text-muted"}`}
           >
             {label}
           </button>
@@ -138,7 +138,7 @@ export default function Stats() {
       {error && <p className="mt-2 text-xs text-coral">Couldn&apos;t load your reading: {error}</p>}
 
       {tab === "week" ? (
-        <WeekView week={week} today={today} days={local.days} ayatOn={ayatOn} readOn={readOn} onDay={openDay} />
+        <WeekView week={week} lastWeek={week.map((k) => addDays(k, -7))} today={today} days={local.days} ayatOn={ayatOn} readOn={readOn} onDay={openDay} />
       ) : (
         <DayView day={local.days[anchor]} rows={(reading ?? []).filter((r) => r.day === anchor)} read={readOn(anchor)} />
       )}
@@ -150,13 +150,33 @@ export default function Stats() {
   );
 }
 
-function WeekView({ week, today, days, ayatOn, readOn, onDay }) {
+// A colored tile for the top of the week: the number, and a nudge (compared with last week, or the best day).
+function Tile({ color, sub, label, value, note }) {
+  return (
+    <div className={`flex flex-col rounded-[18px] p-3 text-white ${color}`}>
+      <span className={`text-[11px] ${sub}`}>{label}</span>
+      <span className="font-serif text-[22px] leading-tight">{value}</span>
+      <span className={`text-[11px] ${sub}`}>{note}</span>
+    </div>
+  );
+}
+
+function compare(now, before, unit) {
+  if (now === before) return before ? `Same as last week` : "A fresh start this week";
+  return now > before ? `+${now - before}${unit ? ` ${unit}` : ""} vs last week` : `${before - now} fewer than last week`;
+}
+
+const DHIKR_COLORS = ["bg-here", "bg-gold", "bg-points"]; // SubhanAllah, Alhamdulillah, Allahu akbar
+
+function WeekView({ week, lastWeek, today, days, ayatOn, readOn, onDay }) {
   const past = week.filter((k) => k <= today);
   const ayat = week.reduce((n, k) => n + ayatOn(k), 0);
   const daysRead = week.filter(readOn).length;
   const prayed = week.reduce((n, k) => n + prayedOn(days[k]), 0);
+  const prayedBefore = lastWeek.reduce((n, k) => n + prayedOn(days[k]), 0);
   const tahajjud = week.filter((k) => days[k]?.tahajjud).length;
   const fasted = week.filter((k) => days[k]?.fasting).length;
+  const fastedBefore = lastWeek.filter((k) => days[k]?.fasting).length;
   const dhikr = week.reduce((n, k) => n + dhikrTotal(days[k]), 0);
   const dhikrDays = week.filter((k) => dhikrDone(days[k])).length;
   const water = past.reduce((n, k) => n + (days[k]?.water ?? 0), 0);
@@ -164,27 +184,123 @@ function WeekView({ week, today, days, ayatOn, readOn, onDay }) {
   const moods = ["Tired", "Okay", "Energized"].map((f) => [f, week.filter((k) => days[k]?.morning === f).length]).filter(([, n]) => n);
   const bars = { week, today, onDay };
 
+  // Reading days in a row, ending today (or yesterday, if you haven't read yet today).
+  let streak = 0;
+  for (let k = readOn(today) ? today : addDays(today, -1); week.includes(k) && readOn(k); k = addDays(k, -1)) streak++;
+  const bestDhikr = week.reduce((b, k) => (dhikrTotal(days[k]) > dhikrTotal(days[b]) ? k : b), week[0]);
+
   return (
     <div className="mt-3 flex flex-col gap-3">
-      <Card title="Quran" headline={`${ayat} ayat`} sub={`Read on ${daysRead} of 7 days`}>
-        <Bars {...bars} values={week.map(ayatOn)} unit="ayat" />
+      <div className="grid grid-cols-2 gap-2">
+        <Tile color="bg-khatm" sub="text-khatmsub" label="Quran" value={`${ayat} ayat`}
+          note={streak > 1 ? `${streak} days in a row` : `Read on ${daysRead} of 7 days`} />
+        <Tile color="bg-here" sub="text-heresub" label="Prayers" value={`${prayed} of ${past.length * 5}`} note={compare(prayed, prayedBefore, "")} />
+        <Tile color="bg-week" sub="text-weeksub" label="Fasting" value={`${fasted} ${fasted === 1 ? "day" : "days"}`} note={compare(fasted, fastedBefore, "")} />
+        <Tile color="bg-cheers" sub="text-cheerssub" label="Dhikr" value={dhikr.toLocaleString()}
+          note={dhikr ? `Best day: ${fmt(bestDhikr, { weekday: "long" })}` : "Tap a phrase on My day"} />
+      </div>
+
+      <Card title="Quran by day" sub="Ayat read · today in apricot">
+        <Bars {...bars} values={week.map(ayatOn)} unit="ayat" color="bg-vote" />
       </Card>
-      <Card title="Prayer" headline={`${prayed} of ${past.length * 5} prayers`} sub={`Tahajjud on ${tahajjud} ${tahajjud === 1 ? "night" : "nights"}`}>
-        <Bars {...bars} values={week.map((k) => prayedOn(days[k]))} max={5} unit="prayers" />
+
+      <Card title="Prayers this week" sub={`Each square is one prayer · tahajjud on ${tahajjud} ${tahajjud === 1 ? "night" : "nights"}`}>
+        <PrayerGrid {...bars} days={days} />
       </Card>
-      <Card title="Fasting" headline={`${fasted} ${fasted === 1 ? "day" : "days"}`}>
-        <Dots {...bars} on={week.map((k) => !!days[k]?.fasting)} label="Fasted" />
+
+      <Card title="Fasting" sub={`${fasted} ${fasted === 1 ? "day" : "days"} this week`}>
+        <Dots {...bars} on={week.map((k) => !!days[k]?.fasting)} label="Fasted" color="bg-khatm" />
       </Card>
-      <Card title="Dhikr" headline={dhikr.toLocaleString()} sub={`All three to 33 on ${dhikrDays} ${dhikrDays === 1 ? "day" : "days"}`}>
-        <Bars {...bars} values={week.map((k) => dhikrTotal(days[k]))} unit="dhikr" />
+
+      <Card title="Dhikr by phrase" sub={`All three to 33 on ${dhikrDays} ${dhikrDays === 1 ? "day" : "days"}`}>
+        <div className="-mt-1 flex flex-wrap gap-x-3 gap-y-1">
+          {DHIKR.map((d, i) => (
+            <span key={d.id} className="flex items-center gap-1.5 text-[11px] text-body">
+              <span className={`h-2.5 w-2.5 rounded-[3px] ${DHIKR_COLORS[i]}`} />
+              {d.name}
+            </span>
+          ))}
+        </div>
+        <Stacked {...bars} parts={week.map((k) => DHIKR.map((d) => days[k]?.dhikr?.[d.id] ?? 0))} />
       </Card>
+
       <Card
-        title="Habits"
+        title="Water"
         headline={`${past.length ? (water / past.length).toFixed(1) : 0} glasses a day`}
         sub={`${meals} meal ${meals === 1 ? "habit" : "habits"} checked${moods.length ? ` · Mornings: ${moods.map(([f, n]) => `${f} ${n}`).join(", ")}` : ""}`}
       >
-        <Bars {...bars} values={week.map((k) => days[k]?.water ?? 0)} max={GLASSES} unit="glasses" />
+        <Bars {...bars} values={week.map((k) => days[k]?.water ?? 0)} max={GLASSES} unit="glasses" color="bg-[#5AA6C8]" />
       </Card>
+    </div>
+  );
+}
+
+// Prayers as a grid: one row per prayer, one column per day. Tap a day to open it.
+function PrayerGrid({ week, today, days, onDay }) {
+  return (
+    <div className="grid grid-cols-[56px_repeat(7,1fr)] items-center gap-1" role="table" aria-label="Prayers each day">
+      <span />
+      {week.map((k, i) => (
+        <span key={k} className={`text-center text-[11px] ${k === today ? "font-bold text-ink" : "text-subtle"}`}>{LETTERS[i]}</span>
+      ))}
+      {[...PRAYERS, "Tahajjud"].map((p) => (
+        <Row key={p} label={p}>
+          {week.map((k) => {
+            const yes = p === "Tahajjud" ? days[k]?.tahajjud : days[k]?.prayers?.[p];
+            return (
+              <button
+                key={k}
+                disabled={k > today}
+                onClick={() => onDay(k)}
+                aria-label={`${p}, ${fmt(k, { weekday: "long" })}: ${yes ? "prayed" : "not marked"}`}
+                className={`h-4 rounded-[5px] disabled:opacity-40 ${yes ? (p === "Tahajjud" ? "bg-week" : "bg-here") : "bg-chip"}`}
+              />
+            );
+          })}
+        </Row>
+      ))}
+    </div>
+  );
+}
+
+function Row({ label, children }) {
+  return (
+    <>
+      <span className="text-[11px] text-muted">{label}</span>
+      {children}
+    </>
+  );
+}
+
+// Dhikr per day, stacked by phrase in its own color.
+function Stacked({ week, today, parts, onDay }) {
+  const top = Math.max(1, ...parts.map((p) => p.reduce((a, b) => a + b, 0)));
+  return (
+    <div className="grid grid-cols-7 gap-1.5" role="list" aria-label="Dhikr each day">
+      {week.map((k, i) => {
+        const total = parts[i].reduce((a, b) => a + b, 0);
+        return (
+          <button
+            key={k}
+            role="listitem"
+            disabled={k > today}
+            onClick={() => onDay(k)}
+            aria-label={`${fmt(k, { weekday: "long" })}: ${parts[i].map((n, j) => `${DHIKR[j].name} ${n}`).join(", ")}`}
+            className="flex flex-col items-center gap-1 disabled:opacity-40"
+          >
+            <span className="flex h-16 w-full flex-col-reverse items-center gap-[2px]">
+              {total === 0 ? (
+                <span className="h-[3px] w-3.5 rounded bg-chip" />
+              ) : (
+                parts[i].map((n, j) =>
+                  n ? <span key={j} className={`w-3.5 rounded-[3px] ${DHIKR_COLORS[j]}`} style={{ height: `${Math.max(6, (n / top) * 100)}%` }} /> : null
+                )
+              )}
+            </span>
+            <span className={`text-[11px] ${k === today ? "font-bold text-ink" : "text-subtle"}`}>{LETTERS[i]}</span>
+          </button>
+        );
+      })}
     </div>
   );
 }
@@ -204,7 +320,7 @@ function DayView({ day, rows, read }) {
           {PRAYERS.map((p) => (
             <span
               key={p}
-              className={`flex min-h-9 items-center justify-center rounded-xl text-[11px] font-semibold ${day?.prayers?.[p] ? "bg-teal text-white" : "bg-chip text-muted"}`}
+              className={`flex min-h-9 items-center justify-center rounded-xl text-[11px] font-semibold ${day?.prayers?.[p] ? "bg-here text-white" : "bg-chip text-muted"}`}
             >
               {p}
             </span>
@@ -243,8 +359,8 @@ function Card({ title, headline, sub, children }) {
   return (
     <section className="flex flex-col gap-2.5 rounded-[18px] border border-line bg-card p-4">
       <div className="flex flex-col gap-0.5">
-        <span className="text-xs font-semibold text-muted">{title}</span>
-        <span className="font-serif text-[22px] leading-tight text-ink">{headline}</span>
+        <span className={headline ? "text-xs font-semibold text-muted" : "font-serif text-[17px] text-ink"}>{title}</span>
+        {headline && <span className="font-serif text-[22px] leading-tight text-ink">{headline}</span>}
         {sub && <span className="text-xs text-muted">{sub}</span>}
       </div>
       {children}
@@ -253,7 +369,7 @@ function Card({ title, headline, sub, children }) {
 }
 
 // One thin bar per day, Sunday to Saturday. Only the best day is labelled; tap a day to open it.
-function Bars({ week, today, values, max, unit, onDay }) {
+function Bars({ week, today, values, max, unit, onDay, color = "bg-teal" }) {
   const top = Math.max(max ?? 0, ...values, 1);
   const best = Math.max(...values);
   return (
@@ -274,7 +390,7 @@ function Bars({ week, today, values, max, unit, onDay }) {
             <span className="flex h-16 w-full flex-col items-center justify-end">
               {v === best && v > 0 && <span className="mb-0.5 text-[10px] font-semibold text-muted">{v}</span>}
               <span
-                className={`w-3.5 rounded-t-[4px] ${v > 0 ? (k === today ? "bg-gold" : "bg-teal") : "bg-chip"}`}
+                className={`w-3.5 rounded-t-[4px] ${v > 0 ? (k === today ? "bg-gold" : color) : "bg-chip"}`}
                 style={{ height: v > 0 ? `${Math.max(8, (v / top) * 100)}%` : "3px" }}
               />
             </span>
@@ -286,7 +402,7 @@ function Bars({ week, today, values, max, unit, onDay }) {
   );
 }
 
-function Dots({ week, today, on, label, onDay }) {
+function Dots({ week, today, on, label, onDay, color = "bg-teal" }) {
   return (
     <div className="grid grid-cols-7 gap-1.5">
       {week.map((k, i) => (
@@ -297,7 +413,7 @@ function Dots({ week, today, on, label, onDay }) {
           aria-label={`${fmt(k, { weekday: "long" })}: ${on[i] ? label : "no"}`}
           className="flex flex-col items-center gap-1 disabled:opacity-40"
         >
-          <span className={`h-5 w-5 rounded-full ${on[i] ? "bg-teal" : "border-[1.5px] border-line"}`} />
+          <span className={`h-6 w-6 rounded-full ${on[i] ? color : "border-[1.5px] border-line"}`} />
           <span className={`text-[11px] ${k === today ? "font-bold text-ink" : "text-subtle"}`}>{LETTERS[i]}</span>
         </button>
       ))}

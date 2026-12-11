@@ -9,6 +9,7 @@ import BottomNav from "../BottomNav";
 
 export default function QuranHome({ index }) {
   const [mine, setMine] = useState(null); // { juz, verseKey, done, total, circle }
+  const [finished, setFinished] = useState([]); // juz you've finished in your circle
   const [view, setView] = useState("juz");
   const [query, setQuery] = useState("");
 
@@ -16,9 +17,10 @@ export default function QuranHome({ index }) {
     const id = getCurrentCircleId();
     if (!id) return;
     loadCircle(id)
-      .then(({ circle, members }) => {
+      .then(({ circle, members, myFinished }) => {
         const me = members.find((m) => m.isMe);
         if (me) setMine({ ...me, circle: circle.name });
+        setFinished(myFinished ?? []);
       })
       .catch(() => {});
   }, []);
@@ -44,18 +46,37 @@ export default function QuranHome({ index }) {
       <p className="mt-1 text-[13px] text-muted">Read any juz or surah, one ayah at a time, with translation and tafsir.</p>
 
       {mine && (
-        <Link href={`/read/juz/${mine.juz}`} className="mt-4 flex flex-col gap-2.5 rounded-[22px] bg-teal p-[18px] text-white">
-          <span className="flex items-baseline justify-between gap-2">
-            <span className="text-xs text-tealline">{mine.circle}</span>
-            <span className="text-xs text-tealline">{mine.done} of {mine.total} ayat</span>
+        // Your circle's juz: a small dune scene in lagoon blue, the details on the front dune (like Circle home).
+        <Link href={`/read/juz/${mine.juz}`} className="mt-4 flex flex-col overflow-hidden rounded-[22px] text-white">
+          <span className="relative block h-[118px] bg-vote">
+            <svg aria-hidden="true" className="absolute inset-0 h-full w-full" viewBox="0 0 330 118" preserveAspectRatio="xMaxYMax slice">
+              <circle cx="276" cy="32" r="14" fill="#FFE1A0" />
+              <circle cx="222" cy="20" r="1.3" fill="#fff" />
+              <circle cx="248" cy="50" r="1" fill="#fff" />
+              <circle cx="190" cy="40" r="1" fill="#fff" />
+              <path d="M0 94 Q90 74 180 88 T330 80 V118 H0Z" fill="#F0CDA8" />
+              <rect x="294" y="58" width="3" height="28" rx="1.5" fill="#4E7A69" />
+              <path d="M295.5 60 q-11 -3 -16 4 q8 -3 16 -4z M295.5 60 q11 -4 17 3 q-8 -2 -17 -3z M295.5 60 q-4 -10 -13 -10 q7 3 13 10z M295.5 60 q4 -11 13 -9 q-7 2 -13 9z" fill="#3F6B5A" />
+              <path d="M0 108 Q110 96 220 104 T330 100 V118 H0Z" fill="#E3AE82" />
+            </svg>
+            <span className="relative flex flex-col px-[18px] pt-3.5">
+              <span className="text-xs text-votesub">{mine.circle} · your circle&apos;s juz</span>
+              <span className="font-serif text-[24px] leading-tight">
+                Juz {mine.juz} <span className="font-sans text-[13px] text-votesub">{label(index.juz[mine.juz - 1])}</span>
+              </span>
+            </span>
           </span>
-          <span className="text-[21px] font-bold leading-tight">Juz {mine.juz}</span>
-          <span className="-mt-1.5 text-[13px] text-tealline">{label(index.juz[mine.juz - 1])}</span>
-          <span className="h-1.5 overflow-hidden rounded-full bg-teal2">
-            <span className="block h-full rounded-full bg-gold" style={{ width: `${(mine.done / mine.total) * 100}%` }} />
-          </span>
-          <span className="mt-1 flex min-h-[46px] items-center justify-center rounded-xl bg-card text-[15px] font-bold text-teal">
-            {mine.done === 0 ? `Start Juz ${mine.juz}` : mine.done === mine.total ? "Read it again" : `Continue after ${mine.verseKey}`}
+          <span className="flex flex-col gap-2 bg-dune3 px-[18px] pb-[18px] pt-1 text-sceneink">
+            <span className="flex justify-between text-xs text-scenesub">
+              <span>{Math.round((mine.done / mine.total) * 100)}% read</span>
+              <span>{mine.done} of {mine.total} ayat</span>
+            </span>
+            <span className="h-1.5 overflow-hidden rounded-full bg-dune1">
+              <span className="block h-full rounded-full bg-teal" style={{ width: `${Math.max(2, (mine.done / mine.total) * 100)}%` }} />
+            </span>
+            <span className="mt-1 flex min-h-[46px] items-center justify-center rounded-xl bg-teal text-[15px] font-bold text-white">
+              {mine.done === 0 ? `Start Juz ${mine.juz}` : mine.done === mine.total ? "Read it again" : `Continue after ${mine.verseKey}`}
+            </span>
           </span>
         </Link>
       )}
@@ -67,7 +88,7 @@ export default function QuranHome({ index }) {
             role="tab"
             aria-selected={view === v}
             onClick={() => setView(v)}
-            className={`tap min-h-9 rounded-xl px-4 text-[13px] ${view === v ? "bg-card font-bold text-ink" : "font-semibold text-muted"}`}
+            className={`tap min-h-9 rounded-full px-4 text-[13px] ${view === v ? "bg-teal font-bold text-white" : "font-semibold text-muted"}`}
           >
             {l}
           </button>
@@ -76,21 +97,32 @@ export default function QuranHome({ index }) {
 
       {view === "juz" ? (
         <ul className="mt-3 flex flex-col rounded-[18px] border border-line bg-card px-3.5">
-          {index.juz.map((j) => (
-            <li key={j.number} className="border-b border-chip last:border-b-0">
-              <Link href={`/read/juz/${j.number}`} className="flex min-h-[58px] items-center gap-3">
-                <Num n={j.number} on={mine?.juz === j.number} />
-                <span className="flex min-w-0 flex-grow flex-col">
-                  <span className="text-sm font-semibold">
-                    Juz {j.number}
-                    {mine?.juz === j.number && <span className="ml-1.5 text-xs font-semibold text-teal">Your circle</span>}
+          {index.juz.map((j) => {
+            const current = mine?.juz === j.number;
+            const done = finished.includes(j.number) && !current;
+            return (
+              <li key={j.number} className={`border-b border-chip last:border-b-0 ${current ? "-mx-3.5 bg-tealsoft px-3.5" : ""}`}>
+                <Link href={`/read/juz/${j.number}`} className="flex min-h-[58px] items-center gap-3">
+                  {current ? <Ring n={j.number} part={mine.done / mine.total} /> : <Num n={j.number} done={done} />}
+                  <span className="flex min-w-0 flex-grow flex-col">
+                    <span className="text-sm font-semibold">
+                      Juz {j.number}
+                      {current && <span className="ml-1.5 text-xs font-semibold text-teal">Your circle</span>}
+                    </span>
+                    <span className="truncate text-xs text-muted">
+                      {label(j)}
+                      {current && mine.verseKey && ` · at ${mine.verseKey}`}
+                    </span>
                   </span>
-                  <span className="truncate text-xs text-muted">{label(j)}</span>
-                </span>
-                <span className="text-xs text-subtle">{j.count} ayat</span>
-              </Link>
-            </li>
-          ))}
+                  {done ? (
+                    <span className="rounded-full bg-goldsoft px-2 py-0.5 text-[11px] font-bold text-goldink">Finished</span>
+                  ) : (
+                    <span className="text-xs text-subtle">{j.count} ayat</span>
+                  )}
+                </Link>
+              </li>
+            );
+          })}
         </ul>
       ) : (
         <>
@@ -127,14 +159,32 @@ export default function QuranHome({ index }) {
   );
 }
 
-function Num({ n, on }) {
+// A juz number; finished ones turn moon gold with a check.
+function Num({ n, done }) {
   return (
     <span
+      aria-label={done ? `Juz ${n}, finished` : undefined}
       className={`flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full text-xs font-bold ${
-        on ? "bg-teal text-white" : "bg-chip text-teal"
+        done ? "bg-moon text-goldink" : "bg-chip text-teal"
       }`}
     >
-      {n}
+      {done ? (
+        <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12l5 5 9-10" /></svg>
+      ) : (
+        n
+      )}
     </span>
+  );
+}
+
+// Your circle's juz: a ring showing how far you've read.
+function Ring({ n, part }) {
+  const c = 2 * Math.PI * 15;
+  return (
+    <svg aria-hidden="true" width="36" height="36" viewBox="0 0 36 36" className="flex-shrink-0">
+      <circle cx="18" cy="18" r="15" fill="var(--card)" stroke="var(--tealline)" strokeWidth="3" />
+      <circle cx="18" cy="18" r="15" fill="none" stroke="var(--gold)" strokeWidth="3" strokeLinecap="round" strokeDasharray={`${Math.max(0.02, part) * c} ${c}`} transform="rotate(-90 18 18)" />
+      <text x="18" y="22" textAnchor="middle" fontSize="12" fontWeight="700" fill="var(--teal)">{n}</text>
+    </svg>
   );
 }

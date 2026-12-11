@@ -10,6 +10,7 @@ import { DAY_PREFIX, DHIKR, DHIKR_GOAL, GLASSES, PRAYERS, emptyDay } from "@/lib
 import WaterGlasses from "../WaterGlasses";
 import BottomNav from "../BottomNav";
 import PrivateNote from "./PrivateNote";
+import { FastingArt, PrayerArt, PrayerIcon, TahajjudArt } from "../CardArt";
 
 export default function MyDay() {
   const today = useToday();
@@ -42,8 +43,16 @@ export default function MyDay() {
 
       <ReadingCard mine={mine} />
 
-      <Section title="Prayers" aside={prayed === 5 ? "All five, alhamdulillah" : `${prayed} of 5`}>
-        <div className="grid grid-cols-5 gap-1.5">
+      {/* Prayers: a deep green card with a mosque scene; each prayer a small arch tile with its own sky. */}
+      <section aria-label="Prayers" className="relative mt-4 overflow-hidden rounded-[20px] bg-here px-3.5 pb-3.5 pt-3.5 text-white">
+        <PrayerArt />
+        <div className="relative flex flex-col">
+          <h2 className="font-serif text-xl">Prayers</h2>
+          <span className="text-xs text-heresub">
+            {prayed === 5 ? "All five, alhamdulillah" : prayed === 0 ? "Tap a prayer once you've prayed it" : `${prayed} of 5 today`}
+          </span>
+        </div>
+        <div className="relative mt-9 grid grid-cols-5 gap-1.5">
           {PRAYERS.map((p) => {
             const on = !!day.prayers[p];
             return (
@@ -51,18 +60,16 @@ export default function MyDay() {
                 key={p}
                 onClick={() => togglePrayer(p)}
                 aria-pressed={on}
-                className={`flex min-h-[68px] flex-col items-center justify-center gap-1.5 rounded-[14px] text-xs font-semibold ${
-                  on ? "bg-teal text-white" : "border border-line bg-card text-ink"
+                className={`flex min-h-[84px] flex-col items-center justify-center gap-1 rounded-b-[12px] rounded-t-[26px] text-[11px] font-semibold ${
+                  on ? "bg-white text-here" : "bg-white/15 text-white"
                 }`}
               >
-                <span
-                  aria-hidden="true"
-                  className={`flex h-[22px] w-[22px] items-center justify-center rounded-full ${on ? "bg-white/20" : "border-[1.5px] border-faint"}`}
-                >
+                <span aria-hidden="true" className="relative flex h-8 w-8 items-center justify-center rounded-full bg-white">
+                  <PrayerIcon prayer={p} />
                   {on && (
-                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-                      <path d="M5 12l5 5L20 7" />
-                    </svg>
+                    <span className="absolute -bottom-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full border-2 border-white bg-here">
+                      <svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12l5 5L20 7" /></svg>
+                    </span>
                   )}
                 </span>
                 {p}
@@ -70,50 +77,51 @@ export default function MyDay() {
             );
           })}
         </div>
-        {prayed === 0 && <p className="mt-2 text-xs text-subtle">Tap a prayer once you&apos;ve prayed it.</p>}
+      </section>
 
-        <div className="mt-2 flex flex-col rounded-[18px] border border-line bg-card px-4">
-          <Toggle
-            on={day.tahajjud}
-            onChange={() => setDay({ ...day, tahajjud: !day.tahajjud })}
-            title="Tahajjud"
-            sub="In the last third of the night"
-            icon={<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" />}
-          />
-          <Toggle
-            on={!!day.fasting}
-            onChange={() => setDay({ ...day, fasting: !day.fasting })}
-            title="Fasting today"
-            sub="From Fajr to Maghrib"
-            icon={
-              <>
-                <circle cx="12" cy="12" r="4" />
-                <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
-              </>
-            }
-          />
-        </div>
-      </Section>
+      {/* Tahajjud and fasting: two small scenes you tap to mark. */}
+      <div className="mt-2.5 grid grid-cols-2 gap-2.5">
+        <SceneToggle
+          on={day.tahajjud}
+          onChange={() => setDay({ ...day, tahajjud: !day.tahajjud })}
+          title="Tahajjud"
+          sub="Last third of the night"
+          onText="Prayed"
+          color="bg-week"
+          subColor="text-weeksub"
+          art={<TahajjudArt />}
+        />
+        <SceneToggle
+          on={!!day.fasting}
+          onChange={() => setDay({ ...day, fasting: !day.fasting })}
+          title="Fasting"
+          sub="Fajr to Maghrib"
+          onText="Fasting today"
+          color="bg-khatm"
+          subColor="text-khatmsub"
+          art={<FastingArt />}
+        />
+      </div>
 
       <Dhikr counts={day.dhikr ?? {}} onChange={(dhikr) => setDay({ ...day, dhikr })} />
 
       <Section title="Water" aside={day.water >= GLASSES ? "All 8 glasses" : `${day.water} of ${GLASSES} glasses`}>
-        <div className="flex flex-col gap-2 rounded-[18px] border border-line bg-card p-3.5">
+        <div className="flex flex-col gap-2 rounded-[18px] border border-[#D3E7F5] bg-[#EAF4FB] p-3.5">
           <WaterGlasses water={day.water} onChange={(water) => setDay({ ...day, water })} />
-          <span className="text-xs text-subtle">Between iftar and suhoor. Tap a glass to fill it.</span>
+          <span className="text-xs text-[#24485A]">Between iftar and suhoor. Tap a glass to fill it.</span>
         </div>
       </Section>
 
       <Section title="My du'a list" aside={duas.length ? `${duas.filter((d) => d.done).length} of ${duas.length} made today` : null}>
-        <div className="flex flex-col rounded-[18px] border border-line bg-card px-3.5">
+        <div className="flex flex-col rounded-[18px] border border-lapisline bg-lapissoft px-3.5">
           {duas.map((d) => (
-            <div key={d.id} className="flex min-h-[52px] items-center gap-3 border-b border-chip">
+            <div key={d.id} className="flex min-h-[52px] items-center gap-3 border-b border-lapisline">
               <input
                 type="checkbox"
                 checked={d.done}
                 onChange={() => setDuas(duas.map((x) => (x.id === d.id ? { ...x, done: !x.done } : x)))}
                 aria-label={d.text}
-                className="m-0 h-5 w-5 flex-shrink-0 accent-teal"
+                className="m-0 h-5 w-5 flex-shrink-0 accent-lapis"
               />
               <span className={`flex-grow text-sm ${d.done ? "text-muted line-through decoration-line" : ""}`}>{d.text}</span>
               <button
@@ -126,16 +134,16 @@ export default function MyDay() {
             </div>
           ))}
           <form onSubmit={addDua} className="flex min-h-[52px] items-center gap-2">
-            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" className="stroke-teal" strokeWidth="2.2" strokeLinecap="round"><path d="M12 5v14M5 12h14" /></svg>
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" className="stroke-lapisink" strokeWidth="2.2" strokeLinecap="round"><path d="M12 5v14M5 12h14" /></svg>
             <input
               value={newDua}
               onChange={(e) => setNewDua(e.target.value)}
               maxLength={120}
               placeholder={duas.length ? "Add another du'a" : "Add a du'a to remember"}
               aria-label="New du'a"
-              className="min-h-10 flex-grow bg-transparent text-sm outline-none placeholder:text-faint"
+              className="min-h-10 flex-grow bg-transparent text-sm outline-none placeholder:text-lapisink/50"
             />
-            {newDua.trim() && <button className="tap min-h-9 rounded-xl bg-teal px-4 text-sm font-bold text-white">Add</button>}
+            {newDua.trim() && <button className="tap min-h-9 rounded-xl bg-lapis px-4 text-sm font-bold text-white">Add</button>}
           </form>
         </div>
       </Section>
@@ -150,13 +158,13 @@ export default function MyDay() {
             <span className="text-xs">{meals} of 4 meal habits</span>
           </span>
         </Link>
-        <Link href="/stats" className="flex min-h-[96px] flex-col justify-between rounded-[18px] border border-line bg-card p-3.5">
-          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" className="stroke-teal" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <Link href="/stats" className="flex min-h-[96px] flex-col justify-between rounded-[18px] bg-points p-3.5 text-white">
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <rect x="4" y="4" width="6" height="6" rx="1.5" /><rect x="14" y="4" width="6" height="6" rx="1.5" /><rect x="4" y="14" width="6" height="6" rx="1.5" /><rect x="14" y="14" width="6" height="6" rx="1.5" />
           </svg>
           <span className="flex flex-col gap-0.5">
             <span className="text-sm font-bold">Your stats</span>
-            <span className="text-xs text-muted">Day by day, week by week</span>
+            <span className="text-xs text-pointssub">Day by day, week by week</span>
           </span>
         </Link>
       </div>
@@ -164,19 +172,27 @@ export default function MyDay() {
   );
 }
 
-// A row with a switch, like iOS settings: tahajjud, fasting.
-function Toggle({ on, onChange, title, sub, icon }) {
+// A small deep card with a scene that works as a switch: tahajjud, fasting.
+function SceneToggle({ on, onChange, title, sub, onText, color, subColor, art }) {
   return (
-    <button role="switch" aria-checked={on} onClick={onChange} className="flex min-h-[60px] items-center gap-3 border-b border-chip text-left last:border-b-0">
-      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" className="flex-shrink-0 stroke-teal" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        {icon}
-      </svg>
-      <span className="flex flex-grow flex-col gap-0.5">
-        <span className="text-[15px] font-semibold">{title}</span>
-        <span className="text-xs text-muted">{sub}</span>
-      </span>
-      <span aria-hidden="true" className={`relative h-7 w-12 flex-shrink-0 rounded-full transition-colors ${on ? "bg-teal" : "bg-line"}`}>
-        <span className={`absolute top-1 h-5 w-5 rounded-full bg-card shadow-sm transition-[left] ${on ? "left-6" : "left-1"}`} />
+    <button
+      role="switch"
+      aria-checked={on}
+      onClick={onChange}
+      className={`relative flex min-h-[132px] flex-col items-start overflow-hidden rounded-[20px] p-3.5 text-left text-white ${color}`}
+    >
+      {art}
+      <span className="relative font-serif text-[17px] leading-tight">{title}</span>
+      <span className={`relative max-w-[110px] text-xs ${subColor}`}>{sub}</span>
+      <span
+        className={`relative mt-auto flex min-h-8 items-center gap-1.5 rounded-full px-3 text-xs font-bold ${
+          on ? "bg-white text-ink" : "border border-white/40 bg-white/10 text-white"
+        }`}
+      >
+        {on && (
+          <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12l5 5L20 7" /></svg>
+        )}
+        {on ? onText : "Tap to mark"}
       </span>
     </button>
   );
@@ -194,10 +210,11 @@ function Dhikr({ counts, onChange }) {
     onChange({ ...counts, [id]: n });
   }
 
+  const RING = ["var(--here)", "var(--gold)", "var(--points)"]; // a color for each phrase
   return (
     <Section title="Dhikr" aside={done === 3 ? "All three, alhamdulillah" : `${done} of 3 done`}>
       <div className="grid grid-cols-3 gap-2">
-        {DHIKR.map((d) => {
+        {DHIKR.map((d, i) => {
           const n = counts[d.id] ?? 0;
           const full = n >= DHIKR_GOAL;
           const pct = Math.min(1, n / DHIKR_GOAL);
@@ -208,6 +225,7 @@ function Dhikr({ counts, onChange }) {
               aria-label={`${d.name}: ${n} of ${DHIKR_GOAL}. Tap to count.`}
               className={`flex min-h-[132px] flex-col items-center justify-center gap-1.5 rounded-[18px] border px-1 py-3 ${
                 full ? "border-goldline bg-goldsoft" : "border-line bg-card"
+              } ${n > 0 && !full ? "shadow-[inset_0_-3px_0_var(--chip)]" : ""
               }`}
             >
               {/* A ring that fills toward 33. */}
@@ -219,7 +237,7 @@ function Dhikr({ counts, onChange }) {
                     cy="28"
                     r="24"
                     fill="none"
-                    stroke={full ? "var(--gold)" : "var(--teal)"}
+                    stroke={full ? "var(--gold)" : RING[i]}
                     strokeWidth="4"
                     strokeLinecap="round"
                     strokeDasharray={`${pct * 150.8} 150.8`}
