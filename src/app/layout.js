@@ -1,6 +1,7 @@
 import { Noto_Sans, Reem_Kufi, Amiri_Quran } from "next/font/google";
 import "./globals.css";
 import Presence from "./Presence";
+import SkyBackdrop from "./SkyBackdrop";
 
 // The color theme: "dawn" (sky, sand, lagoon blue, apricot, rose), "night" (night blue, rose, sea glass)
 // or "mushaf" (green, gold, lapis). All live in src/app/globals.css. Change this one word to switch.
@@ -29,6 +30,8 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en" data-theme={THEME} className={`${noto.variable} ${kufi.variable} ${amiriQuran.variable} h-full antialiased`}>
       <body className="min-h-full bg-sand text-ink font-sans">
+        {/* The sky and dunes behind every page; the sky follows the time of day. */}
+        <SkyBackdrop />
         <Presence />
         {/* Mobile-first: on a laptop the app sits in a centered phone-width column */}
         <div className="app-frame mx-auto min-h-full w-full max-w-[430px] px-5 pb-6 pt-[max(1.5rem,env(safe-area-inset-top))] lg:max-w-[1180px] lg:px-8 lg:pt-8">{children}</div>
