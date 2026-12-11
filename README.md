@@ -22,6 +22,8 @@ The demo circle ("Sisters' circle") reads Juz 29 and is seeded with four simulat
 
 Also included:
 
+- **Sign in with Quran.com (Quran ID).** Optional, on your profile. Once connected, each ayah you read in Rufaqa moves your Quran.com reading session ("Continue reading" picks up where you stopped here) and is added to that day's Quran.com activity, which counts toward your Quran.com streak. Your profile shows "Connected as …" with your current Quran.com streak, and one tap disconnects. Rufaqa works the same without it.
+- **Read together, and a moment for each juz.** Circle home counts every juz the circle has finished ("Together you've read 47 juz", 30 = one khatm) and shows who finished a juz in the last day. Finishing a juz opens a calm "Masha'Allah" card with the last ayah you read (from the API, with citation), Continue to the next juz, and Share.
 - **Your color.** When you join, you pick one of 16 colors (8 light, 8 deep). Each color belongs to one person per circle; if yours is taken you get its other shade. With your name it's how your circle sees you: on the track, avatars, reflections and the calendar. Change it any time under Settings on your profile (tap your avatar at the top of Circle home).
 - **Reading calendar.** Circle home shows "This week": the last 7 days with a dot in each companion's color who read; tap a day for the full month. A month view of the circle: each day shows who read and, when you tap it, how many ayat and from where to where. Listed A to Z, with no totals race.
 - **Host controls.** Whoever made the circle can remove someone who wasn't invited (they're blocked from rejoining) and make a new invite code so the old one stops working. Enforced in the database.
@@ -34,7 +36,7 @@ Also included:
 - **Me (private).** Days read over the last 30 days, reflections shared, tafsir passages read, prayers and tahajjud.
 - **Iftar to suhoor (private).** Water glasses, meal habits and a morning check-in, with a simple insight based only on the days you recorded. Habits only: no calories, no weight.
 
-What Rufaqa deliberately does **not** do: no global leaderboards, no points, ranks or streak pressure (just a quiet "First to finish" mark within your own circle), no live audio or video, and no AI answers about verses. Prayers, tahajjud, du'a and meals are never shown to the circle.
+What Rufaqa deliberately does **not** do: no global leaderboards, no points, ranks or streak pressure inside Rufaqa (just a quiet "First to finish" mark within your own circle), no live audio or video, and no AI answers about verses. Prayers, tahajjud, du'a and meals are never shown to the circle.
 
 ## How it uses the Quran Foundation API
 
@@ -51,11 +53,21 @@ All Quran text, translation and tafsir in Rufaqa comes **only** from the [Quran 
 | One verse | `GET /content/api/v4/verses/by_key/{key}` | The ayah linked to a journal note |
 | Tafsir | `GET /content/api/v4/tafsirs/169/by_ayah/{key}` | Ibn Kathir (Abridged), loaded when you open the Tafsir tab |
 
+**Quran ID and User APIs** (optional sign-in; `src/lib/quranAuth.js`):
+
+| What | Endpoint | Used for |
+|---|---|---|
+| Sign in | OAuth 2.0 authorization code flow with PKCE (`/oauth2/auth`, `/oauth2/token`), scopes `openid offline_access profile reading_session activity_day streak` | "Sign in with Quran.com" on the profile; tokens kept in an encrypted httpOnly cookie |
+| Disconnect | `POST /oauth2/revoke` | Cancels the refresh token |
+| Reading session | `POST /auth/v1/reading-sessions` | Quran.com "Continue reading" follows the last ayah read in Rufaqa |
+| Activity day | `POST /auth/v1/activity-days` (`type: QURAN`, ayah range, seconds) | Rufaqa reading counts on Quran.com and toward the streak |
+| Streak | `GET /auth/v1/streaks/current-streak-days` | "N-day streak on Quran.com" on the profile |
+
 The Quran Foundation client secret never reaches the browser. All calls go through server code (`src/lib/quran.js`, the `/read` pages, `/api/tafsir`, `/api/verse`, `/api/quran-index`), and the results are cached because the text never changes.
 
 ## Privacy
 
-- **No accounts, no email.** Each device gets an anonymous Supabase session. Your circle only sees the name you type, your reading spot, whether you have the app open, and the reflections you choose to share.
+- **No accounts, no email.** Each device gets an anonymous Supabase session. Quran.com sign-in is optional; your Quran ID details are never shown to your circle. Your circle only sees the name you type, your reading spot, whether you have the app open, and the reflections you choose to share.
 - **Circles are private.** Postgres Row Level Security means you can only read a circle's members, progress and reflections if you are a member, and you can only join with the invite code.
 - **My day and Iftar to suhoor never leave your device.** They are stored in your browser's localStorage only.
 
@@ -107,6 +119,7 @@ scripts/seed-demo.mjs       Creates the demo circle
 4. In Supabase, turn on **Authentication → Sign In / Providers → Allow anonymous sign-ins**.
 5. Copy `.env.example` to `.env.local` and fill in:
    - `QF_CLIENT_ID`, `QF_CLIENT_SECRET`, `QF_ENV=production` (server only)
+   - Optional, for Sign in with Quran.com: `QF_AUTH_ENV` (`prelive` or `production`), `QF_AUTH_CLIENT_ID`, `QF_AUTH_CLIENT_SECRET`, and `QF_SESSION_SECRET` (any long random text, e.g. `openssl rand -base64 32`). In the Quran Foundation Developer Console, add `https://<your-site>/auth/quran/callback` (and `http://localhost:3000/auth/quran/callback`) as redirect URIs.
    - `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` (the publishable key)
 6. Run `npm run dev` and open http://localhost:3000.
 7. Optional, for the demo circle:
