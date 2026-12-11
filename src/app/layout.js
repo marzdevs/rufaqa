@@ -11,9 +11,18 @@ const noto = Noto_Sans({ variable: "--font-noto", subsets: ["latin"] });
 const kufi = Reem_Kufi({ variable: "--font-kufi", subsets: ["latin"], weight: ["500", "600", "700"] });
 const amiriQuran = Amiri_Quran({ variable: "--font-amiri-quran", subsets: ["arabic"], weight: "400" });
 
+// The phone's top bar matches the page background; the page can run under the iPhone notch and home bar
+// (the bottom nav already keeps clear of the home bar with env(safe-area-inset-bottom)).
+export const viewport = {
+  themeColor: "#F5F8FC", // the dawn background; change it too if you switch THEME
+  viewportFit: "cover",
+};
+
 export const metadata = {
   title: "Rufaqa · Read the Quran together",
   description: "A small private circle reads the same daily portion, sees where everyone stopped, and reflects together.",
+  // Opened from the iPhone home screen: full screen, with the app's own name under the icon.
+  appleWebApp: { capable: true, title: "Rufaqa", statusBarStyle: "default" },
 };
 
 export default function RootLayout({ children }) {
@@ -22,7 +31,7 @@ export default function RootLayout({ children }) {
       <body className="min-h-full bg-sand text-ink font-sans">
         <Presence />
         {/* Mobile-first: on a laptop the app sits in a centered phone-width column */}
-        <div className="mx-auto min-h-full w-full max-w-[430px] px-5 py-6">{children}</div>
+        <div className="mx-auto min-h-full w-full max-w-[430px] px-5 pb-6 pt-[max(1.5rem,env(safe-area-inset-top))]">{children}</div>
       </body>
     </html>
   );

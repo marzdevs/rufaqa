@@ -67,7 +67,7 @@ export default function QuranHome({ index }) {
             role="tab"
             aria-selected={view === v}
             onClick={() => setView(v)}
-            className={`min-h-9 rounded-xl px-4 text-[13px] ${view === v ? "bg-card font-bold text-ink" : "font-semibold text-muted"}`}
+            className={`tap min-h-9 rounded-xl px-4 text-[13px] ${view === v ? "bg-card font-bold text-ink" : "font-semibold text-muted"}`}
           >
             {l}
           </button>
