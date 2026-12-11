@@ -36,6 +36,7 @@ Also included:
 - **The whole Quran.** The Read tab lists all 30 juz and all 114 surahs (with search). Any of them opens in the same one-ayah-at-a-time reader with translation and tafsir.
 - **Journal.** Notes linked to any ayah of the Quran (with its Arabic and translation), or free notes, with search and filters. Private by default, or shared with your circle.
 - **My day (private).** Your juz progress, five daily prayers, tahajjud, a "Fasting today" switch, a dhikr counter (SubhanAllah, Alhamdulillah, Allahu akbar, 33 each, with a small buzz on each tap), water glasses and a du'a list.
+- **Your stats (private).** A Day and a Week tab (Sunday to Saturday) with arrows to go back in time: ayat read and days read, prayers and tahajjud, days fasted, dhikr, water and meal habits, as thin day-by-day bars. Tap a day to open it. Reading comes from your own reading days; everything else is read from your phone.
 - **Me (private).** Days read over the last 30 days, reflections shared, tafsir passages read, prayers and tahajjud.
 - **Iftar to suhoor (private).** Water glasses, meal habits and a morning check-in, with a simple insight based only on the days you recorded. Habits only: no calories, no weight.
 

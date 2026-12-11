@@ -416,3 +416,18 @@ export async function sendCheer(circleId, toUserId, kind, day) {
   const { error } = await supabase.rpc("send_cheer", { c: circleId, to_member: toUserId, k: kind, d: day });
   if (error) throw error;
 }
+
+// ---------- Your own stats ----------
+
+// Your reading days (all your circles) between two dates ("YYYY-MM-DD", inclusive), for the private Stats page.
+export async function loadMyReading(from, to) {
+  const user = await ensureUser();
+  const { data, error } = await supabase
+    .from("reading_days")
+    .select("circle_id, day, ayat, first_id, last_id, first_key, last_key")
+    .eq("user_id", user.id)
+    .gte("day", from)
+    .lte("day", to);
+  if (error) throw error;
+  return data;
+}
