@@ -149,8 +149,8 @@ export default function QuranHome({ index }) {
         </Link>
       )}
 
-      {/* On a computer the left column also holds these (phones keep the short page). */}
-      <div className="hidden flex-col gap-3 lg:mt-3 lg:flex">
+      {/* Your circle's reflected ayat, recently read and your week (on a computer, the left column). */}
+      <div className="mt-3 flex flex-col gap-3">
         {reflected.length > 0 && (
           <section className="flex flex-col gap-2 rounded-[20px] border border-paperline bg-paper p-4">
             <span className="flex flex-col">

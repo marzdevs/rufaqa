@@ -122,8 +122,8 @@ export default function Journal({ surahs }) {
             ))}
           </div>
 
-          {/* On a computer the left column also holds these (phones keep the short page). */}
-          <section className="mt-3 hidden flex-col gap-2 rounded-[20px] bg-journaltint p-4 lg:flex">
+          {/* Your writing this week and the ayat you wrote about (on a computer, the left column). */}
+          <section className="mt-3 flex flex-col gap-2 rounded-[20px] bg-journaltint p-4">
             <span className="font-serif text-[17px] text-talk">Your writing this week</span>
             <span className="grid grid-cols-7 gap-1.5">
               {week.map((d, i) => (
@@ -138,7 +138,7 @@ export default function Journal({ surahs }) {
           </section>
 
           {entries?.length > 0 && (
-            <section className="mt-3 hidden flex-col gap-2 rounded-[20px] border border-paperline bg-paper p-4 lg:flex">
+            <section className="mt-3 flex flex-col gap-2 rounded-[20px] border border-paperline bg-paper p-4">
               <span className="font-serif text-[17px] text-talk">Ayat you wrote about</span>
               {ayat.length > 0 ? (
                 <span className="flex flex-wrap gap-1.5">
