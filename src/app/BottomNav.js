@@ -29,16 +29,16 @@ const LOOK = {
 };
 
 export default function BottomNav({ active }) {
-  const { t } = useT();
+  const { t, ar } = useT();
   const [tint, pill, deskPill, ink, Art] = LOOK[active] ?? ["bg-card/95 lg:bg-card", "bg-teal", "lg:bg-teal", "text-teal", null];
   return (
     <nav
       aria-label={t("Main")}
       data-main-nav
-      className={`fixed inset-x-3 bottom-[max(10px,env(safe-area-inset-bottom))] z-20 mx-auto max-w-[406px] rounded-[28px] border border-white/70 px-1.5 py-1.5 shadow-[0_12px_32px_-10px_rgb(29_43_58/0.28)] backdrop-blur lg:inset-x-auto lg:bottom-auto lg:left-[calc(max(0px,50%-590px)+32px)] lg:top-8 lg:mx-0 lg:w-[184px] lg:max-w-none lg:overflow-hidden lg:rounded-[20px] lg:border-0 lg:p-3 lg:pb-0 lg:shadow-none lg:backdrop-blur-none ${tint}`}
+      className={`fixed inset-x-3 bottom-[max(10px,env(safe-area-inset-bottom))] z-20 mx-auto max-w-[406px] rounded-[28px] border border-white/70 px-1.5 py-1.5 shadow-[0_12px_32px_-10px_rgb(29_43_58/0.28)] backdrop-blur lg:inset-x-auto lg:bottom-auto lg:start-[calc(max(0px,50%-590px)+32px)] lg:top-8 lg:mx-0 lg:w-[184px] lg:max-w-none lg:overflow-hidden lg:rounded-[20px] lg:border-0 lg:p-3 lg:pb-0 lg:shadow-none lg:backdrop-blur-none ${tint}`}
     >
       <Link href="/" className="hidden px-3 pb-3 pt-1 font-serif text-[22px] text-ink lg:block">
-        Rufaqa
+        {ar ? "رُفَقاء" : "Rufaqa"}
       </Link>
       <ul className="grid grid-cols-4 lg:grid-cols-1 lg:gap-1">
         {ITEMS.map((item) => {

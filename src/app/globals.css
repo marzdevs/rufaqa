@@ -263,7 +263,7 @@ a:active {
    Phones are unchanged. */
 @media (min-width: 1024px) {
   body:has(nav[data-main-nav]) .app-frame > main {
-    padding-left: 216px;
+    padding-inline-start: 216px; /* the side menu's side: left in English, right in Arabic */
     padding-bottom: 2.5rem;
   }
   body:has(nav[data-main-nav]) .app-frame > main:not([data-wide]) {
