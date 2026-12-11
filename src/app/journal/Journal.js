@@ -11,9 +11,9 @@ import { DeskArt } from "../CardArt";
 
 // One tap starts an entry with one of these as its title. Prompts for your own writing only.
 const PROMPTS = [
-  ["An ayah that stayed with me", "bg-lapissoft text-lapisink"],
-  ["Something I'm grateful for", "bg-goldsoft text-goldink"],
-  ["A du'a I'm making", "bg-tealsoft text-teal"],
+  ["An ayah that stayed with me", "bg-journaltint text-talk"],
+  ["Something I'm grateful for", "bg-journaltint text-talk"],
+  ["A du'a I'm making", "bg-journaltint text-talk"],
 ];
 
 const FILTERS = [
@@ -30,6 +30,7 @@ export default function Journal({ surahs }) {
   const [writing, setWriting] = useState(false); // false, or the title to start with ("" for none)
   const [circleId, setCircleId] = useState(null);
   const [weekDays, setWeekDays] = useState(0);
+  const [week, setWeek] = useState([]); // the last 7 days: [{ key, letter, on }]
 
   const refresh = useCallback(() => {
     loadMyJournal()
@@ -38,6 +39,14 @@ export default function Journal({ surahs }) {
         // Days you wrote in the last 7, for a gentle nudge in the header.
         const since = Date.now() - 7 * 86400000;
         setWeekDays(new Set(list.filter((e) => new Date(e.created_at) > since).map((e) => new Date(e.created_at).toDateString())).size);
+        const wrote = new Set(list.map((e) => new Date(e.created_at).toDateString()));
+        setWeek(
+          Array.from({ length: 7 }, (_, i) => {
+            const d = new Date();
+            d.setDate(d.getDate() - 6 + i);
+            return { key: d.toDateString(), letter: d.toLocaleDateString("en", { weekday: "narrow" }), on: wrote.has(d.toDateString()) };
+          })
+        );
       })
       .catch((err) => setError(err.message));
   }, []);
@@ -57,6 +66,17 @@ export default function Journal({ surahs }) {
     );
   }, [entries, query, filter]);
 
+  // Ayat you wrote about (one chip each) and a small count, for the left column on a computer.
+  const ayat = useMemo(() => [...new Set((entries ?? []).map((e) => e.verse_key).filter(Boolean))], [entries]);
+  const counts = useMemo(() => {
+    const list = entries ?? [];
+    return {
+      shared: list.filter((e) => e.kind === "reflection").length,
+      private: list.filter((e) => e.kind !== "reflection").length,
+      free: list.filter((e) => !e.verse_key).length,
+    };
+  }, [entries]);
+
 
   async function remove(entry) {
     const msg = entry.kind === "reflection"
@@ -72,7 +92,7 @@ export default function Journal({ surahs }) {
       <BottomNav active="/journal" />
       {/* On a computer: the desk card (or the entry you're writing) on the left, your entries on the right. */}
       <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:items-start lg:gap-6">
-      <div className="flex flex-col lg:sticky lg:top-8">
+      <div className="flex flex-col">
       <h1 className="font-serif text-[31px] leading-tight">Journal</h1>
 
       {/* A warm desk to write at: the invitation to write comes first. */}
@@ -101,6 +121,48 @@ export default function Journal({ surahs }) {
               </button>
             ))}
           </div>
+
+          {/* On a computer the left column also holds these (phones keep the short page). */}
+          <section className="mt-3 hidden flex-col gap-2 rounded-[20px] bg-journaltint p-4 lg:flex">
+            <span className="font-serif text-[17px] text-talk">Your writing this week</span>
+            <span className="grid grid-cols-7 gap-1.5">
+              {week.map((d, i) => (
+                <span key={d.key} className="flex flex-col items-center gap-1 text-[10px] text-talk/70">
+                  {d.letter}
+                  <span
+                    className={`h-7 w-full rounded-md ${d.on ? "bg-talk" : i === 6 ? "border-[1.5px] border-dashed border-talk/60 bg-card" : "bg-card"}`}
+                  />
+                </span>
+              ))}
+            </span>
+          </section>
+
+          {entries?.length > 0 && (
+            <section className="mt-3 hidden flex-col gap-2 rounded-[20px] border border-paperline bg-paper p-4 lg:flex">
+              <span className="font-serif text-[17px] text-talk">Ayat you wrote about</span>
+              {ayat.length > 0 ? (
+                <span className="flex flex-wrap gap-1.5">
+                  {ayat.map((k) => (
+                    <button
+                      key={k}
+                      onClick={() => setQuery(query === k ? "" : k)}
+                      aria-pressed={query === k}
+                      className={`tap min-h-8 rounded-full px-3 text-xs font-bold ${query === k ? "bg-talk text-white" : "border border-journaltint bg-card text-talk"}`}
+                    >
+                      {k}
+                    </button>
+                  ))}
+                </span>
+              ) : (
+                <span className="text-xs text-talk/70">Tap Reflect while reading to write about an ayah.</span>
+              )}
+              <span className="mt-1 flex gap-4 text-xs text-talk/80">
+                <span><b>{counts.shared}</b> shared</span>
+                <span><b>{counts.private}</b> private</span>
+                <span><b>{counts.free}</b> {counts.free === 1 ? "free note" : "free notes"}</span>
+              </span>
+            </section>
+          )}
         </>
       )}
 
@@ -141,7 +203,7 @@ export default function Journal({ surahs }) {
             onClick={() => setFilter(value)}
             aria-pressed={filter === value}
             className={`tap min-h-9 rounded-full px-3.5 text-[13px] ${
-              filter === value ? "bg-talk font-bold text-white" : "border border-line bg-card font-semibold"
+              filter === value ? "bg-talk font-bold text-white" : "bg-journaltint font-semibold text-talk"
             }`}
           >
             {label}
@@ -162,18 +224,18 @@ export default function Journal({ surahs }) {
           </p>
         ) : (
           shown.map((e) => (
-            // Warm paper cards: a rose edge when shared with the circle, blue when private.
+            // Warm paper cards: a rose edge when shared with the circle, indigo when private.
             <article
               key={`${e.kind}-${e.id}`}
               className={`flex flex-col gap-1.5 rounded-[18px] border border-l-[5px] border-paperline bg-paper px-4 py-3.5 ${
-                e.kind === "reflection" ? "border-l-lapis" : "border-l-teal"
+                e.kind === "reflection" ? "border-l-lapis" : "border-l-talk"
               }`}
             >
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xs text-everyonesub">{formatDate(e.created_at)}</span>
                 <span
                   className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${
-                    e.kind === "reflection" ? "bg-lapissoft text-lapisink" : "bg-tealsoft text-teal"
+                    e.kind === "reflection" ? "bg-lapissoft text-lapisink" : "bg-journaltint text-talk"
                   }`}
                 >
                   {e.verse_key ?? "Free note"} · {e.kind === "reflection" ? "Shared" : "Private"}
