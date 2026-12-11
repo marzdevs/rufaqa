@@ -10,7 +10,7 @@ Built for **BuildGood, the Ramadan Global Buildathon** (Quran track), December 2
 
 - **Live app:** https://rufaqa.vercel.app
 - **No sign-in needed.** Type your name and tap **Try the demo circle**.
-- Best on a phone. On a laptop the app shows as a phone-width column.
+- Made for phones first. On a laptop it has its own layout: a side menu and two columns.
 
 The demo circle ("Sisters' circle") reads Juz 29 and is seeded with four simulated members: Aisha and Sara have finished Juz 29 and moved on to Juz 30, Huda is reading in Juz 29, and Noor hasn't started. Small scheduled jobs keep Huda "reading now" and Sara "here now", so the live features are visible at any time of day. Visitors are cleared from the demo 6 hours after their last activity. Sara always has an open suggestion to move the demo to Juz 30: tap **Agree** to see the circle change juz together. The demo goes back to Juz 29 about 10 minutes later. Everything you do in the demo is real: your spot, your reflections and your Benefited marks are saved for the circle.
 
@@ -85,7 +85,7 @@ Quran data provided by Quran Foundation.
 - **[Tailwind CSS 4](https://tailwindcss.com)**
 - **[Supabase](https://supabase.com)**: Postgres, anonymous sign-in, Row Level Security, pg_cron
 - **[Vercel](https://vercel.com)**: hosting
-- **Fonts** (Google Fonts, SIL Open Font License): [DM Serif Display](https://fonts.google.com/specimen/DM+Serif+Display), [Inter](https://fonts.google.com/specimen/Inter), [Amiri](https://fonts.google.com/specimen/Amiri) for Arabic
+- **Fonts** (Google Fonts, SIL Open Font License): [Reem Kufi](https://fonts.google.com/specimen/Reem+Kufi) for headings, [Noto Sans](https://fonts.google.com/specimen/Noto+Sans) for text, [Amiri Quran](https://fonts.google.com/specimen/Amiri+Quran) for the Arabic
 - **[Claude](https://claude.com) by Anthropic**: screen designs, and Claude Code as a pair programmer for planning, code and explanations. Claude was not used to write any Quran text, translation, tafsir or religious explanation in the app.
 
 ## Project structure
