@@ -59,6 +59,7 @@ See `supabase/schema.sql` (tables + RLS). Summary:
 - `juz_finishes` (circle_id, user_id, juz, finished_at) — first to finish = earliest row per juz
 - `circle_members.last_seen` — "Here now" = seen in the last 2 minutes (`touch_presence()` once a minute)
 - `reflections` (circle_id, user_id, verse_key, body)
+- `cheers` (circle_id, from_user, to_user, kind `finish` | `keep` | `start` | `join`, detail, day) — preset messages only, sent through `send_cheer()`; one per kind per friend per day
 - `journal_entries` (user_id, circle_id nullable, verse_key nullable, title, body, visibility `private` | `circle`)
 - "Reading now" = a member whose `progress.updated_at` is within the last 5 minutes.
 

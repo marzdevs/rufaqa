@@ -22,7 +22,11 @@ import {
   newInviteCode,
   removeMember,
   timeAgo,
+  cheersFor,
+  cheerText,
+  sendCheer,
 } from "@/lib/circle";
+import { todayKey } from "@/lib/private";
 import { juzLabel } from "@/lib/quranIndex";
 
 const STATUS_STYLE = {
@@ -42,6 +46,8 @@ export default function CircleHome({ circleId, onLeave }) {
   const [confirming, setConfirming] = useState(null); // the member we're asking about
   const [hostBusy, setHostBusy] = useState(false);
   const [hostNote, setHostNote] = useState(null);
+  const [cheering, setCheering] = useState(null); // the friend whose cheers are open
+  const [cheerNote, setCheerNote] = useState(null);
 
   const refresh = useCallback(() => {
     loadCircle(circleId)
@@ -183,6 +189,8 @@ export default function CircleHome({ circleId, onLeave }) {
 
       <Together juzRead={data.juzRead} recent={data.recentFinishes} />
 
+      <Cheers cheers={data.cheers} />
+
       <Link
         href="/talk"
         className="mt-3 flex min-h-14 items-center justify-between rounded-[18px] border border-line bg-card px-4"
@@ -231,7 +239,8 @@ export default function CircleHome({ circleId, onLeave }) {
 
       <ul className="mt-2 flex flex-col rounded-[18px] border border-line bg-card px-3.5 py-1">
         {members.map((m) => (
-          <li key={m.id} className="flex min-h-[60px] items-center gap-3 border-b border-chip last:border-b-0">
+          <li key={m.id} className="border-b border-chip last:border-b-0">
+          <div className="flex min-h-[60px] items-center gap-3">
             <span className="relative flex-shrink-0">
               <Avatar m={m} size={36} />
               {m.online && !m.isMe && (
@@ -263,11 +272,41 @@ export default function CircleHome({ circleId, onLeave }) {
             ) : (
             <div className="flex flex-col items-end gap-1">
               <span className={`whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-bold ${STATUS_STYLE[m.status]}`}>{m.status}</span>
-              <span className="text-[11px] text-subtle">
-                Juz {m.juz} · {Math.floor((m.done / m.total) * 100)}%
-              </span>
+              {m.isMe ? (
+                <span className="text-[11px] text-subtle">
+                  Juz {m.juz} · {Math.floor((m.done / m.total) * 100)}%
+                </span>
+              ) : (
+                <button
+                  onClick={() => {
+                    setCheering(cheering === m.id ? null : m.id);
+                    setCheerNote(null);
+                  }}
+                  aria-expanded={cheering === m.id}
+                  className="min-h-7 rounded-full border border-lapisline bg-lapissoft px-2.5 text-[11px] font-bold text-lapisink"
+                >
+                  Cheer
+                </button>
+              )}
             </div>
             )}
+          </div>
+          {cheering === m.id && !managing && (
+            <CheerPicker
+              friend={m}
+              sent={data.cheers.filter((c) => c.from_user === data.me && c.to_user === m.id && c.day === todayKey()).map((c) => c.kind)}
+              note={cheerNote}
+              onSend={async (kind) => {
+                try {
+                  await sendCheer(circleId, m.id, kind, todayKey());
+                  setCheerNote(`Sent to ${m.name}`);
+                  refresh();
+                } catch (err) {
+                  setCheerNote(err.message);
+                }
+              }}
+            />
+          )}
           </li>
         ))}
       </ul>
@@ -625,6 +664,67 @@ function whereText(m) {
   if (!m.verseKey) return m.lastFinish ? `Starting Juz ${m.juz}` : "Not started yet";
   if (m.status === "Reading now") return `Reading now at ${m.verseKey}`;
   return `Stopped at ${m.verseKey} · ${timeAgo(m.updatedAt)}`;
+}
+
+// One-tap cheers for a friend: preset messages only (no free text), one of each kind a day.
+function CheerPicker({ friend, sent, note, onSend }) {
+  const [busy, setBusy] = useState(null);
+  return (
+    <div className="mb-3 flex flex-col gap-2 rounded-xl bg-lapissoft p-2.5">
+      <span className="text-xs font-semibold text-lapisink">Cheer {friend.name} on</span>
+      <div className="flex flex-wrap gap-1.5">
+        {cheersFor(friend).map(({ kind, detail }) => {
+          const done = sent.includes(kind);
+          return (
+            <button
+              key={kind}
+              disabled={done || busy === kind}
+              onClick={async () => {
+                setBusy(kind);
+                await onSend(kind);
+                setBusy(null);
+              }}
+              className={`min-h-9 rounded-xl border px-3 text-left text-xs font-semibold ${
+                done ? "border-lapisline bg-card text-subtle" : "border-lapisline bg-card text-lapisink"
+              }`}
+            >
+              {cheerText(kind, detail)}
+              {done && " · sent today"}
+            </button>
+          );
+        })}
+      </div>
+      {note && <span className="text-[11px] text-lapisink">{note}</span>}
+    </div>
+  );
+}
+
+// Cheers in the circle from the last 2 days, newest first. Ones for you come first and stand out.
+function Cheers({ cheers }) {
+  if (!cheers?.length) return null;
+  const mine = cheers.filter((c) => c.to.isMe);
+  const list = [...mine, ...cheers.filter((c) => !c.to.isMe)].slice(0, 4);
+  return (
+    <section aria-label="Cheers" className="mt-3 flex flex-col gap-2 rounded-[18px] border border-line bg-card px-4 py-3">
+      <span className="flex items-baseline justify-between">
+        <span className="font-serif text-[17px]">Cheers</span>
+        {mine.length > 0 && <span className="text-xs font-semibold text-lapis">{mine.length} for you</span>}
+      </span>
+      <ul className="flex flex-col gap-1.5">
+        {list.map((c) => (
+          <li key={c.id} className={`flex items-center gap-2.5 rounded-xl px-2 py-1.5 ${c.to.isMe ? "bg-lapissoft" : ""}`}>
+            <Avatar m={c.from} size={26} />
+            <span className="min-w-0 flex-1 text-[13px] leading-snug text-body">
+              <span className="font-semibold text-ink">{c.from.isMe ? "You" : c.from.name}</span>
+              {" to "}
+              <span className="font-semibold text-ink">{c.to.isMe ? "you" : c.to.name}</span>: {c.text}
+            </span>
+            <span className="flex-shrink-0 text-[11px] text-subtle">{timeAgo(c.created_at)}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
 }
 
 // The circle's shared count: every juz anyone has finished, 30 juz = one khatm. Plus who finished a juz

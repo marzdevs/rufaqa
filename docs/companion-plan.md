@@ -135,8 +135,8 @@ Build top to bottom; if time runs out, cut from the bottom.
 - [x] "Masha'Allah" moment + "Sara finished juz 4" on Circle home
 - [x] SQL: `circle_points` function → Marwa runs it in Supabase
 - [x] Leaderboard screen (This week / All time)
-- [ ] SQL: `cheers` table → Marwa runs it in Supabase
-- [ ] One-tap cheers
+- [x] SQL: `cheers` table → Marwa runs it in Supabase
+- [x] One-tap cheers
 - [ ] Shareable finish card (if time)
 - [ ] Update CLAUDE.md and README
 - [ ] Sunday: demo video, submit, tag the commit, stop pushing

@@ -85,7 +85,18 @@ export async function loadCircle(circleId) {
     .filter((f) => Date.now() - new Date(f.finished_at).getTime() < 24 * 3600 * 1000)
     .reverse()
     .map((f) => ({ member: byId[f.user_id], juz: f.juz, at: f.finished_at }));
-  return { circle: circle.data, me: user.id, members: list, index, proposal, isHost, juzRead: current.length, recentFinishes };
+  // Cheers from the last 2 days. Kept separate so the circle still loads before 15_cheers.sql is run.
+  const cheerRows = await supabase
+    .from("cheers")
+    .select("id, from_user, to_user, kind, detail, day, created_at")
+    .eq("circle_id", circleId)
+    .gt("created_at", new Date(Date.now() - 2 * 24 * 3600 * 1000).toISOString())
+    .order("created_at", { ascending: false })
+    .limit(30);
+  const cheers = (cheerRows.error ? [] : cheerRows.data)
+    .filter((c) => byId[c.from_user] && byId[c.to_user])
+    .map((c) => ({ ...c, from: byId[c.from_user], to: byId[c.to_user], text: cheerText(c.kind, c.detail) }));
+  return { circle: circle.data, me: user.id, members: list, index, proposal, isHost, juzRead: current.length, recentFinishes, cheers };
 }
 
 // ---------- Changing the circle's juz together ----------
@@ -377,4 +388,31 @@ export async function loadPoints(circleId, since) {
   });
   if (error) throw error;
   return data;
+}
+
+// ---------- Cheers ----------
+
+// The words of each preset cheer (see supabase/15_cheers.sql). No free text.
+export function cheerText(kind, detail) {
+  if (kind === "finish") return `Masha'Allah on finishing Juz ${detail}`;
+  if (kind === "keep") return `Keep going from ${detail}`;
+  if (kind === "start") return "Start with us, bismillah";
+  return "I'm reading now, join me?";
+}
+
+// Which cheers make sense for this friend right now.
+export function cheersFor(member) {
+  const list = [];
+  const recent = member.lastFinish && Date.now() - new Date(member.lastFinish.at).getTime() < 3 * 24 * 3600 * 1000;
+  if (recent) list.push({ kind: "finish", detail: member.lastFinish.juz });
+  if (member.verseKey) list.push({ kind: "keep", detail: member.verseKey });
+  else list.push({ kind: "start" });
+  list.push({ kind: "join" });
+  return list;
+}
+
+export async function sendCheer(circleId, toUserId, kind, day) {
+  await ensureUser();
+  const { error } = await supabase.rpc("send_cheer", { c: circleId, to_member: toUserId, k: kind, d: day });
+  if (error) throw error;
 }
