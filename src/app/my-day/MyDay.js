@@ -1,12 +1,12 @@
 "use client";
 
-// My day: prayers, tahajjud and your du'a list. Private: saved only in this browser, never shown to the circle.
+// My day: prayers, tahajjud, fasting, dhikr and your du'a list. Private: saved only in this browser, never shown to the circle.
 
 import { useState } from "react";
 import Link from "next/link";
 import { useStored, useToday } from "@/lib/private";
 import { useMyJuz } from "@/lib/useMyJuz";
-import { DAY_PREFIX, GLASSES, PRAYERS, emptyDay } from "@/lib/day";
+import { DAY_PREFIX, DHIKR, DHIKR_GOAL, GLASSES, PRAYERS, emptyDay } from "@/lib/day";
 import WaterGlasses from "../WaterGlasses";
 import BottomNav from "../BottomNav";
 import PrivateNote from "./PrivateNote";
@@ -72,24 +72,30 @@ export default function MyDay() {
         </div>
         {prayed === 0 && <p className="mt-2 text-xs text-subtle">Tap a prayer once you&apos;ve prayed it.</p>}
 
-        <button
-          role="switch"
-          aria-checked={day.tahajjud}
-          onClick={() => setDay({ ...day, tahajjud: !day.tahajjud })}
-          className="mt-2 flex min-h-[60px] items-center gap-3 rounded-[18px] border border-line bg-card px-4 text-left"
-        >
-          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" className="stroke-teal" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" />
-          </svg>
-          <span className="flex flex-grow flex-col gap-0.5">
-            <span className="text-[15px] font-semibold">Tahajjud</span>
-            <span className="text-xs text-muted">In the last third of the night</span>
-          </span>
-          <span aria-hidden="true" className={`relative h-7 w-12 flex-shrink-0 rounded-full transition-colors ${day.tahajjud ? "bg-teal" : "bg-line"}`}>
-            <span className={`absolute top-1 h-5 w-5 rounded-full bg-card shadow-sm transition-[left] ${day.tahajjud ? "left-6" : "left-1"}`} />
-          </span>
-        </button>
+        <div className="mt-2 flex flex-col rounded-[18px] border border-line bg-card px-4">
+          <Toggle
+            on={day.tahajjud}
+            onChange={() => setDay({ ...day, tahajjud: !day.tahajjud })}
+            title="Tahajjud"
+            sub="In the last third of the night"
+            icon={<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" />}
+          />
+          <Toggle
+            on={!!day.fasting}
+            onChange={() => setDay({ ...day, fasting: !day.fasting })}
+            title="Fasting today"
+            sub="From Fajr to Maghrib"
+            icon={
+              <>
+                <circle cx="12" cy="12" r="4" />
+                <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+              </>
+            }
+          />
+        </div>
       </Section>
+
+      <Dhikr counts={day.dhikr ?? {}} onChange={(dhikr) => setDay({ ...day, dhikr })} />
 
       <Section title="Water" aside={day.water >= GLASSES ? "All 8 glasses" : `${day.water} of ${GLASSES} glasses`}>
         <div className="flex flex-col gap-2 rounded-[18px] border border-line bg-card p-3.5">
@@ -155,6 +161,93 @@ export default function MyDay() {
         </Link>
       </div>
     </main>
+  );
+}
+
+// A row with a switch, like iOS settings: tahajjud, fasting.
+function Toggle({ on, onChange, title, sub, icon }) {
+  return (
+    <button role="switch" aria-checked={on} onClick={onChange} className="flex min-h-[60px] items-center gap-3 border-b border-chip text-left last:border-b-0">
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" className="flex-shrink-0 stroke-teal" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        {icon}
+      </svg>
+      <span className="flex flex-grow flex-col gap-0.5">
+        <span className="text-[15px] font-semibold">{title}</span>
+        <span className="text-xs text-muted">{sub}</span>
+      </span>
+      <span aria-hidden="true" className={`relative h-7 w-12 flex-shrink-0 rounded-full transition-colors ${on ? "bg-teal" : "bg-line"}`}>
+        <span className={`absolute top-1 h-5 w-5 rounded-full bg-card shadow-sm transition-[left] ${on ? "left-6" : "left-1"}`} />
+      </span>
+    </button>
+  );
+}
+
+// Dhikr counter: tap a phrase to count it, 33 each. A small buzz on each tap (where the phone supports it),
+// a longer one at 33. Counts are saved per day with the rest of My day.
+function Dhikr({ counts, onChange }) {
+  const done = DHIKR.filter((d) => (counts[d.id] ?? 0) >= DHIKR_GOAL).length;
+  const any = DHIKR.some((d) => counts[d.id]);
+
+  function tap(id) {
+    const n = (counts[id] ?? 0) + 1;
+    navigator.vibrate?.(n === DHIKR_GOAL ? [30, 60, 30] : 8);
+    onChange({ ...counts, [id]: n });
+  }
+
+  return (
+    <Section title="Dhikr" aside={done === 3 ? "All three, alhamdulillah" : `${done} of 3 done`}>
+      <div className="grid grid-cols-3 gap-2">
+        {DHIKR.map((d) => {
+          const n = counts[d.id] ?? 0;
+          const full = n >= DHIKR_GOAL;
+          const pct = Math.min(1, n / DHIKR_GOAL);
+          return (
+            <button
+              key={d.id}
+              onClick={() => tap(d.id)}
+              aria-label={`${d.name}: ${n} of ${DHIKR_GOAL}. Tap to count.`}
+              className={`flex min-h-[132px] flex-col items-center justify-center gap-1.5 rounded-[18px] border px-1 py-3 ${
+                full ? "border-goldline bg-goldsoft" : "border-line bg-card"
+              }`}
+            >
+              {/* A ring that fills toward 33. */}
+              <span aria-hidden="true" className="relative flex h-14 w-14 items-center justify-center">
+                <svg width="56" height="56" viewBox="0 0 56 56" className="absolute inset-0 -rotate-90">
+                  <circle cx="28" cy="28" r="24" fill="none" stroke="var(--chip)" strokeWidth="4" />
+                  <circle
+                    cx="28"
+                    cy="28"
+                    r="24"
+                    fill="none"
+                    stroke={full ? "var(--gold)" : "var(--teal)"}
+                    strokeWidth="4"
+                    strokeLinecap="round"
+                    strokeDasharray={`${pct * 150.8} 150.8`}
+                  />
+                </svg>
+                {full ? (
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--goldink)" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M5 12l5 5L20 7" />
+                  </svg>
+                ) : (
+                  <span className="text-lg font-bold text-ink">{n}</span>
+                )}
+              </span>
+              <span dir="rtl" lang="ar" className="font-arabic text-[17px] leading-tight text-ink">{d.arabic}</span>
+              <span className={`text-[11px] font-semibold ${full ? "text-goldink" : "text-muted"}`}>{full ? `${d.name} · ${n}` : d.name}</span>
+            </button>
+          );
+        })}
+      </div>
+      <div className="mt-2 flex items-center justify-between">
+        <span className="text-xs text-subtle">Tap a phrase each time you say it. 33 each.</span>
+        {any && (
+          <button onClick={() => onChange({})} className="min-h-9 px-1 text-xs font-semibold text-teal">
+            Start over
+          </button>
+        )}
+      </div>
+    </Section>
   );
 }
 

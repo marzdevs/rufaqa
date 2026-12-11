@@ -43,7 +43,7 @@ A small private circle of friends reads the Quran one juz at a time, each at the
 - **Supabase** (free): Postgres, **anonymous sign-in** (`supabase.auth.signInAnonymously()`), Row Level Security.
 - **Quran Foundation Content API**, called **only from server code** (`src/lib/quran.js`, API routes). The client secret must never reach the browser.
 - **Quran ID** (built Dec 10): optional "Sign in with Quran.com" on the profile (`src/lib/quranAuth.js`, `/auth/quran/*`, `/api/quran-me`, `/api/quran-sync`). Syncs each read ayah to the user's Quran.com reading session and activity day. Tokens live in an encrypted httpOnly cookie; anonymous use and the demo stay login-free. Runs on prelive until production user permissions are approved (see `docs/quran-id-permissions.md`).
-- Private "My day" data (prayers, tahajjud, du'a, water, meals, morning check-in) lives in **localStorage** only.
+- Private "My day" data (prayers, tahajjud, fasting, dhikr counts, du'a, water, meals, morning check-in) lives in **localStorage** only.
 
 ## Environment variables (see `.env.example`)
 - `QF_CLIENT_ID`, `QF_CLIENT_SECRET`, `QF_ENV` (`prelive` first, then `production`) — server only.
