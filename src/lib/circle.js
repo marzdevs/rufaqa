@@ -363,3 +363,18 @@ export async function deleteJournalEntry(id) {
   const { error } = await supabase.from("journal_entries").delete().eq("id", id);
   if (error) throw error;
 }
+
+// ---------- Circle points ----------
+
+// Points for everyone in the circle (see supabase/14_circle_points.sql for how they're counted).
+// since: { day: "2026-12-06", at: ISO time } for "this week", or null for all time.
+export async function loadPoints(circleId, since) {
+  await ensureUser();
+  const { data, error } = await supabase.rpc("circle_points", {
+    c: circleId,
+    since_day: since?.day ?? null,
+    since_at: since?.at ?? null,
+  });
+  if (error) throw error;
+  return data;
+}

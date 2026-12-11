@@ -106,6 +106,8 @@ their progress. Judges still get in with one tap.
 - Known limit: `juz_finishes` stores one finish per person per juz per circle, so a second khatm by the
   same person won't add new rows. Fine for the hackathon; fix later if needed.
 
+## Decided (Dec 10): no ayah points, reflections capped at 3 a day, seeded members + you in the demo, week starts Sunday, own page linked from Circle home
+
 ## Open questions (decide before the leaderboard)
 - Per-ayah points reward rushing (an anti-goal). Drop them, or cap at ~20 a day?
 - Points for *sending* cheers invite farming. Give points for receiving instead, or none?
@@ -131,8 +133,8 @@ Build top to bottom; if time runs out, cut from the bottom.
 - [ ] Google sign-in (later)
 - [x] Khatm counter on Circle home
 - [x] "Masha'Allah" moment + "Sara finished juz 4" on Circle home
-- [ ] SQL: `circle_points` function → Marwa runs it in Supabase
-- [ ] Leaderboard screen (This week / All time)
+- [x] SQL: `circle_points` function → Marwa runs it in Supabase
+- [x] Leaderboard screen (This week / All time)
 - [ ] SQL: `cheers` table → Marwa runs it in Supabase
 - [ ] One-tap cheers
 - [ ] Shareable finish card (if time)

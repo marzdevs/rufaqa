@@ -36,7 +36,7 @@ A small private circle of friends reads the Quran one juz at a time, each at the
 2. **Reflections pinned to each verse**, visible to your circle.
 3. **"Reading with you" right now** when a friend is reading at the same time.
 
-**What we deliberately don't do:** no global leaderboards, no points or gamification, no live audio/video (Quran Space does that), no AI answers about verses (Maani/Tazkiya do that). Prayers, tahajjud, du'a and meals are **private** and never shown to the circle.
+**What we deliberately don't do:** no global leaderboards or rankings across circles (a circle-only "Circle points" board exists: points for days read, juz finished, reflections and Benefited, never per ayah), no live audio/video (Quran Space does that), no AI answers about verses (Maani/Tazkiya do that). Prayers, tahajjud, du'a and meals are **private** and never shown to the circle.
 
 ## Stack
 - **Next.js (App Router, JavaScript)** + Tailwind, deployed on **Vercel** (free).
