@@ -52,7 +52,7 @@ export default function MyDay() {
             {prayed === 5 ? "All five, alhamdulillah" : prayed === 0 ? "Tap a prayer once you've prayed it" : `${prayed} of 5 today`}
           </span>
         </div>
-        <div className="relative mt-9 grid grid-cols-5 gap-1.5">
+        <div className="relative mt-[62px] grid grid-cols-5 gap-1.5">
           {PRAYERS.map((p) => {
             const on = !!day.prayers[p];
             return (
@@ -64,8 +64,10 @@ export default function MyDay() {
                   on ? "bg-white text-here" : "bg-white/15 text-white"
                 }`}
               >
-                <span aria-hidden="true" className="relative flex h-8 w-8 items-center justify-center rounded-full bg-white">
-                  <PrayerIcon prayer={p} />
+                <span aria-hidden="true" className="relative h-[34px] w-[34px]">
+                  <span className="block overflow-hidden rounded-[11px] shadow-[0_3px_6px_rgb(0_0_0/0.18)]">
+                    <PrayerIcon prayer={p} />
+                  </span>
                   {on && (
                     <span className="absolute -bottom-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full border-2 border-white bg-here">
                       <svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12l5 5L20 7" /></svg>

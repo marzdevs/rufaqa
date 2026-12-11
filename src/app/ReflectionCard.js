@@ -28,7 +28,7 @@ export default function ReflectionCard({ r, showVerse = true, onChange }) {
   }
 
   return (
-    <article className="flex flex-col gap-2 rounded-[18px] border border-line bg-card px-4 py-3.5">
+    <article className="flex flex-col gap-2 rounded-[18px] border border-line bg-card px-4 py-3.5 shadow-[0_1px_0_var(--line)]">
       <div className="flex items-center gap-2.5">
         <span
           aria-hidden="true"
@@ -43,7 +43,7 @@ export default function ReflectionCard({ r, showVerse = true, onChange }) {
         </span>
         <span className="text-[11px] text-subtle">{timeAgo(r.created_at)}</span>
         {showVerse && (
-          <span className="ml-auto rounded-full border border-tealline px-2 py-0.5 text-[11px] font-bold text-teal">
+          <span className="ml-auto rounded-full bg-tealsoft px-2 py-0.5 text-[11px] font-bold text-teal">
             {r.verse_key ?? "Circle note"}
           </span>
         )}
@@ -60,8 +60,8 @@ export default function ReflectionCard({ r, showVerse = true, onChange }) {
         <button
           onClick={toggle}
           aria-pressed={benefited.on}
-          className={`min-h-[34px] rounded-xl border px-3 text-xs font-semibold ${
-            benefited.on ? "border-lapis bg-lapissoft text-lapis" : "border-line bg-sand text-ink"
+          className={`min-h-[34px] rounded-full px-3.5 text-xs font-bold ${
+            benefited.on ? "bg-lapis text-white" : "bg-lapissoft text-lapisink"
           }`}
         >
           Benefited{benefited.count > 0 && ` · ${benefited.count}`}
@@ -70,7 +70,7 @@ export default function ReflectionCard({ r, showVerse = true, onChange }) {
           <button
             onClick={remove}
             disabled={busy}
-            className="min-h-[34px] rounded-xl border border-line bg-sand px-3 text-xs font-semibold text-muted"
+            className="min-h-[34px] rounded-full px-3 text-xs font-semibold text-muted"
           >
             Delete
           </button>
