@@ -61,6 +61,8 @@ The Quran Foundation client secret never reaches the browser. All calls go throu
 
 ## Built with
 
+Quran data provided by Quran Foundation.
+
 - **[Quran Foundation Content API](https://api-docs.quran.foundation)**: Quran text (Uthmani script), Saheeh International translation, Tafsir Ibn Kathir (Abridged)
 - **[Next.js 16](https://nextjs.org)** (App Router) and **React 19**
 - **[Tailwind CSS 4](https://tailwindcss.com)**

@@ -78,7 +78,14 @@ export async function loadCircle(circleId) {
   const proposal = await loadProposal(circleId, list);
   // The host is whoever made the circle: they can remove members and make a new invite code.
   const isHost = circle.data.created_by === user.id && circle.data.invite_code !== DEMO_CODE;
-  return { circle: circle.data, me: user.id, members: list, index, proposal, isHost };
+  // Together: every juz anyone in the circle has finished (30 = one khatm), and finishes in the last 24 hours.
+  const current = finishes.data.filter((f) => memberIds.has(f.user_id));
+  const byId = Object.fromEntries(list.map((m) => [m.id, m]));
+  const recentFinishes = current
+    .filter((f) => Date.now() - new Date(f.finished_at).getTime() < 24 * 3600 * 1000)
+    .reverse()
+    .map((f) => ({ member: byId[f.user_id], juz: f.juz, at: f.finished_at }));
+  return { circle: circle.data, me: user.id, members: list, index, proposal, isHost, juzRead: current.length, recentFinishes };
 }
 
 // ---------- Changing the circle's juz together ----------
@@ -197,7 +204,8 @@ export async function finishJuz(circleId, juz, lastKey) {
       `Finished Juz ${juz}`
     ).catch(() => {});
   }
-  if (juz < 30) await saveProgress(circleId, lastKey, juz + 1);
+  // Juz 30 has no next juz: save its last ayah so Circle home shows it as finished.
+  await saveProgress(circleId, lastKey, juz < 30 ? juz + 1 : 30);
 }
 
 // Save your spot. Also used as a heartbeat for "reading now".
