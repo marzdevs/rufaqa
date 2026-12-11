@@ -1,5 +1,6 @@
 // Bottom navigation, fixed to the bottom of the phone-width column.
 // Pages that show it add bottom padding (pb-24) so nothing hides behind it.
+// On a computer (lg) it becomes a side menu on the left of the page (see globals.css for the page offset).
 
 import Link from "next/link";
 
@@ -12,8 +13,14 @@ const ITEMS = [
 
 export default function BottomNav({ active }) {
   return (
-    <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-20 mx-auto max-w-[430px] border-t border-line bg-sand/95 px-5 pb-[max(8px,env(safe-area-inset-bottom))] pt-2 backdrop-blur">
-      <ul className="grid grid-cols-4">
+    <nav
+      aria-label="Main"
+      className="fixed inset-x-0 bottom-0 z-20 mx-auto max-w-[430px] border-t border-line bg-sand/95 px-5 pb-[max(8px,env(safe-area-inset-bottom))] pt-2 backdrop-blur lg:inset-x-auto lg:bottom-auto lg:left-[calc(max(0px,50%-590px)+32px)] lg:top-8 lg:mx-0 lg:w-[184px] lg:max-w-none lg:rounded-[20px] lg:border lg:border-line lg:bg-card lg:p-3"
+    >
+      <Link href="/" className="hidden px-3 pb-3 pt-1 font-serif text-[22px] text-ink lg:block">
+        Rufaqa
+      </Link>
+      <ul className="grid grid-cols-4 lg:grid-cols-1 lg:gap-1">
         {ITEMS.map((item) => {
           const on = item.href === active;
           return (
@@ -21,8 +28,8 @@ export default function BottomNav({ active }) {
               <Link
                 href={item.href}
                 aria-current={on ? "page" : undefined}
-                className={`flex min-h-12 flex-col items-center justify-center gap-[3px] text-[11px] ${
-                  on ? "font-bold text-teal" : "font-semibold text-subtle"
+                className={`flex min-h-12 flex-col items-center justify-center gap-[3px] text-[11px] lg:min-h-11 lg:flex-row lg:justify-start lg:gap-3 lg:rounded-xl lg:px-3 lg:text-sm ${
+                  on ? "font-bold text-teal lg:bg-tealsoft" : "font-semibold text-subtle lg:hover:bg-chip"
                 }`}
               >
                 <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">

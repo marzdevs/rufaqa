@@ -31,8 +31,11 @@ export default function MyDay() {
   }
 
   return (
-    <main className="flex flex-col pb-24">
+    <main data-wide className="flex flex-col pb-24">
       <BottomNav active="/my-day" />
+      {/* On a computer: prayers on the left; dhikr, water, du'a on the right. */}
+      <div className="lg:grid lg:grid-cols-2 lg:items-start lg:gap-6">
+      <div className="flex flex-col">
       <div className="flex flex-col gap-0.5">
         <span className="text-[13px] text-muted">
           {today ? new Date(today + "T12:00:00").toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" }) : "\u00a0"}
@@ -105,6 +108,8 @@ export default function MyDay() {
         />
       </div>
 
+      </div>
+      <div className="flex flex-col lg:pt-[52px]">
       <Dhikr counts={day.dhikr ?? {}} onChange={(dhikr) => setDay({ ...day, dhikr })} />
 
       <Section title="Water" aside={day.water >= GLASSES ? "All 8 glasses" : `${day.water} of ${GLASSES} glasses`}>
@@ -169,6 +174,8 @@ export default function MyDay() {
             <span className="text-xs text-pointssub">Day by day, week by week</span>
           </span>
         </Link>
+      </div>
+      </div>
       </div>
     </main>
   );

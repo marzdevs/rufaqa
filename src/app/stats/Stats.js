@@ -81,7 +81,7 @@ export default function Stats() {
   }
 
   return (
-    <main className="flex flex-col pb-24">
+    <main data-wide className="flex flex-col pb-24">
       <BottomNav active="/my-day" />
       <Link
         href="/my-day"
@@ -95,7 +95,7 @@ export default function Stats() {
       <h1 className="mt-3 font-serif text-[31px] leading-tight">Your stats</h1>
       <PrivateNote>Private. Only you see this page.</PrivateNote>
 
-      <div role="tablist" aria-label="Period" className="mt-4 grid grid-cols-2 gap-1 rounded-xl bg-chip p-1">
+      <div role="tablist" aria-label="Period" className="mt-4 grid grid-cols-2 gap-1 rounded-xl bg-chip p-1 lg:max-w-[360px]">
         {[
           ["day", "Day"],
           ["week", "Week"],
@@ -112,7 +112,7 @@ export default function Stats() {
         ))}
       </div>
 
-      <div className="mt-3 flex items-center justify-between">
+      <div className="mt-3 flex items-center justify-between lg:max-w-[360px]">
         <button onClick={() => step(-1)} aria-label={tab === "day" ? "Previous day" : "Previous week"} className="flex h-11 w-11 items-center justify-center rounded-xl text-teal">
           <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M15 18l-6-6 6-6" /></svg>
         </button>
@@ -191,7 +191,7 @@ function WeekView({ week, lastWeek, today, days, ayatOn, readOn, onDay }) {
 
   return (
     <div className="mt-3 flex flex-col gap-3">
-      <div className="grid grid-cols-2 gap-2">
+      <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
         <Tile color="bg-khatm" sub="text-khatmsub" label="Quran" value={`${ayat} ayat`}
           note={streak > 1 ? `${streak} days in a row` : `Read on ${daysRead} of 7 days`} />
         <Tile color="bg-here" sub="text-heresub" label="Prayers" value={`${prayed} of ${past.length * 5}`} note={compare(prayed, prayedBefore, "")} />
@@ -200,6 +200,8 @@ function WeekView({ week, lastWeek, today, days, ayatOn, readOn, onDay }) {
           note={dhikr ? `Best day: ${fmt(bestDhikr, { weekday: "long" })}` : "Tap a phrase on My day"} />
       </div>
 
+      {/* On a computer, the graphs sit two across. */}
+      <div className="flex flex-col gap-3 lg:grid lg:grid-cols-2 lg:items-start">
       <Card title="Quran by day" sub="Ayat read · today in apricot">
         <Bars {...bars} values={week.map(ayatOn)} unit="ayat" color="bg-vote" />
       </Card>
@@ -231,6 +233,7 @@ function WeekView({ week, lastWeek, today, days, ayatOn, readOn, onDay }) {
       >
         <Bars {...bars} values={week.map((k) => days[k]?.water ?? 0)} max={GLASSES} unit="glasses" color="bg-[#5AA6C8]" />
       </Card>
+      </div>
     </div>
   );
 }
@@ -309,7 +312,7 @@ function DayView({ day, rows, read }) {
   const ayat = rows.reduce((n, r) => n + r.ayat, 0);
   const prayed = prayedOn(day);
   return (
-    <div className="mt-3 flex flex-col gap-3">
+    <div className="mt-3 flex flex-col gap-3 lg:grid lg:grid-cols-2 lg:items-start">
       <Card
         title="Quran"
         headline={ayat ? `${ayat} ayat` : read ? "Read" : "Not read"}
