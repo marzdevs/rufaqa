@@ -35,6 +35,7 @@ export default function Reader({ title, subtitle, place, juz = null, quarters = 
   const [showReflections, setShowReflections] = useState(false);
   const [reflecting, setReflecting] = useState(false);
   const [notice, setNotice] = useState(null);
+  const [finished, setFinished] = useState(null); // the juz you just finished: shows the Masha'Allah card
   const router = useRouter();
 
   const verse = verses[index];
@@ -138,7 +139,8 @@ export default function Reader({ title, subtitle, place, juz = null, quarters = 
       await logReading(circleId, verse, todayKey()).catch(() => {});
       // Finished your circle's juz: record it, tell the circle, and move on to the next juz.
       await finishJuz(circleId, juz, verse.key).catch(() => {});
-      router.push("/");
+      setFinished({ juz, verse, surahName: surahNames[verse.key.split(":")[0]] });
+      window.scrollTo({ top: 0 });
     } else router.push("/read");
   }
 
@@ -146,6 +148,8 @@ export default function Reader({ title, subtitle, place, juz = null, quarters = 
 
   const tafsir = tafsirs[verse.key];
   const here = reflections.filter((r) => r.verse_key === verse.key);
+
+  if (finished) return <FinishCard {...finished} />;
 
   if (reflecting) {
     return (
@@ -557,4 +561,78 @@ function reflectedLabel(list) {
   const mine = list.some((r) => r.isMe);
   if (n === 1 && mine) return "You reflected here";
   return `${n} ${n === 1 ? "friend" : "friends"} reflected here`;
+}
+
+// The Masha'Allah moment: you finished your circle's juz. Shows the juz's last ayah exactly as the
+// Quran Foundation API gave it (Arabic, translation and citation), then lets you go on or share.
+function FinishCard({ juz, verse, surahName }) {
+  const [shared, setShared] = useState(null);
+  const last = juz === 30;
+
+  async function share() {
+    const text = last
+      ? "I finished the last juz of the Quran with my circle on Rufaqa."
+      : `I finished Juz ${juz} of the Quran with my circle on Rufaqa.`;
+    const url = window.location.origin;
+    try {
+      if (navigator.share) await navigator.share({ title: "Rufaqa", text, url });
+      else {
+        await navigator.clipboard.writeText(`${text} ${url}`);
+        setShared("Copied. Paste it anywhere to share.");
+      }
+    } catch {
+      // Closing the share sheet is fine: nothing to do.
+    }
+  }
+
+  return (
+    <main className="flex min-h-[85vh] flex-col justify-center gap-5 py-6">
+      <div className="flex flex-col items-center gap-1.5 text-center">
+        <span className="text-sm font-semibold text-goldink">Masha&apos;Allah</span>
+        <h1 className="font-serif text-[31px] leading-tight">
+          {last ? "You finished Juz 30, the last juz" : `You finished Juz ${juz}`}
+        </h1>
+        <span className="text-sm text-muted">Your circle can see it on Circle home.</span>
+      </div>
+
+      <div className="rounded-[22px] border-[1.5px] border-gold p-1">
+        <section className="flex flex-col gap-3 rounded-[18px] bg-card px-[18px] py-4">
+          <span className="text-xs text-subtle">The last ayah you read</span>
+          <p dir="rtl" lang="ar" className="font-arabic text-right text-[25px] leading-[1.9]">
+            {verse.arabic}
+          </p>
+          <p className="text-[15px] leading-relaxed text-body">{verse.translation}</p>
+          <span className="text-xs text-subtle">
+            {surahName} {verse.key} · {verse.translationName}
+          </span>
+        </section>
+      </div>
+
+      <div className="flex flex-col gap-2.5">
+        {last ? (
+          <Link href="/" className="flex min-h-14 items-center justify-center rounded-xl bg-teal text-base font-bold text-white">
+            Back to your circle
+          </Link>
+        ) : (
+          <Link
+            href={`/read/juz/${juz + 1}`}
+            className="flex min-h-14 items-center justify-center rounded-xl bg-teal text-base font-bold text-white"
+          >
+            Continue to Juz {juz + 1}
+          </Link>
+        )}
+        <div className={`grid gap-2.5 ${last ? "grid-cols-1" : "grid-cols-2"}`}>
+          <button onClick={share} className="min-h-12 rounded-xl border border-line bg-card text-sm font-bold text-teal">
+            Share
+          </button>
+          {!last && (
+            <Link href="/" className="flex min-h-12 items-center justify-center rounded-xl border border-line bg-card text-sm font-bold text-teal">
+              Back to circle
+            </Link>
+          )}
+        </div>
+        {shared && <p role="status" className="text-center text-xs text-body">{shared}</p>}
+      </div>
+    </main>
+  );
 }

@@ -167,7 +167,7 @@ export default function CircleHome({ circleId, onLeave }) {
           </Link>
         ) : (
           <div className="flex min-h-[46px] items-center justify-center rounded-xl bg-teal2 text-[15px] font-bold">
-            You finished the whole Quran, alhamdulillah
+            You finished Juz 30, alhamdulillah
           </div>
         )}
       </section>
@@ -183,6 +183,8 @@ export default function CircleHome({ circleId, onLeave }) {
       />
 
       <HereNow people={hereNow} />
+
+      <Together juzRead={data.juzRead} recent={data.recentFinishes} />
 
       <Link
         href="/talk"
@@ -615,4 +617,53 @@ function whereText(m) {
   if (!m.verseKey) return m.lastFinish ? `Starting Juz ${m.juz}` : "Not started yet";
   if (m.status === "Reading now") return `Reading now at ${m.verseKey}`;
   return `Stopped at ${m.verseKey} · ${timeAgo(m.updatedAt)}`;
+}
+
+// The circle's shared count: every juz anyone has finished, 30 juz = one khatm. Plus who finished a juz
+// in the last 24 hours, so the circle can congratulate them.
+function Together({ juzRead, recent }) {
+  if (!juzRead) return null;
+  const khatms = Math.floor(juzRead / 30);
+  const toward = juzRead % 30;
+  return (
+    <section aria-label="Read together" className="mt-3 flex flex-col gap-2 rounded-[18px] border border-goldline bg-goldsoft px-4 py-3">
+      <div className="flex items-baseline justify-between gap-2">
+        <span className="text-sm font-bold">Together you&apos;ve read {juzRead} juz</span>
+        {khatms > 0 && (
+          <span className="flex-shrink-0 text-xs font-semibold text-goldink">
+            {khatms} {khatms === 1 ? "khatm" : "khatms"}
+          </span>
+        )}
+      </div>
+      {/* 30 small steps toward the next khatm. */}
+      <div role="img" aria-label={`${toward} of 30 juz toward the ${khatms ? "next" : "first"} khatm`} className="grid grid-cols-[repeat(30,minmax(0,1fr))] gap-[2px]">
+        {Array.from({ length: 30 }, (_, i) => (
+          <span key={i} className={`h-1.5 rounded-full ${i < toward ? "bg-gold" : "bg-card"}`} />
+        ))}
+      </div>
+      <span className="text-xs text-body">
+        {toward === 0 ? "A full khatm, alhamdulillah. The next one starts now." : `${30 - toward} juz to go for ${khatms ? "the next" : "a full"} khatm together`}
+      </span>
+      {recent?.length > 0 && (
+        <ul className="flex flex-col gap-1 border-t border-goldline pt-2">
+          {recent.slice(0, 3).map((f) => (
+            <li key={`${f.member.id}-${f.juz}`} className="flex items-center gap-2 text-xs">
+              <span className="h-2 w-2 flex-shrink-0 rounded-full" style={{ background: f.member.dot }} />
+              <span>
+                <span className="font-semibold">{f.member.isMe ? "You" : f.member.name}</span> finished Juz {f.juz}
+                <span className="text-muted"> · {ago(f.at)}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+function ago(at) {
+  const min = Math.round((Date.now() - new Date(at).getTime()) / 60000);
+  if (min < 1) return "just now";
+  if (min < 60) return `${min} min ago`;
+  return `${Math.round(min / 60)} hr ago`;
 }

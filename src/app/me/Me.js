@@ -11,6 +11,7 @@ import { DAY_PREFIX, PRAYERS } from "@/lib/day";
 import BottomNav from "../BottomNav";
 import PrivateNote from "../my-day/PrivateNote";
 import ColorPicker from "../ColorPicker";
+import { RECITATION } from "@/lib/recitation";
 
 const DAYS = 30;
 
@@ -196,6 +197,16 @@ export default function Me() {
           </div>
         </section>
       )}
+
+      {/* Credits the Quran Foundation Developer Terms ask for, in a place that's easy to find. */}
+      <section aria-label="Sources" className="mt-4 flex flex-col gap-1 rounded-[18px] border border-line bg-card p-3.5 text-xs text-body">
+        <span className="text-sm font-semibold text-ink">Sources</span>
+        <p>Quran data provided by Quran Foundation.</p>
+        <p className="text-muted">
+          Arabic text, translation (Saheeh International), tafsir, tajweed marks and quarter marks come from the
+          Quran Foundation API, and each ayah shows its own citation. Recitation by {RECITATION.name}.
+        </p>
+      </section>
     </main>
   );
 }
