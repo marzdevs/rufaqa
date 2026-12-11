@@ -225,14 +225,28 @@ a:active {
 /* Gentle motion in the dune scene and on Circle home (all off with "Reduce motion", above). */
 @keyframes twinkle { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
 .twinkle { animation: twinkle 3.6s ease-in-out infinite; }
-/* The page sky (SkyBackdrop): clouds and birds drift slowly; a shooting star crosses now and then. */
-@keyframes drift { from { transform: translateX(0); } to { transform: translateX(60px); } }
-.drift { animation: drift 28s ease-in-out infinite alternate; }
-.drift-slow { animation: drift 44s ease-in-out infinite alternate-reverse; }
+/* The page sky (SkyBackdrop). All of it stops with Reduce motion (the rule near the top of this file). */
+/* Clouds sail across the whole screen and come back round; negative delays spread them out from the start. */
+@keyframes sail { from { transform: translateX(-35vw); } to { transform: translateX(110vw); } }
+.sail { animation: sail 150s linear infinite; }
+/* Birds fly across with a gentle rise and fall, flapping as they go. */
+@keyframes fly { from { transform: translateX(-20vw); } to { transform: translateX(115vw); } }
+.fly { animation: fly 42s linear infinite; }
+@keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-14px); } }
+.bob { animation: bob 5s ease-in-out infinite; }
+@keyframes flap { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(-0.45); } }
+.flap { transform-box: fill-box; transform-origin: 50% 100%; animation: flap 0.7s ease-in-out infinite; }
+/* The sun's rays turn slowly; the sun and moon breathe a soft glow; stars sparkle. */
+@keyframes spin { to { transform: rotate(360deg); } }
+.spin { transform-box: fill-box; transform-origin: center; animation: spin 90s linear infinite; }
+@keyframes glow { 0%, 100% { transform: scale(1); opacity: 0.55; } 50% { transform: scale(1.12); opacity: 0.85; } }
+.glow { transform-box: fill-box; transform-origin: center; animation: glow 6s ease-in-out infinite; }
+@keyframes sparkle { 0%, 100% { transform: scale(0.65) rotate(0deg); opacity: 0.45; } 50% { transform: scale(1.1) rotate(20deg); opacity: 1; } }
+.sparkle { animation: sparkle 3.2s ease-in-out infinite; }
 @keyframes shoot {
   0%, 88% { opacity: 0; transform: translate(0, 0); }
   90% { opacity: 1; }
-  100% { opacity: 0; transform: translate(220px, -70px); }
+  100% { opacity: 0; transform: translate(260px, -80px); }
 }
 .shoot { opacity: 0; animation: shoot 14s ease-in infinite; }
 @keyframes sway { 0%, 100% { transform: rotate(-2deg); } 50% { transform: rotate(2deg); } }
