@@ -178,9 +178,9 @@ export default function SkyBackdrop() {
           above the dunes, so it never sits behind headings. (On phones it sits beside the page title, below.) */}
       <SunMoon phase={phase} s={s} className="absolute bottom-[210px] right-[3%] hidden h-[140px] w-[140px] lg:block 2xl:bottom-auto 2xl:right-[4%] 2xl:top-[6%] 2xl:h-[190px] 2xl:w-[190px]" />
 
-      {/* the dunes along the bottom (on phones just above the bottom bar), with palms; lanterns at maghrib and night */}
+      {/* the dunes along the bottom (the phone bar floats above them), with palms; lanterns at maghrib and night */}
       <svg
-        className="absolute inset-x-0 bottom-[56px] h-[120px] w-full lg:bottom-0 lg:h-[300px]"
+        className="absolute inset-x-0 bottom-0 h-[150px] w-full lg:h-[300px]"
         viewBox="0 0 1200 300"
         preserveAspectRatio="xMidYMax slice"
       >
