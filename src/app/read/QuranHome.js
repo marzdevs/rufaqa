@@ -19,7 +19,14 @@ export default function QuranHome({ index }) {
 
   // Your own reading on this device (private): recently read places and this week's days.
   useEffect(() => {
-    const list = (k) => JSON.parse(localStorage.getItem(k) ?? "[]");
+    const list = (k) => {
+      try {
+        const v = JSON.parse(localStorage.getItem(k) ?? "[]");
+        return Array.isArray(v) ? v : [];
+      } catch {
+        return []; // an older or broken saved value: treat as empty
+      }
+    };
     const read = new Set(list(READ_DAYS));
     const days = Array.from({ length: 7 }, (_, i) => {
       const d = new Date();
@@ -31,8 +38,15 @@ export default function QuranHome({ index }) {
       const k = localStorage.key(i);
       if (k.startsWith("rufaqa:spot:")) spots.push({ place: k.slice(12), key: localStorage.getItem(k) });
     }
+    // Only places this version knows ("juz:5", "surah:67") with a real ayah ("4:28"); older saved spots are skipped.
+    const valid = ({ place, key }) => {
+      const m = /^(juz|surah):(\d+)$/.exec(place);
+      if (!m || !/^\d+:\d+$/.test(key ?? "")) return false;
+      const n = Number(m[2]);
+      return m[1] === "juz" ? n >= 1 && n <= 30 : n >= 1 && n <= 114;
+    };
     // eslint-disable-next-line react-hooks/set-state-in-effect -- localStorage is only readable after mount
-    setRecent(spots.filter((x) => x.key).slice(0, 3));
+    setRecent(spots.filter(valid).slice(0, 3));
     setWeek({ days: days.map((d) => ({ ...d, on: read.has(d.key) })), tafsir: list(TAFSIR_SEEN).length });
   }, []);
 
