@@ -2,8 +2,9 @@
 
 // The page background: a calm sky that follows your local time (fajr, day, maghrib, night) over a band of dunes
 // fixed to the bottom of the screen. Scenery only: your reading track lives on Circle home, not here.
-// The whole sky has a little life in it: sparkles and drifting clouds by day, pink clouds at fajr,
-// birds and the first stars at maghrib, twinkling stars and a rare shooting star at night.
+// The whole sky is alive: big clouds sail across, small flocks of birds fly over flapping their wings,
+// the sun's rays turn slowly and its glow breathes, stars sparkle, and at night the crescent glows
+// and a shooting star crosses now and then.
 // Original flat drawing for Rufaqa (no people or faces). Like CardArt, the drawing's colors are fixed here.
 // The sky stays light at every hour so headings and text on the page stay easy to read.
 // All motion stops with Reduce motion (globals.css).
@@ -11,33 +12,52 @@
 import { useDayPhase } from "./DuneScene";
 
 const SKY = {
-  fajr: { sky: "#F8E9E3", sun: "#F7C98E", glow: "#FCE0CB", dunes: ["#F2D7C3", "#EBC4A6", "#E0AF8C"], palm: "#7C8C86", star: "#C9A9B4", cloud: "#FCEFEA" },
-  day: { sky: "#EAF3FB", sun: "#FBE1A6", glow: "#FFF0CC", dunes: ["#F1DEC8", "#EACBAA", "#E0B690"], palm: "#5E8A74", star: "#FFFFFF", cloud: "#FFFFFF" },
-  evening: { sky: "#FBE7D8", sun: "#F29A6A", glow: "#FAD2B5", dunes: ["#F0CDB2", "#E6B494", "#D99D7A"], palm: "#6A6F5E", star: "#D9A58A", cloud: "#FDF1E8" },
-  night: { sky: "#E3E7F3", sun: null, glow: null, dunes: ["#D3D8EC", "#C1C8E2", "#AEB7D8"], palm: "#5D6A8E", star: "#8D99C6", cloud: null },
+  fajr: { sky: "#F8E9E3", sun: "#F7C98E", glow: "#FCE0CB", dunes: ["#F2D7C3", "#EBC4A6", "#E0AF8C"], palm: "#7C8C86", star: "#E7B9C4", halo: "#FFFFFF", cloud: "#FFF4EF", shade: "#F3D6CC", bird: "#A98A8E" },
+  day: { sky: "#EAF3FB", sun: "#FFD77A", glow: "#FFE9B0", dunes: ["#F1DEC8", "#EACBAA", "#E0B690"], palm: "#5E8A74", star: "#FFFFFF", halo: "#FFFFFF", cloud: "#FFFFFF", shade: "#DCEAF6", bird: "#6E8296" },
+  evening: { sky: "#FBE7D8", sun: "#F4955E", glow: "#FCCBA6", dunes: ["#F0CDB2", "#E6B494", "#D99D7A"], palm: "#6A6F5E", star: "#F2B48E", halo: "#FFF1E0", cloud: "#FFEFE3", shade: "#F5CDB2", bird: "#9A6A58" },
+  night: { sky: "#E3E7F3", sun: null, glow: null, dunes: ["#D3D8EC", "#C1C8E2", "#AEB7D8"], palm: "#5D6A8E", star: "#8D99C6", halo: "#F7E3A6", cloud: "#EEF0F8", shade: "#D5DAEC", bird: null },
 };
 
-// Where the little things sit in the sky, as % of the screen: [left, top, size].
+// Where the stars and sparkles sit, as % of the screen: [left, top, size].
 const SPARKLES = [
-  [4, 12, 14], [12, 44, 10], [22, 8, 9], [30, 30, 12], [41, 58, 9], [48, 14, 11], [57, 40, 8],
-  [64, 6, 12], [72, 52, 10], [80, 22, 9], [88, 46, 13], [95, 10, 10], [8, 66, 9], [93, 64, 8],
+  [4, 12, 16], [12, 44, 11], [22, 8, 10], [30, 30, 14], [41, 58, 10], [48, 14, 13], [57, 40, 9],
+  [64, 6, 14], [72, 52, 11], [80, 22, 10], [88, 46, 15], [95, 10, 11], [8, 66, 10], [93, 64, 9],
+  [17, 26, 8], [36, 18, 9], [52, 70, 8], [76, 36, 8],
 ];
-const CLOUDS = [[6, 18, 120, "drift"], [70, 34, 90, "drift-slow"], [34, 62, 70, "drift"]];
+// Clouds: [top %, width px, seconds across, start offset]. They sail across the screen and come back round.
+const CLOUDS = [[7, 300, 150, 0], [26, 220, 190, 0.45], [48, 260, 170, 0.75], [64, 180, 210, 0.2]];
+// Little flocks: [top %, size, seconds across, start offset, birds].
+const FLOCKS = [[16, 1, 42, 0, 3], [38, 0.8, 56, 0.55, 2]];
 
-// A four-point sparkle.
-function Sparkle({ size, color }) {
+// A four-point sparkle with a soft halo.
+function Sparkle({ size, color, halo }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 20 20">
-      <path d="M10 0 L12.4 7.6 L20 10 L12.4 12.4 L10 20 L7.6 12.4 L0 10 L7.6 7.6Z" fill={color} />
+    <svg width={size * 2} height={size * 2} viewBox="0 0 40 40">
+      <circle cx="20" cy="20" r="11" fill={halo} opacity="0.35" />
+      <path d="M20 4 L23 17 L36 20 L23 23 L20 36 L17 23 L4 20 L17 17Z" fill={color} />
+      <circle cx="20" cy="20" r="2.6" fill="#FFFFFF" />
     </svg>
   );
 }
 
-function Cloud({ width, color }) {
+// A puffy cloud: a lit top, a soft shaded underside.
+function Cloud({ width, color, shade }) {
   return (
-    <svg width={width} height={width * 0.4} viewBox="0 0 100 40">
-      <path d="M12 36 a12 12 0 0 1 4 -23 a17 17 0 0 1 32 -6 a14 14 0 0 1 25 6 a12 12 0 0 1 15 23z" fill={color} />
-      <path d="M12 36 h76 a12 12 0 0 0 -3 -6 h-70 a12 12 0 0 0 -3 6z" fill="#000000" opacity="0.04" />
+    <svg width={width} height={width * 0.45} viewBox="0 0 200 90">
+      <path d="M22 80 a22 22 0 0 1 6 -43 a30 30 0 0 1 52 -16 a34 34 0 0 1 60 6 a26 26 0 0 1 38 22 a20 20 0 0 1 -4 31z" fill={color} />
+      <path d="M22 80 h152 a20 20 0 0 0 6 -10 q-40 8 -80 6 q-50 -2 -84 -8 a22 22 0 0 0 6 12z" fill={shade} />
+      <path d="M62 30 a26 26 0 0 1 22 -12" stroke="#FFFFFF" strokeWidth="5" strokeLinecap="round" fill="none" opacity="0.8" />
+    </svg>
+  );
+}
+
+// One bird: a body and two wings that flap.
+function Bird({ color, delay }) {
+  return (
+    <svg width="46" height="27" viewBox="0 0 34 20" className="overflow-visible">
+      <path className="flap" style={{ animationDelay: `${delay}s` }} d="M17 12 Q11 2 1 5 Q9 6 17 13z" fill={color} />
+      <path className="flap" style={{ animationDelay: `${delay}s` }} d="M17 12 Q23 2 33 5 Q25 6 17 13z" fill={color} />
+      <ellipse cx="17" cy="13" rx="3.2" ry="2" fill={color} />
     </svg>
   );
 }
@@ -51,60 +71,89 @@ export default function SkyBackdrop() {
   const shown = { day: 8, fajr: 6, evening: 9, night: SPARKLES.length }[phase];
 
   return (
-    <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10 overflow-hidden" style={{ background: s.sky }}>
+    <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10 overflow-hidden transition-colors duration-[2000ms]" style={{ background: s.sky }}>
       {/* sparkles and stars across the whole sky */}
       {SPARKLES.slice(0, shown).map(([x, y, size], i) => (
         <span
           key={i}
-          className="twinkle absolute"
-          style={{ left: `${x}%`, top: `${y}%`, animationDelay: `${(i % 6) * 0.6}s`, opacity: night ? 1 : 0.8 }}
+          className="sparkle absolute"
+          style={{ left: `${x}%`, top: `${y}%`, animationDelay: `${(i % 7) * 0.45}s`, animationDuration: `${2.6 + (i % 4) * 0.6}s` }}
         >
-          <Sparkle size={night ? size : size * 0.9} color={s.star} />
+          <Sparkle size={night ? size : size * 0.85} color={s.star} halo={s.halo} />
         </span>
       ))}
 
-      {/* clouds drift slowly by day and at fajr; birds cross at maghrib */}
-      {s.cloud &&
-        !evening &&
-        CLOUDS.map(([x, y, w, motion], i) => (
-          <span key={i} className={`${motion} absolute`} style={{ left: `${x}%`, top: `${y}%` }}>
-            <Cloud width={w} color={s.cloud} />
+      {/* big soft clouds sailing across the screen (thin and pale at night) */}
+      {CLOUDS.slice(0, night ? 2 : CLOUDS.length).map(([y, w, secs, offset], i) => (
+        <span
+          key={i}
+          className="sail absolute left-0"
+          style={{ top: `${y}%`, animationDuration: `${secs}s`, animationDelay: `${-secs * offset}s`, opacity: night ? 0.55 : 0.95 }}
+        >
+          <Cloud width={w} color={s.cloud} shade={s.shade} />
+        </span>
+      ))}
+
+      {/* small flocks of birds flying across, flapping as they go (not at night) */}
+      {s.bird &&
+        FLOCKS.map(([y, scale, secs, offset, count], i) => (
+          <span
+            key={i}
+            className="fly absolute left-0"
+            style={{ top: `${y}%`, animationDuration: `${secs}s`, animationDelay: `${-secs * offset}s` }}
+          >
+            <span className="bob flex gap-3" style={{ transform: `scale(${scale})`, animationDelay: `${i * 1.3}s` }}>
+              {Array.from({ length: count }, (_, b) => (
+                <span key={b} style={{ marginTop: `${(b % 2) * 14}px` }}>
+                  <Bird color={s.bird} delay={b * 0.18} />
+                </span>
+              ))}
+            </span>
           </span>
         ))}
-      {evening && (
-        <span className="drift absolute left-[18%] top-[22%]">
-          <svg width="90" height="30" viewBox="0 0 90 30" fill="none" stroke="#B9826A" strokeWidth="2" strokeLinecap="round">
-            <path d="M4 14 q6 -7 12 0 q6 -7 12 0" />
-            <path d="M40 6 q5 -6 10 0 q5 -6 10 0" />
-            <path d="M64 20 q4 -5 8 0 q4 -5 8 0" />
-          </svg>
-        </span>
-      )}
+
       {night && (
-        // A rare shooting star, now and then.
+        // A shooting star, now and then.
         <span className="shoot absolute left-[30%] top-[12%]">
-          <svg width="120" height="40" viewBox="0 0 120 40">
-            <path d="M2 38 L112 6" stroke="#B5BEDF" strokeWidth="2" strokeLinecap="round" />
-            <circle cx="113" cy="6" r="3" fill="#8D99C6" />
+          <svg width="140" height="44" viewBox="0 0 140 44">
+            <path d="M2 42 L128 6" stroke="#B5BEDF" strokeWidth="2" strokeLinecap="round" />
+            <circle cx="128" cy="6" r="6" fill="#F7E3A6" opacity="0.5" />
+            <circle cx="128" cy="6" r="3" fill="#FFFFFF" />
           </svg>
         </span>
       )}
 
-      {/* the sun (or the crescent at night), whole, in the top right of the sky; low and small on phones */}
-      <span className="absolute bottom-[130px] right-5 lg:bottom-auto lg:right-[5%] lg:top-[9%]">
-        <svg className="h-[64px] w-[64px] lg:h-[150px] lg:w-[150px]" viewBox="0 0 150 150">
+      {/* the sun with slowly turning rays, or the crescent glowing at night; low and small on phones */}
+      <span className="absolute bottom-[130px] right-4 lg:bottom-auto lg:right-[4%] lg:top-[6%]">
+        <svg className="h-[90px] w-[90px] overflow-visible lg:h-[190px] lg:w-[190px]" viewBox="0 0 190 190">
           {s.sun ? (
             <>
-              <circle cx="75" cy="75" r="72" fill={s.glow} opacity="0.7" />
-              <circle cx="75" cy="75" r="52" fill={s.glow} />
-              <circle cx="75" cy="75" r="38" fill={s.sun} />
-              <path d="M75 37 a38 38 0 0 1 0 76z" fill="#000000" opacity="0.05" />
-              {phase === "fajr" && <path d="M40 30 a14 14 0 1 0 12 20 a11 11 0 1 1 -12 -20z" fill="#E9C9C2" />}
+              <circle className="glow" cx="95" cy="95" r="88" fill={s.glow} />
+              <g className="spin">
+                {Array.from({ length: 12 }, (_, i) => (
+                  <path
+                    key={i}
+                    d="M95 14 L101 40 L89 40Z"
+                    fill={s.sun}
+                    opacity="0.55"
+                    transform={`rotate(${i * 30} 95 95)`}
+                  />
+                ))}
+              </g>
+              <circle cx="95" cy="95" r="50" fill={s.glow} />
+              <circle cx="95" cy="95" r="40" fill={s.sun} />
+              <path d="M95 55 a40 40 0 0 1 0 80z" fill="#E8955A" opacity="0.14" />
+              <path d="M70 82 a28 28 0 0 1 18 -20" stroke="#FFFFFF" strokeWidth="5" strokeLinecap="round" fill="none" opacity="0.7" />
+              {phase === "fajr" && <path d="M34 34 a16 16 0 1 0 14 23 a13 13 0 1 1 -14 -23z" fill="#F3D8D2" />}
             </>
           ) : (
             <>
-              <circle cx="75" cy="75" r="62" fill="#F2CF7E" opacity="0.14" />
-              <path d="M88 28 a50 50 0 1 0 42 72 a40 40 0 1 1 -42 -72z" fill="#F2CF7E" />
+              <circle className="glow" cx="95" cy="95" r="86" fill="#F7E3A6" opacity="0.4" />
+              <circle cx="95" cy="95" r="62" fill="#F7E3A6" opacity="0.35" />
+              <path d="M110 40 a56 56 0 1 0 48 80 a45 45 0 1 1 -48 -80z" fill="#F2CF7E" />
+              <path d="M110 40 a56 56 0 0 0 -30 98 a50 50 0 0 1 30 -98z" fill="#E7BC5E" opacity="0.55" />
+              <circle cx="150" cy="56" r="3" fill="#FFFFFF" />
+              <circle cx="164" cy="84" r="2" fill="#FFFFFF" />
             </>
           )}
         </svg>
