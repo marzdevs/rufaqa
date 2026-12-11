@@ -225,6 +225,16 @@ a:active {
 /* Gentle motion in the dune scene and on Circle home (all off with "Reduce motion", above). */
 @keyframes twinkle { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
 .twinkle { animation: twinkle 3.6s ease-in-out infinite; }
+/* The page sky (SkyBackdrop): clouds and birds drift slowly; a shooting star crosses now and then. */
+@keyframes drift { from { transform: translateX(0); } to { transform: translateX(60px); } }
+.drift { animation: drift 28s ease-in-out infinite alternate; }
+.drift-slow { animation: drift 44s ease-in-out infinite alternate-reverse; }
+@keyframes shoot {
+  0%, 88% { opacity: 0; transform: translate(0, 0); }
+  90% { opacity: 1; }
+  100% { opacity: 0; transform: translate(220px, -70px); }
+}
+.shoot { opacity: 0; animation: shoot 14s ease-in infinite; }
 @keyframes sway { 0%, 100% { transform: rotate(-2deg); } 50% { transform: rotate(2deg); } }
 .sway { transform-box: fill-box; transform-origin: 50% 100%; animation: sway 6s ease-in-out infinite; }
 @keyframes draw-in { from { stroke-dashoffset: var(--draw); } }

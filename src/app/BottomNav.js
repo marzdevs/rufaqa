@@ -12,25 +12,26 @@ const ITEMS = [
   { href: "/my-day", label: "My day", icon: <><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></> },
 ];
 
-// On a computer the menu takes on the page you're on: its soft tint, its deep color for the pill, its scene.
+// The menu takes on the page you're on: its soft tint and its deep color for the current page
+// (the bottom bar on phones, the side menu on computers, where it also shows the page's scene).
 const LOOK = {
-  "/": ["lg:bg-circletint", "lg:bg-vote", CircleMenuArt],
-  "/read": ["lg:bg-readtint", "lg:bg-khatm", ReadMenuArt],
-  "/journal": ["lg:bg-journaltint", "lg:bg-talk", JournalMenuArt],
-  "/my-day": ["lg:bg-mydaytint", "lg:bg-here", MyDayMenuArt],
+  "/": ["bg-circletint", "bg-vote", CircleMenuArt],
+  "/read": ["bg-readtint", "bg-khatm", ReadMenuArt],
+  "/journal": ["bg-journaltint", "bg-talk", JournalMenuArt],
+  "/my-day": ["bg-mydaytint", "bg-here", MyDayMenuArt],
 };
 
 export default function BottomNav({ active }) {
-  const [tint, pill, Art] = LOOK[active] ?? ["lg:bg-card", "lg:bg-teal", null];
+  const [tint, pill, Art] = LOOK[active] ?? ["bg-sand", "bg-teal", null];
   return (
     <nav
       aria-label="Main"
-      className={`fixed inset-x-0 bottom-0 z-20 mx-auto max-w-[430px] border-t border-line bg-sand/95 px-5 pb-[max(8px,env(safe-area-inset-bottom))] pt-2 backdrop-blur lg:inset-x-auto lg:bottom-auto lg:left-[calc(max(0px,50%-590px)+32px)] lg:top-8 lg:mx-0 lg:w-[184px] lg:max-w-none lg:overflow-hidden lg:rounded-[20px] lg:border-0 lg:p-3 lg:pb-0 lg:backdrop-blur-none ${tint}`}
+      className={`fixed inset-x-0 bottom-0 z-20 mx-auto max-w-[430px] border-t border-line px-3 pb-[max(8px,env(safe-area-inset-bottom))] pt-2 backdrop-blur lg:inset-x-auto lg:bottom-auto lg:left-[calc(max(0px,50%-590px)+32px)] lg:top-8 lg:mx-0 lg:w-[184px] lg:max-w-none lg:overflow-hidden lg:rounded-[20px] lg:border-0 lg:p-3 lg:pb-0 lg:backdrop-blur-none ${tint}`}
     >
       <Link href="/" className="hidden px-3 pb-3 pt-1 font-serif text-[22px] text-ink lg:block">
         Rufaqa
       </Link>
-      <ul className="grid grid-cols-4 lg:grid-cols-1 lg:gap-1">
+      <ul className="grid grid-cols-4 gap-1.5 lg:grid-cols-1 lg:gap-1">
         {ITEMS.map((item) => {
           const on = item.href === active;
           return (
@@ -39,7 +40,7 @@ export default function BottomNav({ active }) {
                 href={item.href}
                 aria-current={on ? "page" : undefined}
                 className={`flex min-h-12 flex-col items-center justify-center gap-[3px] text-[11px] lg:min-h-11 lg:flex-row lg:justify-start lg:gap-3 lg:rounded-xl lg:px-3 lg:text-sm ${
-                  on ? `font-bold text-teal lg:text-white ${pill}` : "font-semibold text-subtle lg:text-body lg:hover:bg-white/60"
+                  on ? `rounded-xl font-bold text-white ${pill}` : "font-semibold text-body lg:hover:bg-white/60"
                 }`}
               >
                 <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
