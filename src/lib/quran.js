@@ -250,3 +250,63 @@ function decode(s) {
     .replace(/&gt;/g, ">")
     .replace(/&amp;/g, "&");
 }
+
+// ---------- QuranReflect: public reflections from Quran.com readers ----------
+// These are personal reflections written by people on QuranReflect (Quran Foundation), not tafsir.
+// They use their own scope, so they get their own app token.
+let reflectToken = { token: null, expiresAt: 0 };
+
+async function getReflectToken() {
+  if (reflectToken.token && Date.now() < reflectToken.expiresAt - 60_000) return reflectToken.token;
+  const res = await requestToken("content.reflections.read");
+  if (!res.ok) throw new Error(`QuranReflect token request failed (${ENV}): ${res.status}`);
+  const data = await res.json();
+  reflectToken = { token: data.access_token, expiresAt: Date.now() + data.expires_in * 1000 };
+  return reflectToken.token;
+}
+
+// The most-liked English reflections on one ayah (e.g. "67:9").
+// "use cache" with "days": kept for a day and never past a week (Quran Foundation's caching limit).
+export async function getCommunityReflections(verseKey, limit = 3) {
+  "use cache";
+  cacheLife("days");
+
+  const [chapter, verse] = verseKey.split(":");
+  const url = new URL(`${URLS[ENV].api}/quran-reflect/v1/posts/feed`);
+  Object.entries({
+    tab: "popular",
+    languages: "2", // English
+    "filter[postTypeIds]": "1", // reflections (2 = lessons)
+    "filter[references][0][chapterId]": chapter,
+    "filter[references][0][from]": verse,
+    "filter[references][0][to]": verse,
+    limit: String(limit),
+    page: "1",
+  }).forEach(([k, v]) => url.searchParams.set(k, v));
+
+  const headers = { "x-auth-token": await getReflectToken(), "x-client-id": process.env.QF_CLIENT_ID };
+  let res = await fetch(url, { headers });
+  // The feed sometimes answers 503 for a moment; one quick retry usually works.
+  if (res.status >= 500) {
+    await new Promise((r) => setTimeout(r, 400));
+    res = await fetch(url, { headers });
+  }
+  if (!res.ok) throw new Error(`QuranReflect feed failed (${ENV}): ${res.status}`);
+  const data = await res.json();
+
+  return {
+    total: data.total ?? 0,
+    posts: (data.data ?? []).map((p) => ({
+      id: p.id,
+      author: p.author?.fullName?.trim() || p.author?.username || "A QuranReflect reader",
+      body: decode(String(p.body ?? "").replace(/<[^>]+>/g, "")).replace(/\r\n/g, "\n").trim(),
+      likes: p.likesCount ?? 0,
+      date: p.publishedAt ?? p.createdAt,
+      // Other ayat the same reflection is about, besides this one.
+      alsoAbout: (p.references ?? [])
+        .map((r) => `${r.chapterId}:${r.from}${r.to && r.to !== r.from ? `-${r.to}` : ""}`)
+        .filter((k) => k !== verseKey),
+      url: `https://quranreflect.com/posts/${p.id}`,
+    })),
+  };
+}

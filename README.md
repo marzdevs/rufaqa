@@ -29,6 +29,7 @@ Also included:
 - **Reading calendar.** Circle home shows "This week": the last 7 days with a dot in each companion's color who read; tap a day for the full month. A month view of the circle: each day shows who read and, when you tap it, how many ayat and from where to where. Listed A to Z, with no totals race.
 - **Host controls.** Whoever made the circle can remove someone who wasn't invited (they're blocked from rejoining) and make a new invite code so the old one stops working. Enforced in the database.
 - **Change the juz together.** Anyone can suggest a juz; it changes when 2 people agree. Each person then chooses to move with their companions or finish their current juz first.
+- **Community reflections (QuranReflect).** A Community tab on each ayah shows the most-liked public reflections on it from QuranReflect, Quran Foundation's reflection community, with the author's name, likes and a link to the original. Clearly labelled as personal reflections, not tafsir. No sign-in needed.
 - **Listen to each ayah.** A play button on the ayah card plays Mishary Rashid Alafasy's recitation of that ayah (recorded audio from the Quran Foundation API).
 - **Tajweed colors.** One tap in the reader colors the ayah by tajweed rule (madd in reds, ghunnah rules in greens, qalqalah in blue, silent letters in grey), with a key naming the rules in that ayah.
 - **The whole Quran.** The Read tab lists all 30 juz and all 114 surahs (with search). Any of them opens in the same one-ayah-at-a-time reader with translation and tafsir.
@@ -53,6 +54,7 @@ All Quran text, translation and tafsir in Rufaqa comes **only** from the [Quran 
 | Surah verses | `GET /content/api/v4/verses/by_chapter/{n}` with the same fields | Reading a whole surah |
 | One verse | `GET /content/api/v4/verses/by_key/{key}` | The ayah linked to a journal note |
 | Tafsir | `GET /content/api/v4/tafsirs/169/by_ayah/{key}` | Ibn Kathir (Abridged), loaded when you open the Tafsir tab |
+| QuranReflect | `GET /quran-reflect/v1/posts/feed` (scope `content.reflections.read`), filtered to one ayah, English, most liked | The Community tab: public reflections by Quran.com readers on that ayah, with author and a link to the original |
 
 **Quran ID and User APIs** (optional sign-in; `src/lib/quranAuth.js`):
 
@@ -76,7 +78,7 @@ The Quran Foundation client secret never reaches the browser. All calls go throu
 
 Quran data provided by Quran Foundation.
 
-- **[Quran Foundation Content API](https://api-docs.quran.foundation)**: Quran text (Uthmani script), Saheeh International translation, Tafsir Ibn Kathir (Abridged)
+- **[Quran Foundation Content API](https://api-docs.quran.foundation)**: Quran text (Uthmani script), Saheeh International translation, Tafsir Ibn Kathir (Abridged), public reflections from QuranReflect
 - **[Next.js 16](https://nextjs.org)** (App Router) and **React 19**
 - **[Tailwind CSS 4](https://tailwindcss.com)**
 - **[Supabase](https://supabase.com)**: Postgres, anonymous sign-in, Row Level Security, pg_cron
