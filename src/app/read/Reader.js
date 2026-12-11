@@ -94,8 +94,15 @@ export default function Reader({ title, subtitle, place, juz = null, quarters = 
     return () => clearInterval(timer);
   }, [circleId, spot, tracked, juz]);
 
+  // When the current ayah appeared, to tell Quran.com roughly how long you spent reading it.
+  const shownAt = useRef(0);
+  useEffect(() => {
+    shownAt.current = Date.now();
+  }, [index]);
+
   const markRead = useCallback(
     (v) => {
+      syncQuranCom(v.key, shownAt.current);
       setSpot(v.key);
       localStorage.setItem(spotKey(place), v.key);
       remember(READ_DAYS, todayKey()); // private history for your profile
@@ -132,6 +139,7 @@ export default function Reader({ title, subtitle, place, juz = null, quarters = 
   }
 
   async function finish() {
+    syncQuranCom(verse.key, shownAt.current);
     setSpot(verse.key);
     localStorage.setItem(spotKey(place), verse.key);
     remember(READ_DAYS, todayKey());
@@ -635,4 +643,20 @@ function FinishCard({ juz, verse, surahName }) {
       </div>
     </main>
   );
+}
+
+// If you connected Quran.com (profile page), send this ayah there too: your Quran.com reading session and
+// today's activity follow along. Fire and forget: reading in Rufaqa never waits for it or fails because of it.
+function syncQuranCom(verseKey, since) {
+  if (!document.cookie.split("; ").includes("qf_connected=1")) return;
+  fetch("/api/quran-sync", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      verseKey,
+      seconds: since ? (Date.now() - since) / 1000 : 1,
+      timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+    }),
+    keepalive: true, // still sent if the page changes right after
+  }).catch(() => {});
 }

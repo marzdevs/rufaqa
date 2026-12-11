@@ -112,6 +112,11 @@ their progress. Judges still get in with one tap.
 - Demo circle: show only the seeded members on the board, or visitors too?
 - Week start: Saturday (plan) or Sunday (like the calendar)? Pick one for both.
 
+## Change on Dec 10: Quran ID instead of Google
+Prelive already had the user permissions granted, so Quran ID sign-in was built instead of Google sign-in
+(it scores with Quran Foundation judges and syncs reading to Quran.com). Production permissions are requested.
+Google sign-in moves to "later".
+
 ## Build order and cut order
 Build top to bottom; if time runs out, cut from the bottom.
 1. Khatm counter + "Masha'Allah" moment (no setup)
@@ -122,8 +127,8 @@ Build top to bottom; if time runs out, cut from the bottom.
 
 ## To-do
 
-- [ ] Marwa: Google Cloud + Supabase setup (guide coming)
-- [ ] Google sign-in (Me page, Welcome screen, callback route)
+- [x] Quran ID sign-in + reading sync (replaces Google sign-in, see above)
+- [ ] Google sign-in (later)
 - [x] Khatm counter on Circle home
 - [x] "Masha'Allah" moment + "Sara finished juz 4" on Circle home
 - [ ] SQL: `circle_points` function → Marwa runs it in Supabase
