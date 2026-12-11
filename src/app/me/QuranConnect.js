@@ -4,6 +4,7 @@
 // (your place in "Continue reading" and your streak). Optional: Rufaqa works the same without it.
 
 import { useEffect, useState } from "react";
+import { useT } from "@/lib/lang";
 
 const MESSAGES = {
   connected: "Connected. Your reading here now continues on Quran.com.",
@@ -17,6 +18,7 @@ export default function QuranConnect() {
   const [me, setMe] = useState(null); // { available, connected, name, streak }
   const [note, setNote] = useState(null);
   const [busy, setBusy] = useState(false);
+  const { t } = useT();
 
   useEffect(() => {
     // Back from Quran.com: show what happened once, then tidy the address bar.
@@ -39,7 +41,7 @@ export default function QuranConnect() {
     setBusy(true);
     await fetch("/auth/quran/logout", { method: "POST" }).catch(() => {});
     setMe((m) => ({ ...m, connected: false, name: null, streak: null }));
-    setNote("Disconnected. Rufaqa no longer updates your Quran.com reading.");
+    setNote(t("Disconnected. Rufaqa no longer updates your Quran.com reading."));
     setBusy(false);
   }
 
@@ -51,13 +53,12 @@ export default function QuranConnect() {
         <span className="text-sm font-semibold">Quran.com</span>
         {me.connected ? (
           <span className="text-xs text-muted">
-            Connected{me.name ? ` as ${me.name}` : ""}
-            {me.streak != null && ` · ${me.streak}-day streak on Quran.com`}
+            {me.name ? t("Connected as {name}", { name: me.name }) : t("Connected")}
+            {me.streak != null && ` · ${t("{n}-day streak on Quran.com", { n: me.streak })}`}
           </span>
         ) : (
           <span className="text-xs text-muted">
-            Sign in with your Quran ID so reading here continues on Quran.com: your place in Continue reading, and
-            your streak. Optional.
+            {t("Sign in with your Quran ID so reading here continues on Quran.com: your place in Continue reading, and your streak. Optional.")}
           </span>
         )}
       </div>
@@ -67,14 +68,14 @@ export default function QuranConnect() {
           disabled={busy}
           className="min-h-11 rounded-xl border border-line bg-card text-sm font-bold text-teal disabled:opacity-50"
         >
-          Disconnect
+          {t("Disconnect")}
         </button>
       ) : (
         <a href="/auth/quran/login" className="flex min-h-11 items-center justify-center rounded-xl bg-teal text-sm font-bold text-white">
-          Sign in with Quran.com
+          {t("Sign in with Quran.com")}
         </a>
       )}
-      {note && <p role="status" className="text-xs text-body">{note}</p>}
+      {note && <p role="status" className="text-xs text-body">{t(note)}</p>}
     </section>
   );
 }

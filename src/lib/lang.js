@@ -28,6 +28,9 @@ function subscribe(onChange) {
   };
 }
 
+// The language right now, for plain helpers outside components (use it only after mount).
+export const currentLang = read;
+
 export function setLang(lang) {
   localStorage.setItem(KEY, lang === "ar" ? "ar" : "en");
   window.dispatchEvent(new Event(EVENT));

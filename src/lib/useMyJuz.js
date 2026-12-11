@@ -14,7 +14,7 @@ export function useMyJuz() {
     loadCircle(id)
       .then(({ circle, members, index }) => {
         const me = members.find((m) => m.isMe);
-        if (me) setMine({ ...me, circleName: circle.name, label: juzLabel(index, me.juz) });
+        if (me) setMine({ ...me, circleName: circle.name, label: juzLabel(index, me.juz), labelAr: juzLabel(index, me.juz, true) });
       })
       .catch(() => {});
   }, []);
