@@ -37,7 +37,8 @@ const SAMPLES = (() => {
 })();
 
 // A spot on the path, 0..100 (% of the juz), as CSS percentages for absolutely placed markers.
-export function pathPoint(percent) {
+// sky: the same extra sky height given to DuneScene, so markers stay on the path.
+export function pathPoint(percent, sky = 0) {
   const f = Math.min(1, Math.max(0, percent / 100));
   const i = SAMPLES.findIndex((p) => p.d >= f);
   const b = SAMPLES[Math.max(1, i)];
@@ -45,7 +46,7 @@ export function pathPoint(percent) {
   const k = b.d === a.d ? 0 : (f - a.d) / (b.d - a.d);
   const x = a.x + (b.x - a.x) * k;
   const y = a.y + (b.y - a.y) * k;
-  return { left: `${(x / W) * 100}%`, top: `${(y / H) * 100}%` };
+  return { left: `${(x / W) * 100}%`, top: `${((y + sky) / (H + sky)) * 100}%` };
 }
 
 // The time of day from your phone's clock, by hour (not prayer times): fajr 4–7, day 7–17, evening 17–20, night.
@@ -84,21 +85,22 @@ function Palm({ x, y, h, sway }) {
 }
 
 // progress: how far you've read (0..100), drawn as a solid stretch of path behind the dots.
-export default function DuneScene({ label, progress = 0, children }) {
+// sky: extra sky above the dunes, in drawing units (the welcome card uses it for a taller, rounder arch).
+export default function DuneScene({ label, progress = 0, sky = 0, children }) {
   const done = Math.min(100, Math.max(0, progress));
   const phase = useDayPhase();
   const crescent = phase === "fajr" || phase === "night";
   return (
-    <div role="img" aria-label={label} data-sky={phase} className="relative w-full" style={{ aspectRatio: `${W} / ${H}` }}>
-      <svg aria-hidden="true" viewBox={`0 0 ${W} ${H}`} className="absolute inset-0 h-full w-full">
+    <div role="img" aria-label={label} data-sky={phase} className="relative w-full" style={{ aspectRatio: `${W} / ${H + sky}` }}>
+      <svg aria-hidden="true" viewBox={`0 ${-sky} ${W} ${H + sky}`} className="absolute inset-0 h-full w-full">
         <defs>
           {/* An arch, like a window onto the desert. */}
           <clipPath id="dune-arch">
-            <path d={`M0,${H} L0,70 Q0,4 ${W / 2},4 Q${W},4 ${W},70 L${W},${H} Z`} />
+            <path d={`M0,${H} L0,70 Q0,${4 - sky} ${W / 2},${4 - sky} Q${W},${4 - sky} ${W},70 L${W},${H} Z`} />
           </clipPath>
         </defs>
         <g clipPath="url(#dune-arch)">
-          <rect width={W} height={H} fill="var(--sky)" />
+          <rect y={-sky} width={W} height={H + sky} fill="var(--sky)" />
           {/* A crescent at fajr and night, the sun by day and in the evening. */}
           <circle cx="234" cy={phase === "evening" ? 70 : 48} r="19" fill="var(--moon)" />
           {crescent && <circle cx="243" cy="41" r="17" fill="var(--sky)" />}
