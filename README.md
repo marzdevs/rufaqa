@@ -55,7 +55,7 @@ All Quran text, translation and tafsir in Rufaqa comes **only** from the [Quran 
 | Juz verses | `GET /content/api/v4/verses/by_juz/{n}` with `fields=text_uthmani,text_uthmani_tajweed`, `translations=20`, `audio=7` | Uthmani Arabic, tajweed marks, Saheeh International and the ayah's recitation (Mishary Rashid Alafasy, audio files from verses.quran.com) |
 | Surah verses | `GET /content/api/v4/verses/by_chapter/{n}` with the same fields | Reading a whole surah |
 | One verse | `GET /content/api/v4/verses/by_key/{key}` | The ayah linked to a journal note |
-| Tafsir | `GET /content/api/v4/tafsirs/169/by_ayah/{key}` | Ibn Kathir (Abridged), loaded when you open the Tafsir tab |
+| Tafsir | `GET /content/api/v4/tafsirs/{id}/by_ayah/{key}` with id 169, 16 or 14 | English: Ibn Kathir (Abridged, 169) in the Tafsir tab. Arabic option: Tafsir al-Muyassar (16) in the Meaning tab and Ibn Kathir in Arabic (14) in the Tafsir tab |
 | QuranReflect | `GET /quran-reflect/v1/posts/feed` (scope `content.reflections.read`), filtered to one ayah, English, most liked | The Community tab: public reflections by Quran.com readers on that ayah, with author and a link to the original |
 
 **Quran ID and User APIs** (optional sign-in; `src/lib/quranAuth.js`):
@@ -80,13 +80,34 @@ The Quran Foundation client secret never reaches the browser. All calls go throu
 
 Quran data provided by Quran Foundation.
 
-- **[Quran Foundation Content API](https://api-docs.quran.foundation)**: Quran text (Uthmani script), Saheeh International translation, Tafsir Ibn Kathir (Abridged), public reflections from QuranReflect
-- **[Next.js 16](https://nextjs.org)** (App Router) and **React 19**
+Built for **BuildGood, the Ramadan Global Buildathon** by [LaunchGood](https://www.launchgood.com), Quran track.
+
+**Quran content (all from [Quran Foundation](https://quran.foundation))**
+- **[Quran Foundation Content API](https://api-docs.quran.foundation)**: Quran text (Uthmani script) with tajweed marks, surah and juz lists, ۞ quarter (rub al-hizb) marks
+- **Translation:** Saheeh International (English)
+- **Tafsir:** Tafsir Ibn Kathir (Abridged, English); Tafsir al-Muyassar (Arabic); Tafsir Ibn Kathir (Arabic)
+- **Recitation:** Mishary Rashid Alafasy, audio served by Quran.com (verses.quran.com)
+- **[QuranReflect](https://quranreflect.com)**: public reflections by Quran.com readers in the Community tab, each with its author and a link to the original post
+- **[Quran ID and User APIs](https://api-docs.quran.foundation)**: optional Sign in with Quran.com, reading sessions, activity days and streaks
+
+**App**
+- **[Next.js 16](https://nextjs.org)** (App Router) and **[React 19](https://react.dev)**
 - **[Tailwind CSS 4](https://tailwindcss.com)**
 - **[Supabase](https://supabase.com)**: Postgres, anonymous sign-in, Row Level Security, pg_cron
-- **[Vercel](https://vercel.com)**: hosting
-- **Fonts** (Google Fonts, SIL Open Font License): [Reem Kufi](https://fonts.google.com/specimen/Reem+Kufi) for headings, [Noto Sans](https://fonts.google.com/specimen/Noto+Sans) for text, [Amiri Quran](https://fonts.google.com/specimen/Amiri+Quran) for the Arabic
-- **[Claude](https://claude.com) by Anthropic**: screen designs, and Claude Code as a pair programmer for planning, code and explanations. Claude was not used to write any Quran text, translation, tafsir or religious explanation in the app.
+- **[Vercel](https://vercel.com)**: hosting and deploys
+- **[GitHub](https://github.com)**: code
+
+**Fonts** (Google Fonts, SIL Open Font License)
+- [Reem Kufi](https://fonts.google.com/specimen/Reem+Kufi) for headings
+- [Noto Sans](https://fonts.google.com/specimen/Noto+Sans) for text
+- [Noto Sans Arabic](https://fonts.google.com/specimen/Noto+Sans+Arabic) for the app's words in Arabic
+- [Amiri Quran](https://fonts.google.com/specimen/Amiri+Quran) for the Quran text
+
+**Art**
+- All illustrations (the dune scene, the card scenes, the My day mosque and skies) were drawn for Rufaqa as original SVG. No stock art or icon packs.
+
+**AI tools**
+- **[Claude](https://claude.com) by Anthropic**: screen designs, and Claude Code as a pair programmer for planning, code, explanations and testing. Claude also translated the app's own interface words (buttons and labels) into Arabic for the Arabic option. Claude was not used to write or translate any Quran text, translation, tafsir or religious explanation: all of that comes from Quran Foundation, with its citation.
 
 ## Project structure
 
