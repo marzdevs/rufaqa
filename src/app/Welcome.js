@@ -11,6 +11,7 @@ import { LangSwitch } from "./LangRoot";
 import { useT } from "@/lib/lang";
 
 const NAME_KEY = "rufaqa:name";
+const SKY = 46; // extra sky on the welcome card: a taller, rounder arch than Circle home's
 const COLOR_KEY = "rufaqa:color";
 
 export default function Welcome({ onJoined }) {
@@ -209,7 +210,7 @@ function TrackPreview() {
   ];
   return (
     <figure data-sky={phase} className="overflow-hidden rounded-[22px] text-sceneink">
-      <DuneScene label={t("Illustration: four friends' initials along a path through the dunes, one of them reading now")} progress={20}>
+      <DuneScene label={t("Illustration: four friends' initials along a path through the dunes, one of them reading now")} progress={20} sky={SKY}>
         {people.map((p) => (
           <span
             key={p.i}
@@ -217,7 +218,7 @@ function TrackPreview() {
             className={`absolute flex h-7 -translate-x-1/2 -translate-y-[calc(100%+3px)] items-center justify-center rounded-full border-[2.5px] font-bold text-ink ${
               p.me ? "z-10 w-auto px-1.5 text-[10px]" : "w-7 text-[11px]"
             } ${p.live ? "border-live" : "border-card"}`}
-            style={{ ...pathPoint(p.at), background: p.bg }}
+            style={{ ...pathPoint(p.at, SKY), background: p.bg }}
           >
             {p.me ? t("You") : p.i}
           </span>
