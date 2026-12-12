@@ -252,7 +252,7 @@ a:active {
 .shoot { opacity: 0; animation: shoot 14s ease-in infinite; }
 @keyframes sway { 0%, 100% { transform: rotate(-2deg); } 50% { transform: rotate(2deg); } }
 .sway { transform-box: fill-box; transform-origin: 50% 100%; animation: sway 6s ease-in-out infinite; }
-@keyframes draw-in { from { stroke-dashoffset: var(--draw); } }
+@keyframes draw-in { from { clip-path: inset(-10px 100% -10px -10px); } to { clip-path: inset(-10px -10px -10px -10px); } }
 .draw-in { animation: draw-in 1.6s ease-out; }
 /* A soft ring that grows and fades around a friend who is reading right now. */
 @keyframes presence { from { transform: scale(1); opacity: 0.7; } to { transform: scale(1.7); opacity: 0; } }

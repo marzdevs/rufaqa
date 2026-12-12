@@ -6,7 +6,7 @@
 // Friends' initials are placed on the path by the caller with pathPoint(). All shapes are drawn for Rufaqa
 // (no outside artwork), and every color is a theme token (--sky, --dune1..3, --moon, --palm).
 
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 
 const W = 300;
 const H = 190;
@@ -37,17 +37,29 @@ const SAMPLES = (() => {
   return out.map((p) => ({ ...p, d: p.d / total }));
 })();
 
-// A spot on the path, 0..100 (% of the juz), as CSS percentages for absolutely placed markers.
-// sky: the same extra sky height given to DuneScene, so markers stay on the path.
-export function pathPoint(percent, sky = 0) {
+// A spot on the path, 0..100 (% of the juz), in drawing units.
+function pointAt(percent) {
   const f = Math.min(1, Math.max(0, percent / 100));
   const i = SAMPLES.findIndex((p) => p.d >= f);
   const b = SAMPLES[Math.max(1, i)];
   const a = SAMPLES[Math.max(0, i - 1)];
   const k = b.d === a.d ? 0 : (f - a.d) / (b.d - a.d);
-  const x = a.x + (b.x - a.x) * k;
-  const y = a.y + (b.y - a.y) * k;
+  return { x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k };
+}
+
+// The same spot as CSS percentages, for markers placed over the drawing.
+// sky: the same extra sky height given to DuneScene, so markers stay on the path.
+export function pathPoint(percent, sky = 0) {
+  const { x, y } = pointAt(percent);
   return { left: `${(x / W) * 100}%`, top: `${((y + sky) / (H + sky)) * 100}%` };
+}
+
+// The read stretch of the path, from the start to `percent`, as its own line.
+function readPath(percent) {
+  const f = percent / 100;
+  const end = pointAt(percent);
+  const pts = SAMPLES.filter((p) => p.d < f).map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`);
+  return `M${pts.join(" L")} L${end.x.toFixed(1)},${end.y.toFixed(1)}`;
 }
 
 // The time of day from your phone's clock, by hour (not prayer times): fajr 4–7, day 7–17, evening 17–20, night.
@@ -87,8 +99,11 @@ function Palm({ x, y, h, sway }) {
 
 // progress: how far you've read (0..100), drawn as a solid stretch of path behind the dots.
 // sky: extra sky above the dunes, in drawing units (the welcome card uses it for a taller, rounder arch).
-export default function DuneScene({ label, progress = 0, sky = 0, children }) {
+// marks: spots (0..100) where the caller puts a marker on the path (the quarter stars); the dots
+//   leave a small clean gap around each one.
+export default function DuneScene({ label, progress = 0, sky = 0, marks = [], children }) {
   const done = Math.min(100, Math.max(0, progress));
+  const gapId = useId();
   const phase = useDayPhase();
   const crescent = phase === "fajr" || phase === "night";
   const lift = Math.round(sky * 0.55); // the moon rises into the extra sky
@@ -105,6 +120,20 @@ export default function DuneScene({ label, progress = 0, sky = 0, children }) {
               <path d={`M0,${H} L0,70 Q0,4 ${W / 2},4 Q${W},4 ${W},70 L${W},${H} Z`} />
             )}
           </clipPath>
+          {/* Clear gaps in the dots around each marker. A zero-length line with a round cap is a disc,
+              and a non-scaling stroke keeps it the same size on screen as the marker. */}
+          {marks.length > 0 && (
+            <mask id={gapId} maskUnits="userSpaceOnUse" x="0" y={-sky} width={W} height={H + sky}>
+              <rect x="0" y={-sky} width={W} height={H + sky} fill="#fff" />
+              <path
+                d={marks.map((m) => { const { x, y } = pointAt(m); return `M${x.toFixed(1)},${y.toFixed(1)} h0`; }).join(" ")}
+                stroke="#000"
+                strokeWidth="17"
+                strokeLinecap="round"
+                vectorEffect="non-scaling-stroke"
+              />
+            </mask>
+          )}
         </defs>
         <g clipPath="url(#dune-arch)">
           <rect y={-sky} width={W} height={H + sky} fill="var(--sky)" />
@@ -133,19 +162,29 @@ export default function DuneScene({ label, progress = 0, sky = 0, children }) {
           <path d={`M0,166 Q110,146 200,160 T${W},156 L${W},${H} L0,${H}Z`} fill="var(--dune3)" />
           {/* The juz as a path: dotted ahead, solid where you've read. */}
           {/* Strokes keep their screen size (non-scaling), so the dots stay small and even on a wide laptop card. */}
-          <path d={PATH_D} fill="none" stroke="#fff" strokeOpacity="0.9" strokeWidth="3" strokeLinecap="round" strokeDasharray="0.1 9" vectorEffect="non-scaling-stroke" />
+          <path
+            d={PATH_D}
+            fill="none"
+            stroke="#fff"
+            strokeOpacity="0.9"
+            strokeWidth="3"
+            strokeLinecap="round"
+            strokeDasharray="0.1 9"
+            vectorEffect="non-scaling-stroke"
+            mask={marks.length > 0 ? `url(#${gapId})` : undefined}
+          />
+          {/* The read stretch is its own line (dashes on a non-scaling stroke are measured on screen,
+              so a dash can't stand for "done %"). It wipes in from the left, as the path runs left to right. */}
           {done > 0 && (
             <path
-              d={PATH_D}
-              pathLength="100"
+              d={readPath(done)}
               fill="none"
               stroke="var(--gold)"
               strokeWidth="4"
               strokeLinecap="round"
+              strokeLinejoin="round"
               vectorEffect="non-scaling-stroke"
-              strokeDasharray={`${done} 100`}
               className="draw-in"
-              style={{ "--draw": done }}
             />
           )}
           {/* A small flag where the juz ends. */}

@@ -730,7 +730,7 @@ function Track({ members, juz, quarters = [], count }) {
   const mine = me ? where(me) : 0;
 
   return (
-    <DuneScene label={`${t("Where each member is in Juz {n}.", { n: juz })} ${label}`} progress={mine}>
+    <DuneScene label={`${t("Where each member is in Juz {n}.", { n: juz })} ${label}`} progress={mine} marks={quarters.map((q) => (q / count) * 100)}>
       {/* The juz's quarter marks (the ۞ rub' al-hizb, from the Quran Foundation API) as tiny stars:
           pale ahead, full progress color once you've passed them. */}
       {quarters.map((q) => {
