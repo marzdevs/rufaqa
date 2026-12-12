@@ -731,16 +731,26 @@ function Track({ members, juz, quarters = [], count }) {
 
   return (
     <DuneScene label={`${t("Where each member is in Juz {n}.", { n: juz })} ${label}`} progress={mine}>
-      {/* The juz's quarter marks (the ۞ rub' al-hizb, from the Quran Foundation API) as small quiet dots:
-          apricot once you've passed them. */}
+      {/* The juz's quarter marks (the ۞ rub' al-hizb, from the Quran Foundation API) as tiny stars:
+          pale ahead, full progress color once you've passed them. */}
       {quarters.map((q) => {
         const at = (q / count) * 100;
         return (
-          <span
+          <svg
             key={q}
-            className={`absolute h-[7px] w-[7px] -translate-x-1/2 -translate-y-1/2 rounded-full border-[1.5px] border-card ${mine >= at ? "bg-gold" : "bg-card"}`}
+            aria-hidden="true"
+            width="11"
+            height="11"
+            viewBox="0 0 24 24"
+            className={`absolute -translate-x-1/2 -translate-y-1/2 ${mine >= at ? "text-gold" : "text-goldline"}`}
             style={pathPoint(at)}
-          />
+          >
+            {/* A tiny eight-point star, like the ۞ mark, so it reads as a marker and not as a path dot. */}
+            <g fill="currentColor">
+              <rect x="5" y="5" width="14" height="14" rx="1.5" />
+              <rect x="5" y="5" width="14" height="14" rx="1.5" transform="rotate(45 12 12)" />
+            </g>
+          </svg>
         );
       })}
       {spots(members, where).map(({ at, people }) => {

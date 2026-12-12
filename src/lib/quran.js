@@ -287,9 +287,11 @@ export async function getCommunityReflections(verseKey, limit = 3) {
 
   const headers = { "x-auth-token": await getReflectToken(), "x-client-id": process.env.QF_CLIENT_ID };
   let res = await fetch(url, { headers });
-  // The feed sometimes answers 503 for a moment; one quick retry usually works.
-  if (res.status >= 500) {
-    await new Promise((r) => setTimeout(r, 400));
+  // The feed often answers 503 ("busy") for a moment, and quickly. Try up to twice more,
+  // waiting a little longer each time.
+  for (const wait of [500, 1500]) {
+    if (res.status < 500) break;
+    await new Promise((r) => setTimeout(r, wait));
     res = await fetch(url, { headers });
   }
   if (!res.ok) throw new Error(`QuranReflect feed failed (${ENV}): ${res.status}`);
