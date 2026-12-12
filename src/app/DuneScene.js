@@ -10,6 +10,7 @@ import { useEffect, useState } from "react";
 
 const W = 300;
 const H = 190;
+const ARCH_RY = 96; // height of the round arch top when there's extra sky
 
 // The path as two cubic curves (start bottom-left, end top-right). Same curve as the dotted line below.
 const SEGMENTS = [
@@ -90,20 +91,26 @@ export default function DuneScene({ label, progress = 0, sky = 0, children }) {
   const done = Math.min(100, Math.max(0, progress));
   const phase = useDayPhase();
   const crescent = phase === "fajr" || phase === "night";
+  const lift = Math.round(sky * 0.55); // the moon rises into the extra sky
   return (
     <div role="img" aria-label={label} data-sky={phase} className="relative w-full" style={{ aspectRatio: `${W} / ${H + sky}` }}>
       <svg aria-hidden="true" viewBox={`0 ${-sky} ${W} ${H + sky}`} className="absolute inset-0 h-full w-full">
         <defs>
           {/* An arch, like a window onto the desert. */}
           <clipPath id="dune-arch">
-            <path d={`M0,${H} L0,70 Q0,${4 - sky} ${W / 2},${4 - sky} Q${W},${4 - sky} ${W},70 L${W},${H} Z`} />
+            {sky ? (
+              // With extra sky: a round window arch (half an ellipse on straight sides).
+              <path d={`M0,${H} L0,${ARCH_RY + 4 - sky} A${W / 2},${ARCH_RY} 0 0 1 ${W},${ARCH_RY + 4 - sky} L${W},${H} Z`} />
+            ) : (
+              <path d={`M0,${H} L0,70 Q0,4 ${W / 2},4 Q${W},4 ${W},70 L${W},${H} Z`} />
+            )}
           </clipPath>
         </defs>
         <g clipPath="url(#dune-arch)">
           <rect y={-sky} width={W} height={H + sky} fill="var(--sky)" />
           {/* A crescent at fajr and night, the sun by day and in the evening. */}
-          <circle cx="234" cy={phase === "evening" ? 70 : 48} r="19" fill="var(--moon)" />
-          {crescent && <circle cx="243" cy="41" r="17" fill="var(--sky)" />}
+          <circle cx="234" cy={(phase === "evening" ? 70 : 48) - lift} r="19" fill="var(--moon)" />
+          {crescent && <circle cx="243" cy={41 - lift} r="17" fill="var(--sky)" />}
           <g style={{ opacity: "var(--stars, 0.85)" }}>
             <Sparkle x={60} y={38} />
             <Sparkle x={98} y={60} r={3} delay={1.2} />
@@ -111,6 +118,13 @@ export default function DuneScene({ label, progress = 0, sky = 0, children }) {
             <Sparkle x={148} y={54} r={3} delay={0.6} />
             <Sparkle x={272} y={84} r={3} delay={1.7} />
             <Sparkle x={120} y={20} r={2.5} delay={2.6} />
+            {sky > 0 && (
+              <>
+                <Sparkle x={92} y={14 - sky * 0.6} delay={0.9} />
+                <Sparkle x={196} y={10 - sky * 0.7} r={3} delay={1.9} />
+                <Sparkle x={150} y={4 - sky * 0.4} r={2.5} delay={0.3} />
+              </>
+            )}
           </g>
           <path d={`M0,116 Q70,88 140,106 T${W},94 L${W},${H} L0,${H}Z`} fill="var(--dune1)" />
           <Palm x={40} y={86} h={30} sway />
