@@ -38,7 +38,7 @@ const AR = {
   "A small circle of friends reading the Quran together, one juz at a time. See where everyone stopped, who is reading now, and reflect on the ayat together.":
     "حلقة صغيرة من الأصدقاء يقرؤون القرآن معًا، جزءًا بعد جزء. ترى أين توقّف كلٌّ منهم، ومن في القراءة الآن، وتتدبّرون الآيات معًا.",
   "Your name": "اسمك",
-  "e.g. Marwa": "مثلًا: مروة",
+  "Your first name": "اسمك الأول",
   "Your color": "لونك",
   "Your circle sees you by your name and this color. If someone already has it, you get its other shade. Change it any time in your profile.":
     "تراك حلقتك باسمك وهذا اللون. إن كان لأحدٍ قبلك، تحصل على درجته الأخرى. يمكنك تغييره متى شئت من صفحتك.",

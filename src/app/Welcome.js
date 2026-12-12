@@ -93,7 +93,7 @@ export default function Welcome({ onJoined }) {
           value={name}
           onChange={(e) => setName(e.target.value)}
           maxLength={40}
-          placeholder={t("e.g. Marwa")}
+          placeholder={t("Your first name")}
           className="min-h-12 rounded-2xl border border-line bg-card px-4 text-base outline-none focus:border-teal"
         />
       </label>
