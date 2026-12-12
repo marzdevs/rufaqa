@@ -133,14 +133,23 @@ export default function Reader({ title, subtitle, arTitle, arSubtitle, place, ju
       .catch(() => setTafsirs((t) => ({ ...t, [tafsirSlot]: { error: "Couldn't load the tafsir." } })));
   }, [tafsirSlot, tafsirId, tab, verse.key, tafsirs]);
 
-  // QuranReflect reflections load only when someone opens the Community tab.
-  useEffect(() => {
-    if (tab !== "community" || community[verse.key]) return;
-    fetch(`/api/community?key=${verse.key}`)
+  // QuranReflect reflections start loading in the background as soon as an ayah opens, so the
+  // Community tab is usually ready before it's tapped. A slow answer gives up after 25 seconds
+  // and shows Try again, instead of "Loading…" forever.
+  const loadCommunity = useCallback((key) => {
+    setCommunity((c) => ({ ...c, [key]: { loading: true } }));
+    fetch(`/api/community?key=${key}`, { signal: AbortSignal.timeout(25000) })
       .then((r) => r.json())
-      .then((data) => setCommunity((c) => ({ ...c, [verse.key]: data })))
-      .catch(() => setCommunity((c) => ({ ...c, [verse.key]: { error: "Couldn't load reflections from QuranReflect." } })));
-  }, [tab, verse.key, community]);
+      .then((data) => setCommunity((c) => ({ ...c, [key]: data })))
+      .catch(() => setCommunity((c) => ({ ...c, [key]: { error: "QuranReflect didn't answer." } })));
+  }, []);
+
+  useEffect(() => {
+    if (community[verse.key]) return;
+    // A short pause, so flipping quickly through ayat doesn't start a request for each one.
+    const wait = setTimeout(() => loadCommunity(verse.key), tab === "community" ? 0 : 600);
+    return () => clearTimeout(wait);
+  }, [tab, verse.key, community, loadCommunity]);
 
   function goTo(i) {
     setIndex(i);
@@ -238,7 +247,7 @@ export default function Reader({ title, subtitle, arTitle, arSubtitle, place, ju
           <RubMark
             key={q}
             size={12}
-            className={`absolute -top-[3px] -translate-x-1/2 rtl:translate-x-1/2 ${index >= q ? "text-teal" : "text-faint"}`}
+            className={`absolute -top-[3px] -translate-x-1/2 rtl:translate-x-1/2 ${index >= q ? "text-gold" : "text-faint"}`}
             style={{ insetInlineStart: `${(q / total) * 100}%` }}
           />
         ))}
@@ -262,7 +271,7 @@ export default function Reader({ title, subtitle, arTitle, arSubtitle, place, ju
           ))}
         </div>
 
-        <div className="-mb-1 flex items-center justify-between gap-2">
+        <div className="relative -mb-1 flex items-center justify-between gap-2 has-[.audio-status]:mb-5">
           <span className="text-xs text-muted">{t("Ayah {n}", { n: verse.number })}</span>
           <span className="flex items-center gap-2">
             <button
@@ -316,7 +325,7 @@ export default function Reader({ title, subtitle, arTitle, arSubtitle, place, ju
             </span>
           </>
         ) : tab === "community" ? (
-          <CommunityReflections data={community[verse.key]} verseKey={verse.key} t={t} />
+          <CommunityReflections data={community[verse.key]} verseKey={verse.key} t={t} onRetry={() => loadCommunity(verse.key)} onReflect={() => setReflecting(true)} />
         ) : ar ? (
           <ArabicTafsir tafsir={tafsir} verseKey={verse.key} t={t} />
         ) : !tafsir ? (
@@ -454,6 +463,7 @@ function ArabicTafsir({ tafsir, verseKey, t }) {
 function AyahAudio({ src, verseKey, t }) {
   const audio = useRef(null);
   const [state, setState] = useState("idle"); // idle | loading | playing | error
+  const [time, setTime] = useState({ at: 0, length: 0 });
 
   useEffect(() => {
     const el = audio.current;
@@ -467,19 +477,27 @@ function AyahAudio({ src, verseKey, t }) {
       el.pause();
       return;
     }
+    if (state === "error") el.load(); // try the file again from the start
     setState("loading");
     el.play().catch(() => setState("error"));
   }
 
+  const clock = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+  const busy = state === "playing" || state === "loading";
+
   return (
     <span className="flex items-center gap-2">
-      {state === "playing" && <span className="text-[11px] text-subtle">{RECITATION.name}</span>}
-      {state === "error" && <span className="text-[11px] text-coral">{t("Couldn't play")}</span>}
       <button
         onClick={toggle}
-        aria-label={state === "playing" ? t("Pause the recitation of {key}", { key: verseKey }) : t("Listen to {key}, recited by {name}", { key: verseKey, name: RECITATION.name })}
+        aria-label={
+          state === "playing"
+            ? t("Pause the recitation of {key}", { key: verseKey })
+            : state === "error"
+              ? t("Try playing {key} again", { key: verseKey })
+              : t("Listen to {key}, recited by {name}", { key: verseKey, name: RECITATION.name })
+        }
         className={`tap flex h-10 w-10 items-center justify-center rounded-full border ${
-          state === "playing" ? "border-teal bg-teal text-white" : "border-tealline bg-tealsoft text-teal"
+          state === "playing" ? "border-teal bg-teal text-white" : state === "error" ? "border-coral bg-card text-coral" : "border-tealline bg-tealsoft text-teal"
         }`}
       >
         {state === "playing" ? (
@@ -489,6 +507,11 @@ function AyahAudio({ src, verseKey, t }) {
           </svg>
         ) : state === "loading" ? (
           <span aria-hidden="true" className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-current border-t-transparent" />
+        ) : state === "error" ? (
+          <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M20 11a8 8 0 1 0-2.3 5.7" />
+            <path d="M20 4v7h-7" />
+          </svg>
         ) : (
           <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
             <path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" />
@@ -500,10 +523,39 @@ function AyahAudio({ src, verseKey, t }) {
         src={src}
         preload="none"
         onPlaying={() => setState("playing")}
+        onWaiting={() => setState((s) => (s === "playing" ? "loading" : s))}
         onPause={() => setState((s) => (s === "error" ? s : "idle"))}
-        onEnded={() => setState("idle")}
+        onEnded={() => {
+          setState("idle");
+          setTime((x) => ({ ...x, at: 0 }));
+        }}
         onError={() => setState("error")}
+        onLoadedMetadata={(e) => setTime({ at: 0, length: e.currentTarget.duration || 0 })}
+        onTimeUpdate={(e) => setTime({ at: e.currentTarget.currentTime, length: e.currentTarget.duration || 0 })}
       />
+      {/* Shown under the ayah header while it plays: the reciter, a running clock and a thin line,
+          so "playing but I hear nothing" is easy to tell from "not playing". */}
+      {(busy || state === "error") && (
+        <span role="status" className="audio-status absolute inset-x-0 top-full mt-1.5 flex flex-col gap-1">
+          {state === "error" ? (
+            <span className="text-end text-[11px] text-coral">{t("Couldn't play. Check your connection, then tap to try again.")}</span>
+          ) : (
+            <>
+              <span className="flex justify-between gap-2 text-[11px] text-subtle">
+                <span className="truncate">{state === "loading" ? t("Loading recitation…") : RECITATION.name}</span>
+                {time.length > 0 && (
+                  <bdi dir="ltr" className="tabular-nums">
+                    {clock(time.at)} / {clock(time.length)}
+                  </bdi>
+                )}
+              </span>
+              <span className="h-1 overflow-hidden rounded-full bg-tealsoft">
+                <span className="block h-full rounded-full bg-teal" style={{ width: `${time.length ? (time.at / time.length) * 100 : 0}%` }} />
+              </span>
+            </>
+          )}
+        </span>
+      )}
     </span>
   );
 }
@@ -645,11 +697,32 @@ function AyahBand({ surah, name, verseKey, t }) {
 
 // Public reflections on this ayah from QuranReflect (Quran Foundation's reflection community).
 // Personal thoughts by readers, clearly labelled as not tafsir, each with its author and a link to the original.
-function CommunityReflections({ data, verseKey, t }) {
+function CommunityReflections({ data, verseKey, t, onRetry, onReflect }) {
   const [open, setOpen] = useState(null);
 
-  if (!data) return <p className="text-sm text-muted">{t("Loading reflections…")}</p>;
-  if (data.error) return <p className="text-sm text-coral">{t(data.error)}</p>;
+  if (!data || data.loading) {
+    return (
+      <div role="status" aria-label={t("Loading reflections…")} className="flex flex-col gap-2.5">
+        {[0, 1].map((i) => (
+          <div key={i} className="flex animate-pulse flex-col gap-2 rounded-xl bg-sand px-3 py-3 motion-reduce:animate-none">
+            <span className="h-2.5 w-1/3 rounded-full bg-chip" />
+            <span className="h-2.5 w-11/12 rounded-full bg-chip" />
+            <span className="h-2.5 w-3/4 rounded-full bg-chip" />
+          </div>
+        ))}
+      </div>
+    );
+  }
+  if (data.error) {
+    return (
+      <div className="flex items-center justify-between gap-3 rounded-xl border border-line px-3 py-2.5">
+        <span className="text-sm text-muted">{t("QuranReflect didn't answer.")}</span>
+        <button onClick={onRetry} className="tap min-h-11 flex-shrink-0 rounded-xl border border-tealline bg-tealsoft px-4 text-[13px] font-bold text-teal">
+          {t("Try again")}
+        </button>
+      </div>
+    );
+  }
 
   return (
     <div className="flex flex-col gap-3">
@@ -657,7 +730,12 @@ function CommunityReflections({ data, verseKey, t }) {
         {t("Personal reflections by Quran.com readers on QuranReflect. They are not tafsir; for the meaning, see the Tafsir tab.")}
       </p>
       {data.posts.length === 0 ? (
-        <p className="text-sm text-muted">{t("No one has shared a reflection on {key} on QuranReflect yet.", { key: verseKey })}</p>
+        <div className="flex items-center justify-between gap-3 rounded-xl bg-sand px-3 py-2.5">
+          <span className="text-sm text-muted">{t("No one has shared a reflection on {key} on QuranReflect yet.", { key: verseKey })}</span>
+          <button onClick={onReflect} className="tap min-h-11 flex-shrink-0 rounded-xl bg-lapis px-4 text-[13px] font-bold text-white">
+            {t("Reflect")}
+          </button>
+        </div>
       ) : (
         <div className="flex max-h-[45dvh] flex-col gap-2.5 overflow-y-auto pe-1">
           {data.posts.map((p) => {

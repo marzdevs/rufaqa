@@ -132,15 +132,17 @@ export default function DuneScene({ label, progress = 0, sky = 0, children }) {
           <path d={`M0,140 Q90,114 170,130 T${W},124 L${W},${H} L0,${H}Z`} fill="var(--dune2)" />
           <path d={`M0,166 Q110,146 200,160 T${W},156 L${W},${H} L0,${H}Z`} fill="var(--dune3)" />
           {/* The juz as a path: dotted ahead, solid where you've read. */}
-          <path d={PATH_D} pathLength="100" fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" strokeDasharray="0.4 2.6" />
+          {/* Strokes keep their screen size (non-scaling), so the dots stay small and even on a wide laptop card. */}
+          <path d={PATH_D} fill="none" stroke="#fff" strokeOpacity="0.9" strokeWidth="3" strokeLinecap="round" strokeDasharray="0.1 9" vectorEffect="non-scaling-stroke" />
           {done > 0 && (
             <path
               d={PATH_D}
               pathLength="100"
               fill="none"
               stroke="var(--gold)"
-              strokeWidth="3.5"
+              strokeWidth="4"
               strokeLinecap="round"
+              vectorEffect="non-scaling-stroke"
               strokeDasharray={`${done} 100`}
               className="draw-in"
               style={{ "--draw": done }}
