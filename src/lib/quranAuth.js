@@ -18,12 +18,16 @@ export const API_BASE = ENV === "production" ? "https://apis.quran.foundation" :
 const CLIENT_ID = process.env.QF_AUTH_CLIENT_ID;
 const CLIENT_SECRET = process.env.QF_AUTH_CLIENT_SECRET;
 
-// Only what Rufaqa uses (see docs/quran-id-permissions.md).
-export const SCOPES = "openid offline_access profile reading_session activity_day streak";
+// Only what Rufaqa uses (see docs/quran-id-permissions.md). "post": share a reflection to QuranReflect,
+// only when you tick "Also post to QuranReflect". Prelive allows it already; production asks for it only once
+// QF_AUTH_POST=on, i.e. after Quran Foundation approved the scope (asking for an unapproved scope breaks sign-in).
+const POST_ON = ENV === "prelive" || process.env.QF_AUTH_POST === "on";
+export const SCOPES = "openid offline_access profile reading_session activity_day streak" + (POST_ON ? " post" : "");
 
 export const SESSION_COOKIE = "qf_session"; // encrypted: who you are + refresh token
 export const ACCESS_COOKIE = "qf_access"; // encrypted: short-lived access token
 export const FLAG_COOKIE = "qf_connected"; // readable by the page: "1" when connected (no secrets in it)
+export const POST_COOKIE = "qf_post"; // readable by the page: "1" when this sign-in allows posting to QuranReflect
 export const FLOW_COOKIE = "qf_flow"; // encrypted, 10 minutes: state, nonce and PKCE verifier during sign-in
 
 export const configured = () => Boolean(CLIENT_ID && CLIENT_SECRET && process.env.QF_SESSION_SECRET);
@@ -130,6 +134,7 @@ export async function finishSignIn(code, flow) {
   const claims = idClaims(tokens.id_token, flow.nonce);
   const name = [claims.first_name, claims.last_name].filter(Boolean).join(" ") || null;
   return {
+    canPost: (tokens.scope ?? SCOPES).split(" ").includes("post"), // what Quran.com actually granted
     session: { sub: claims.sub, name, refresh: tokens.refresh_token },
     access: { token: tokens.access_token, exp: Date.now() + (tokens.expires_in ?? 3600) * 1000 },
   };
@@ -162,8 +167,10 @@ export async function revoke(refreshToken) {
 
 // ---------- User APIs ----------
 
-export async function userApi(token, path, { method = "GET", body, timezone } = {}) {
-  const res = await fetch(`${API_BASE}/auth/v1${path}`, {
+// service: "auth" for reading sessions, activity and the like; "quran-reflect" for QuranReflect posts
+// (QuranReflect lives under its own path on the same host).
+export async function userApi(token, path, { method = "GET", body, timezone, service = "auth" } = {}) {
+  const res = await fetch(`${API_BASE}/${service}/v1${path}`, {
     method,
     headers: {
       "x-auth-token": token,
@@ -178,6 +185,7 @@ export async function userApi(token, path, { method = "GET", body, timezone } = 
   if (!res.ok) {
     const err = new Error(data.message || `Quran.com request failed (${res.status})`);
     err.status = res.status;
+    err.type = data.type; // e.g. "insufficient_scope" when you signed in before a permission was added
     throw err;
   }
   return data;
@@ -208,7 +216,7 @@ export async function connection(request) {
       token: null,
       session: null,
       save: (res) => {
-        for (const name of [SESSION_COOKIE, ACCESS_COOKIE, FLAG_COOKIE]) res.cookies.delete(name);
+        for (const name of [SESSION_COOKIE, ACCESS_COOKIE, FLAG_COOKIE, POST_COOKIE]) res.cookies.delete(name);
         return res;
       },
     };

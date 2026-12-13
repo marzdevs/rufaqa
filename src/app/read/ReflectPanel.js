@@ -3,6 +3,8 @@
 // Reflect on one ayah. "My circle" posts it to the circle (shows under the ayah and in Circle talk).
 // "Just me" saves it to your private journal. The prompt quotes the ayah's real translation
 // from the Quran Foundation API; the question is the same fixed one for every ayah (no AI text).
+// Signed in with Quran.com? "Also post to QuranReflect" (off by default) shares it there too, publicly,
+// under your own account.
 
 import { useState } from "react";
 import { postReflection, saveJournalEntry } from "@/lib/circle";
@@ -13,6 +15,11 @@ export default function ReflectPanel({ verse, surahName, circleId, onDone, onCan
   const [visibility, setVisibility] = useState(circleId ? "circle" : "private");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
+  // Signed in with Quran.com, with permission to post? The panel only opens after a tap (never on the server),
+  // so the cookie is there to read. Signed in before posting was allowed: no checkbox until you sign in again.
+  const [connected] = useState(() => typeof document !== "undefined" && document.cookie.split("; ").includes("qf_post=1"));
+  const [share, setShare] = useState(false); // also post to QuranReflect
+  const [savedAs, setSavedAs] = useState(null); // saved in Rufaqa, but QuranReflect didn't take it
   const { t, ar } = useT();
 
   const options = [
@@ -22,17 +29,30 @@ export default function ReflectPanel({ verse, surahName, circleId, onDone, onCan
 
   async function save(e) {
     e.preventDefault();
+    if (savedAs) return onDone(savedAs); // already saved; QuranReflect failed and you tapped Done
     if (!body.trim()) return setError(t("Write a few words first."));
+    if (share && body.trim().length < 6) return setError(t("QuranReflect needs at least 6 characters."));
     setBusy(true);
     setError(null);
     try {
       if (visibility === "circle") await postReflection(circleId, verse.key, body);
       else await saveJournalEntry({ circleId, verseKey: verse.key, body, visibility: "private" });
-      onDone(visibility);
     } catch (err) {
       setError(t(err.message));
       setBusy(false);
+      return;
     }
+    // Saved in Rufaqa. Now QuranReflect, if you asked; a failure there never loses your reflection.
+    if (share) {
+      const problem = await postToQuranReflect(verse.key, body);
+      if (problem) {
+        setSavedAs(visibility);
+        setError(t(problem));
+        setBusy(false);
+        return;
+      }
+    }
+    onDone(visibility);
   }
 
   return (
@@ -103,10 +123,48 @@ export default function ReflectPanel({ verse, surahName, circleId, onDone, onCan
         ))}
       </div>
 
+      {connected && (
+        <label
+          className={`mt-2 flex cursor-pointer items-center gap-3 rounded-[18px] border bg-card px-3.5 py-3 ${share ? "border-teal" : "border-line"}`}
+        >
+          <input
+            type="checkbox"
+            checked={share}
+            disabled={Boolean(savedAs)}
+            onChange={(e) => setShare(e.target.checked)}
+            className="m-0 h-5 w-5 flex-shrink-0 accent-teal"
+          />
+          <span className="flex flex-col gap-0.5">
+            <span className="text-sm font-semibold">{t("Also post to QuranReflect")}</span>
+            <span className="text-xs text-muted">{t("Public, under your Quran.com account, on this ayah")}</span>
+          </span>
+        </label>
+      )}
+
       {error && <p role="alert" className="mt-3 text-sm text-coral">{error}</p>}
       <button disabled={busy} className="mt-3.5 min-h-[50px] rounded-xl bg-teal text-[15px] font-bold text-white disabled:opacity-60">
-        {busy ? t("Saving…") : t("Save reflection")}
+        {busy ? t("Saving…") : savedAs ? t("Done") : t("Save reflection")}
       </button>
     </form>
   );
+}
+
+// Returns null when posted, or the message to show.
+async function postToQuranReflect(verseKey, body) {
+  try {
+    const res = await fetch("/api/quran-reflect", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ verseKey, body }),
+      signal: AbortSignal.timeout(20000),
+    });
+    if (res.ok) return null;
+    const { error } = await res.json().catch(() => ({}));
+    if (error === "scope" || error === "not_connected") {
+      return "Saved in Rufaqa. To post on QuranReflect, sign out of Quran.com on your profile and sign in again.";
+    }
+    return "Saved in Rufaqa, but QuranReflect didn't take it. You can post it there later.";
+  } catch {
+    return "Saved in Rufaqa, but QuranReflect didn't take it. You can post it there later.";
+  }
 }

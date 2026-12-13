@@ -619,6 +619,13 @@ const AR = {
     "سجّل الدخول بـ Quran ID لتستمر قراءتك هنا في Quran.com: موضعك في «تابع القراءة» وأيامك المتتالية. اختياري.",
   "Disconnect": "إلغاء الربط",
   "Sign in with Quran.com": "تسجيل الدخول عبر Quran.com",
+  "Also post to QuranReflect": "انشرها أيضًا على QuranReflect",
+  "Public, under your Quran.com account, on this ayah": "منشورة للعامة، باسم حسابك في Quran.com، على هذه الآية",
+  "QuranReflect needs at least 6 characters.": "يحتاج QuranReflect إلى 6 أحرف على الأقل.",
+  "Saved in Rufaqa. To post on QuranReflect, sign out of Quran.com on your profile and sign in again.":
+    "حُفظت في رُفَقاء. للنشر على QuranReflect، سجّل الخروج من Quran.com في ملفك الشخصي ثم سجّل الدخول مرة أخرى.",
+  "Saved in Rufaqa, but QuranReflect didn't take it. You can post it there later.":
+    "حُفظت في رُفَقاء، لكن QuranReflect لم يقبلها. يمكنك نشرها هناك لاحقًا.",
 };
 
 export default AR;

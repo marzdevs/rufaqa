@@ -22,7 +22,7 @@ The demo circle ("Sisters' circle") reads Juz 29 and is seeded with four simulat
 
 Also included:
 
-- **Sign in with Quran.com (Quran ID).** Optional, on your profile, and live with real Quran.com accounts (production). Once connected, each ayah you read in Rufaqa moves your Quran.com reading session ("Continue reading" picks up where you stopped here) and is added to that day's Quran.com activity, which counts toward your Quran.com streak. Your profile shows "Connected as …" with your current Quran.com streak, and one tap disconnects. Rufaqa works the same without it.
+- **Sign in with Quran.com (Quran ID).** Optional, on your profile, and live with real Quran.com accounts (production). Once connected, each ayah you read in Rufaqa moves your Quran.com reading session ("Continue reading" picks up where you stopped here) and is added to that day's Quran.com activity, which counts toward your Quran.com streak. When you write a reflection you can also tick "Also post to QuranReflect" (off by default) to share it there, on the same ayah, under your own Quran.com account. Your profile shows "Connected as …" with your current Quran.com streak, and one tap disconnects. Rufaqa works the same without it.
 - **One-tap cheers.** Tap Cheer on a friend's row to send a kind preset message: "Masha'Allah on finishing Juz 3", "Keep going from 67:9", "Start with us, bismillah" or "I'm reading now, join me?". No free text, one of each per friend per day. A Cheers card on Circle home shows the circle's cheers, yours first.
 - **Circle points.** A friendly board inside your own circle only, for this week (from Sunday) and all time: 10 points per day read, 50 per juz finished, 5 per reflection shared (up to 3 a day) and 2 per Benefited from a friend. No points per ayah. Tap a name to see how they earned theirs.
 - **Read together, and a moment for each juz.** Circle home counts every juz the circle has finished ("Together you've read 47 juz", 30 = one khatm) and shows who finished a juz in the last day. Finishing a juz opens a calm "Masha'Allah" card with the last ayah you read (from the API, with citation), Continue to the next juz, and Share.
@@ -62,11 +62,12 @@ All Quran text, translation and tafsir in Rufaqa comes **only** from the [Quran 
 
 | What | Endpoint | Used for |
 |---|---|---|
-| Sign in | OAuth 2.0 authorization code flow with PKCE (`/oauth2/auth`, `/oauth2/token`), scopes `openid offline_access profile reading_session activity_day streak` | "Sign in with Quran.com" on the profile; tokens kept in an encrypted httpOnly cookie |
+| Sign in | OAuth 2.0 authorization code flow with PKCE (`/oauth2/auth`, `/oauth2/token`), scopes `openid offline_access profile reading_session activity_day streak post` | "Sign in with Quran.com" on the profile; tokens kept in an encrypted httpOnly cookie |
 | Disconnect | `POST /oauth2/revoke` | Cancels the refresh token |
 | Reading session | `POST /auth/v1/reading-sessions` | Quran.com "Continue reading" follows the last ayah read in Rufaqa |
 | Activity day | `POST /auth/v1/activity-days` (`type: QURAN`, ayah range, seconds) | Rufaqa reading counts on Quran.com and toward the streak |
 | Streak | `GET /auth/v1/streaks/current-streak-days` | "N-day streak on Quran.com" on the profile |
+| Post a reflection | `POST /quran-reflect/v1/posts` (scope `post`) with the reflection and its ayah reference | "Also post to QuranReflect" on the Reflect screen (off by default): your reflection is shared publicly on QuranReflect under your own Quran.com account |
 
 The Quran Foundation client secret never reaches the browser. All calls go through server code (`src/lib/quran.js`, the `/read` pages, `/api/tafsir`, `/api/verse`, `/api/quran-index`), and the results are cached because the text never changes.
 
@@ -88,7 +89,7 @@ Built for **BuildGood, the Ramadan Global Buildathon** by [LaunchGood](https://w
 - **Tafsir:** Tafsir Ibn Kathir (Abridged, English); Tafsir al-Muyassar (Arabic); Tafsir Ibn Kathir (Arabic)
 - **Recitation:** Mishary Rashid Alafasy, audio served by Quran.com (verses.quran.com)
 - **[QuranReflect](https://quranreflect.com)**: public reflections by Quran.com readers in the Community tab, each with its author and a link to the original post
-- **[Quran ID and User APIs](https://api-docs.quran.foundation)**: optional Sign in with Quran.com, reading sessions, activity days and streaks
+- **[Quran ID and User APIs](https://api-docs.quran.foundation)**: optional Sign in with Quran.com, reading sessions, activity days, streaks and posting reflections to QuranReflect
 
 **App**
 - **[Next.js 16](https://nextjs.org)** (App Router) and **[React 19](https://react.dev)**
@@ -147,7 +148,7 @@ scripts/seed-demo.mjs       Creates the demo circle
 4. In Supabase, turn on **Authentication → Sign In / Providers → Allow anonymous sign-ins**.
 5. Copy `.env.example` to `.env.local` and fill in:
    - `QF_CLIENT_ID`, `QF_CLIENT_SECRET`, `QF_ENV=production` (server only)
-   - Optional, for Sign in with Quran.com: `QF_AUTH_ENV` (`prelive` or `production`), `QF_AUTH_CLIENT_ID`, `QF_AUTH_CLIENT_SECRET` (each environment has its own ID and Secret: use the pair that matches `QF_AUTH_ENV`), and `QF_SESSION_SECRET` (any long random text, e.g. `openssl rand -base64 32`). In the Quran Foundation Developer Console, add `https://<your-site>/auth/quran/callback` (and `http://localhost:3000/auth/quran/callback`) as redirect URIs.
+   - Optional, for Sign in with Quran.com: `QF_AUTH_ENV` (`prelive` or `production`), `QF_AUTH_CLIENT_ID`, `QF_AUTH_CLIENT_SECRET` (each environment has its own ID and Secret: use the pair that matches `QF_AUTH_ENV`), and `QF_SESSION_SECRET` (any long random text, e.g. `openssl rand -base64 32`). In production, set `QF_AUTH_POST=on` once your app is approved for the `post` scope ("Also post to QuranReflect"); prelive always has it. In the Quran Foundation Developer Console, add `https://<your-site>/auth/quran/callback` (and `http://localhost:3000/auth/quran/callback`) as redirect URIs.
    - `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` (the publishable key)
 6. Run `npm run dev` and open http://localhost:3000.
 7. Optional, for the demo circle:

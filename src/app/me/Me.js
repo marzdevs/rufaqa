@@ -239,7 +239,11 @@ export default function Me() {
       {/* Credits the Quran Foundation Developer Terms ask for, in a place that's easy to find. */}
       <section aria-label={t("Sources")} className="mt-4 flex flex-col gap-1 rounded-[18px] border border-line bg-card p-3.5 text-xs text-body">
         <span className="text-sm font-semibold text-ink">{t("Sources")}</span>
-        <p>{t("Quran data provided by Quran Foundation.")}</p>
+        <p>
+          <a href="https://quran.foundation/" target="_blank" rel="noopener noreferrer" className="font-semibold text-teal underline underline-offset-2">
+            {t("Quran data provided by Quran Foundation.")}
+          </a>
+        </p>
         <p className="text-muted">
           {t(
             "Arabic text, translation (Saheeh International), tafsir (Ibn Kathir in English and Arabic, Tafsir al-Muyassar), tajweed marks and quarter marks come from the Quran Foundation API, and each ayah shows its own citation. Recitation by {name}.",
