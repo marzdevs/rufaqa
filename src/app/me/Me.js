@@ -236,20 +236,29 @@ export default function Me() {
 
       <QuranConnect />
 
-      {/* Credits the Quran Foundation Developer Terms ask for, in a place that's easy to find. */}
-      <section aria-label={t("Sources")} className="mt-4 flex flex-col gap-1 rounded-[18px] border border-line bg-card p-3.5 text-xs text-body">
-        <span className="text-sm font-semibold text-ink">{t("Sources")}</span>
-        <p>
-          <a href="https://quran.foundation/" target="_blank" rel="noopener noreferrer" className="font-semibold text-teal underline underline-offset-2">
-            {t("Quran data provided by Quran Foundation.")}
-          </a>
+      {/* Credits the Quran Foundation Developer Terms ask for, in a place that's easy to find: where every
+          piece of Quran content comes from, and that Rufaqa never writes or changes any of it. */}
+      <section aria-label={t("Where the text comes from")} className="mt-4 flex flex-col gap-3 rounded-[18px] border border-line bg-card p-3.5 text-xs text-body">
+        <span className="font-serif text-[17px] font-semibold text-ink">{t("Where the text comes from")}</span>
+        <dl className="flex flex-col gap-2.5">
+          {[
+            ["Arabic text and translation", t("Uthmani Arabic with tajweed marks, and Saheeh International, from the Quran Foundation Content API.")],
+            ["Tafsir", t("Ibn Kathir (English and Arabic) and Tafsir al-Muyassar, from the Quran Foundation Content API.")],
+            ["Recitation", t("{name}, recorded audio from Quran.com.", { name: RECITATION.name })],
+            ["Community reflections", t("Personal reflections from QuranReflect, each with its author. They are not tafsir.")],
+          ].map(([title, text]) => (
+            <div key={title} className="flex flex-col gap-0.5 rounded-xl bg-chip px-3 py-2.5">
+              <dt className="text-[13px] font-semibold text-ink">{t(title)}</dt>
+              <dd className="text-muted">{text}</dd>
+            </div>
+          ))}
+        </dl>
+        <p className="leading-relaxed">
+          {t("Rufaqa never writes, edits or generates Quran text, translation or tafsir. Each ayah shows its own citation.")}
         </p>
-        <p className="text-muted">
-          {t(
-            "Arabic text, translation (Saheeh International), tafsir (Ibn Kathir in English and Arabic, Tafsir al-Muyassar), tajweed marks and quarter marks come from the Quran Foundation API, and each ayah shows its own citation. Recitation by {name}.",
-            { name: RECITATION.name }
-          )}
-        </p>
+        <a href="https://quran.foundation/" target="_blank" rel="noopener noreferrer" className="self-start font-semibold text-teal underline underline-offset-2">
+          {t("Quran data provided by Quran Foundation.")}
+        </a>
       </section>
     </main>
   );

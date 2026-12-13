@@ -619,6 +619,20 @@ const AR = {
     "سجّل الدخول بـ Quran ID لتستمر قراءتك هنا في Quran.com: موضعك في «تابع القراءة» وأيامك المتتالية. اختياري.",
   "Disconnect": "إلغاء الربط",
   "Sign in with Quran.com": "تسجيل الدخول عبر Quran.com",
+  "Where the text comes from": "من أين يأتي النص",
+  "Arabic text and translation": "النص العربي والترجمة",
+  "Recitation": "التلاوة",
+  "Tafsir": "التفسير",
+  "Community reflections": "تدبّرات المجتمع",
+  "Uthmani Arabic with tajweed marks, and Saheeh International, from the Quran Foundation Content API.":
+    "الرسم العثماني مع علامات التجويد، وترجمة Saheeh International، من واجهة المحتوى في Quran Foundation.",
+  "Ibn Kathir (English and Arabic) and Tafsir al-Muyassar, from the Quran Foundation Content API.":
+    "تفسير ابن كثير (بالإنجليزية والعربية) والتفسير الميسر، من واجهة المحتوى في Quran Foundation.",
+  "{name}, recorded audio from Quran.com.": "{name}، تلاوة مسجّلة من Quran.com.",
+  "Personal reflections from QuranReflect, each with its author. They are not tafsir.":
+    "تدبّرات شخصية من QuranReflect، كلٌّ منها باسم كاتبه. وهي ليست تفسيرًا.",
+  "Rufaqa never writes, edits or generates Quran text, translation or tafsir. Each ayah shows its own citation.":
+    "رُفَقاء لا يكتب نص القرآن ولا الترجمة ولا التفسير، ولا يعدّلها ولا يولّدها. وكل آية تظهر مع مصدرها.",
   "Also post to QuranReflect": "انشرها أيضًا على QuranReflect",
   "Public, under your Quran.com account, on this ayah": "منشورة للعامة، باسم حسابك في Quran.com، على هذه الآية",
   "QuranReflect needs at least 6 characters.": "يحتاج QuranReflect إلى 6 أحرف على الأقل.",
