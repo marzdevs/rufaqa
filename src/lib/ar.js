@@ -233,6 +233,7 @@ const AR = {
   "Couldn't play": "تعذّر التشغيل",
   "Try again": "حاول مرة أخرى",
   "Go to an ayah": "انتقل إلى آية",
+  "Go to ayah": "اذهب إلى آية",
   "Loading recitation…": "جارٍ تحميل التلاوة…",
   "Try playing {key} again": "أعد محاولة تشغيل {key}",
   "Couldn't play. Check your connection, then tap to try again.": "تعذّر التشغيل. تحقّق من اتصالك، ثم اضغط للمحاولة مرة أخرى.",

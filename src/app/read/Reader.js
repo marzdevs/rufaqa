@@ -232,15 +232,18 @@ export default function Reader({ title, subtitle, arTitle, arSubtitle, place, ju
         )}
       </div>
 
-      <div className="mt-3.5 flex items-baseline justify-between">
-        <div className="flex flex-col">
+      <div className="mt-3.5 flex items-center justify-between gap-3">
+        <div className="flex min-w-0 flex-col">
           <h1 className="font-serif text-[28px] leading-tight">{ar && arTitle ? arTitle : title}</h1>
           {subtitle && <span className="text-xs text-muted">{ar && arSubtitle ? arSubtitle : subtitle}</span>}
         </div>
         {/* Tap "3 of 431" to jump to any ayah: the phone's own picker, grouped by surah.
             Jumping only moves you; your spot changes when you tap Read · next ayah. */}
-        <label className="relative flex min-h-11 items-center gap-1 rounded-xl px-2 text-[13px] text-muted">
-          <span>{t("{n} of {total}", { n: index + 1, total })}</span>
+        <label className="tap relative flex min-h-11 flex-shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border border-tealline bg-card px-3 text-[13px] font-semibold text-teal">
+          <span className="flex flex-col items-end leading-tight">
+            <span>{t("Go to ayah")}</span>
+            <span className="text-[11px] font-normal text-muted">{t("{n} of {total}", { n: index + 1, total })}</span>
+          </span>
           <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
             <path d="M6 9l6 6 6-6" />
           </svg>
