@@ -5,6 +5,7 @@ import { supabase } from "@/lib/supabase";
 import { getCurrentCircleId } from "@/lib/circle";
 import Welcome from "./Welcome";
 import CircleHome from "./CircleHome";
+import LoadingScreen from "./LoadingScreen";
 
 export default function HomeApp() {
   const [circleId, setCircleId] = useState(undefined); // undefined = still checking
@@ -18,7 +19,7 @@ export default function HomeApp() {
   if (!supabase) {
     return <p className="text-sm text-coral">Supabase isn&apos;t set up yet: add the NEXT_PUBLIC_SUPABASE_* values.</p>;
   }
-  if (circleId === undefined) return <p className="text-sm text-muted">Loading…</p>;
+  if (circleId === undefined) return <LoadingScreen />;
   if (!circleId) return <Welcome onJoined={setCircleId} />;
   return <CircleHome circleId={circleId} onLeave={leave} />;
 }

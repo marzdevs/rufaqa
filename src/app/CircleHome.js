@@ -30,6 +30,7 @@ import { todayKey } from "@/lib/private";
 import { juzLabel } from "@/lib/quranIndex";
 import { useT } from "@/lib/lang";
 import { LangToggle } from "./LangRoot";
+import LoadingScreen from "./LoadingScreen";
 
 // Status chips on the warm sand "Where everyone is" card.
 const STATUS_STYLE = {
@@ -111,7 +112,7 @@ export default function CircleHome({ circleId, onLeave }) {
       </div>
     );
   }
-  if (!data) return <p className="text-sm text-muted">{t("Loading your circle…")}</p>;
+  if (!data) return <LoadingScreen label="Loading your circle…" />;
 
   const { circle, members, index } = data;
   const me = members.find((m) => m.isMe);
