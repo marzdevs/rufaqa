@@ -180,6 +180,14 @@ export default function Reader({ title, subtitle, arTitle, arSubtitle, place, ju
   // In Arabic, the surah's Arabic name from the Quran Foundation API (e.g. الملك).
   const surahName = (ar && surahArabic[verse.key.split(":")[0]]) || surahNames[verse.key.split(":")[0]];
 
+  // Every ayah of this portion, grouped by surah, for the jump-to-ayah picker.
+  const groups = [];
+  verses.forEach((v, i) => {
+    const surah = v.key.split(":")[0];
+    if (groups.at(-1)?.surah !== surah) groups.push({ surah, items: [] });
+    groups.at(-1).items.push({ v, i });
+  });
+
   const tafsir = tafsirSlot ? tafsirs[tafsirSlot] : null;
   const here = reflections.filter((r) => r.verse_key === verse.key);
 
@@ -229,9 +237,30 @@ export default function Reader({ title, subtitle, arTitle, arSubtitle, place, ju
           <h1 className="font-serif text-[28px] leading-tight">{ar && arTitle ? arTitle : title}</h1>
           {subtitle && <span className="text-xs text-muted">{ar && arSubtitle ? arSubtitle : subtitle}</span>}
         </div>
-        <span className="text-[13px] text-muted">
-          {t("{n} of {total}", { n: index + 1, total })}
-        </span>
+        {/* Tap "3 of 431" to jump to any ayah: the phone's own picker, grouped by surah.
+            Jumping only moves you; your spot changes when you tap Read · next ayah. */}
+        <label className="relative flex min-h-11 items-center gap-1 rounded-xl px-2 text-[13px] text-muted">
+          <span>{t("{n} of {total}", { n: index + 1, total })}</span>
+          <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M6 9l6 6 6-6" />
+          </svg>
+          <select
+            value={index}
+            onChange={(e) => goTo(Number(e.target.value))}
+            aria-label={t("Go to an ayah")}
+            className="absolute inset-0 cursor-pointer opacity-0"
+          >
+            {groups.map((g) => (
+              <optgroup key={g.surah} label={`${g.surah}. ${(ar && surahArabic[g.surah]) || surahNames[g.surah] || ""}`}>
+                {g.items.map(({ v, i }) => (
+                  <option key={v.key} value={i}>
+                    {v.key}
+                  </option>
+                ))}
+              </optgroup>
+            ))}
+          </select>
+        </label>
       </div>
 
       <div
@@ -401,7 +430,10 @@ export default function Reader({ title, subtitle, arTitle, arSubtitle, place, ju
         </section>
       )}
 
-      <div className="mt-auto grid grid-cols-[56px_minmax(0,1fr)] gap-2.5 pt-6">
+      {/* On a phone the buttons stay pinned to the bottom of the screen, so a long ayah or tafsir
+          never pushes "Read · next ayah" out of reach. On a laptop they sit at the end as before. */}
+      <div className="sticky bottom-0 z-20 -mx-5 mt-auto border-t border-line bg-sand px-5 pb-[max(10px,env(safe-area-inset-bottom))] pt-3 lg:static lg:mx-0 lg:border-0 lg:bg-transparent lg:px-0 lg:pb-0 lg:pt-6">
+      <div className="grid grid-cols-[56px_minmax(0,1fr)] gap-2.5">
         <button
           aria-label={t("Previous ayah")}
           disabled={index === 0}
@@ -423,9 +455,10 @@ export default function Reader({ title, subtitle, arTitle, arSubtitle, place, ju
           </button>
         )}
       </div>
-      <span className="mt-2 text-center text-xs text-subtle">
+      <span className="mt-1.5 block text-center text-[11px] text-subtle lg:mt-2 lg:text-xs">
         {tracked ? t("Your spot updates for your circle as you go") : t("Your spot is saved on this device as you go")}
       </span>
+      </div>
     </main>
   );
 }
