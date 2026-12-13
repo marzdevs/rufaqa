@@ -447,6 +447,8 @@ export default function CircleHome({ circleId, onLeave }) {
         </p>
       )}
 
+      <BetaCard />
+
       </div>
       </div>
 
@@ -469,6 +471,75 @@ export default function CircleHome({ circleId, onLeave }) {
         </button>
       </p>
     </main>
+  );
+}
+
+// A gentle note about the coming phone app, linking to the beta list (a Tally form; Rufaqa stores nothing
+// there). The close button hides it for good on this device. Starts hidden so the server and the first
+// render agree, then shows once we know it wasn't closed before.
+const BETA_HIDDEN_KEY = "rufaqa:betaCardHidden";
+
+function BetaCard() {
+  const { t } = useT();
+  const [show, setShow] = useState(false);
+  useEffect(() => {
+    setShow(localStorage.getItem(BETA_HIDDEN_KEY) !== "1");
+  }, []);
+  if (!show) return null;
+  return (
+    <aside
+      aria-label={t("Rufaqa is coming to your phone")}
+      className="relative mt-3 flex items-center gap-3 rounded-[20px] border border-line bg-card px-4 py-3.5 shadow-[0_0_0_3px_var(--tealsoft)]"
+    >
+      <PhoneSoonArt />
+      <div className="flex flex-col gap-0.5 pe-7">
+        <span className="text-sm font-bold text-ink">{t("Rufaqa is coming to your phone")}</span>
+        <span className="text-xs leading-snug text-muted">{t("iPhone and Android, in shaa Allah. Be among the first to try it.")}</span>
+        <a
+          href="https://tally.so/r/laNzgV"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-2 inline-flex min-h-11 items-center self-start rounded-xl bg-teal px-3.5 text-[13px] font-bold text-white"
+        >
+          {t("Join the beta list")}
+        </a>
+      </div>
+      <button
+        onClick={() => {
+          localStorage.setItem(BETA_HIDDEN_KEY, "1");
+          setShow(false);
+        }}
+        aria-label={t("Hide")}
+        className="absolute end-1.5 top-1.5 grid h-11 w-11 place-items-center rounded-full text-subtle"
+      >
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
+      </button>
+    </aside>
+  );
+}
+
+// A small original drawing: a phone standing in the dunes under the moon, with three friends' dots.
+function PhoneSoonArt() {
+  return (
+    <svg aria-hidden="true" width="58" height="58" viewBox="0 0 58 58" className="flex-none">
+      <defs>
+        <linearGradient id="phoneSoonSky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="var(--tealsoft)" />
+          <stop offset="1" stopColor="var(--sand)" />
+        </linearGradient>
+        <clipPath id="phoneSoonClip"><rect width="58" height="58" rx="14" /></clipPath>
+      </defs>
+      <g clipPath="url(#phoneSoonClip)">
+        <rect width="58" height="58" fill="url(#phoneSoonSky)" />
+        <ellipse cx="29" cy="60" rx="44" ry="12" fill="var(--dune1)" />
+        <rect x="19" y="10" width="20" height="36" rx="5" fill="var(--card)" stroke="var(--teal)" strokeWidth="3" />
+        <circle cx="25" cy="22" r="2.4" fill="var(--lapis)" opacity=".45" />
+        <circle cx="29" cy="28" r="2.4" fill="var(--live)" opacity=".45" />
+        <circle cx="33" cy="34" r="2.4" fill="var(--gold)" opacity=".5" />
+        <circle cx="47" cy="12" r="5" fill="var(--moon)" />
+        <circle cx="49.5" cy="10.5" r="4.6" fill="var(--tealsoft)" />
+      </g>
+    </svg>
   );
 }
 
