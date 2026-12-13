@@ -191,7 +191,19 @@ export default function Welcome({ onJoined }) {
       </div>
 
       {error && <p className="text-sm text-coral" role="alert">{t(error)}</p>}
-      <p className="text-center text-xs text-subtle">{t("No sign-up needed. Your circle only sees your name and reading spot.")}</p>
+      <div className="flex flex-col items-center gap-3">
+        <p className="text-center text-xs text-subtle">{t("No sign-up needed. Your circle only sees your name and reading spot.")}</p>
+        {/* Waitlist for the future phone app (a Tally form; Rufaqa stores nothing here). */}
+        <a
+          href="https://tally.so/r/laNzgV"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex min-h-11 items-center justify-center gap-1.5 rounded-full border border-line bg-card px-4 text-center text-sm font-semibold text-teal"
+        >
+          {t("Phone app coming soon: join the beta list")}
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" className="flip-rtl shrink-0 stroke-teal" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 18l6-6-6-6" /></svg>
+        </a>
+      </div>
       </div>
     </main>
   );

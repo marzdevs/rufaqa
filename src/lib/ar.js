@@ -592,6 +592,9 @@ const AR = {
   "{n} du'as · {done} ticked": "{n} أدعية · {done} مُعلَّمة",
   "Private journal notes": "ملاحظات اليوميات الخاصة",
   "Your stats by day and week": "إحصاءاتك يومًا بيوم وأسبوعًا بأسبوع",
+  "Want Rufaqa as a phone app?": "تطبيق رفقاء على الهاتف قريبًا",
+  "Join the beta list for iPhone and Android.": "التسجيل في قائمة النسخة التجريبية لآيفون وأندرويد.",
+  "Phone app coming soon: join the beta list": "تطبيق الهاتف قريبًا: التسجيل في القائمة التجريبية",
   "Prayers, fasting, dhikr, du'a and reading days are saved on this device only.": "الصلوات والصيام والذكر والدعاء وأيام القراءة محفوظة على هذا الجهاز فقط.",
   "The app's words change. The Quran text stays as it is; in Arabic, tafsir is shown in Arabic from the Quran Foundation API.":
     "تتغيّر كلمات التطبيق فقط. يبقى نص القرآن كما هو، وبالعربية يظهر التفسير بالعربية من واجهة Quran Foundation.",

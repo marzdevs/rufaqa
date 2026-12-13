@@ -236,6 +236,20 @@ export default function Me() {
 
       <QuranConnect />
 
+      {/* Waitlist for the future phone app (a Tally form; Rufaqa stores nothing here). */}
+      <a
+        href="https://tally.so/r/laNzgV"
+        target="_blank"
+        rel="noopener noreferrer"
+        className="mt-4 flex min-h-12 items-center justify-between gap-3 rounded-[18px] border border-line bg-card px-4 py-2.5"
+      >
+        <span className="flex flex-col">
+          <span className="text-sm font-bold">{t("Want Rufaqa as a phone app?")}</span>
+          <span className="text-xs text-muted">{t("Join the beta list for iPhone and Android.")}</span>
+        </span>
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" className="flip-rtl shrink-0 stroke-teal" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 18l6-6-6-6" /></svg>
+      </a>
+
       {/* Credits the Quran Foundation Developer Terms ask for, in a place that's easy to find: where every
           piece of Quran content comes from, and that Rufaqa never writes or changes any of it. */}
       <section aria-label={t("Where the text comes from")} className="mt-4 flex flex-col gap-3 rounded-[18px] border border-line bg-card p-3.5 text-xs text-body">
