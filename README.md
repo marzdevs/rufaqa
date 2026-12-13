@@ -22,6 +22,7 @@ The demo circle ("Sisters' circle") reads Juz 29 and is seeded with four simulat
 
 Also included:
 
+- **Fully in Arabic.** One tap switches the whole app to Arabic, right to left, with Arabic tafsir (Tafsir al-Muyassar and Ibn Kathir in Arabic). The Quran text, translation and tafsir still come only from the Quran Foundation API.
 - **Sign in with Quran.com (Quran ID).** Optional, on your profile, and live with real Quran.com accounts (production). Once connected, each ayah you read in Rufaqa moves your Quran.com reading session ("Continue reading" picks up where you stopped here) and is added to that day's Quran.com activity, which counts toward your Quran.com streak. When you write a reflection you can also tick "Also post to QuranReflect" (off by default) to share it there, on the same ayah, under your own Quran.com account. Your profile shows "Connected as …" with your current Quran.com streak, and one tap disconnects. Rufaqa works the same without it.
 - **One-tap cheers.** Tap Cheer on a friend's row to send a kind preset message: "Masha'Allah on finishing Juz 3", "Keep going from 67:9", "Start with us, bismillah" or "I'm reading now, join me?". No free text, one of each per friend per day. A Cheers card on Circle home shows the circle's cheers, yours first.
 - **Circle points.** A friendly board inside your own circle only, for this week (from Sunday) and all time: 10 points per day read, 50 per juz finished, 5 per reflection shared (up to 3 a day) and 2 per Benefited from a friend. No points per ayah. Tap a name to see how they earned theirs.
@@ -76,6 +77,7 @@ The Quran Foundation client secret never reaches the browser. All calls go throu
 - **No accounts, no email.** Each device gets an anonymous Supabase session. Quran.com sign-in is optional; your Quran ID details are never shown to your circle. Your circle only sees the name you type, your reading spot, whether you have the app open, and the reflections you choose to share.
 - **Circles are private.** Postgres Row Level Security means you can only read a circle's members, progress and reflections if you are a member, and you can only join with the invite code.
 - **My day and Iftar to suhoor never leave your device.** They are stored in your browser's localStorage only.
+- **Visit counts.** The site counts page views and where visitors come from with Vercel Web Analytics. It uses no cookies and collects nothing that identifies you.
 
 ## Built with
 
@@ -95,7 +97,7 @@ Built for **BuildGood, the Ramadan Global Buildathon** by [LaunchGood](https://w
 - **[Next.js 16](https://nextjs.org)** (App Router) and **[React 19](https://react.dev)**
 - **[Tailwind CSS 4](https://tailwindcss.com)**
 - **[Supabase](https://supabase.com)**: Postgres, anonymous sign-in, Row Level Security, pg_cron
-- **[Vercel](https://vercel.com)**: hosting and deploys
+- **[Vercel](https://vercel.com)**: hosting, deploys and Web Analytics
 - **[GitHub](https://github.com)**: code
 
 **Fonts** (Google Fonts, SIL Open Font License)
@@ -109,6 +111,7 @@ Built for **BuildGood, the Ramadan Global Buildathon** by [LaunchGood](https://w
 
 **AI tools**
 - **[Claude](https://claude.com) by Anthropic**: screen designs, and Claude Code as a pair programmer for planning, code, explanations and testing. Claude also translated the app's own interface words (buttons and labels) into Arabic for the Arabic option. Claude was not used to write or translate any Quran text, translation, tafsir or religious explanation: all of that comes from Quran Foundation, with its citation.
+- **[ElevenLabs](https://elevenlabs.io)**: the AI narration voice in the demo video. The video has no Quran recitation.
 
 ## Project structure
 
@@ -153,7 +156,7 @@ scripts/seed-demo.mjs       Creates the demo circle
 6. Run `npm run dev` and open http://localhost:3000.
 7. Optional, for the demo circle:
    1. Run `node --env-file=.env.local scripts/seed-demo.mjs` and run the SQL line it prints.
-   2. Run `supabase/demo-reflections.sql`, `supabase/03_demo_keep_alive.sql` and `supabase/05_demo_visitors.sql` in the SQL Editor, then run `supabase/06_presence.sql` and `supabase/07_juz.sql` again so the demo moves to Juz 29, and finally `supabase/09_demo_vote.sql`.
+   2. Run `supabase/demo-reflections.sql`, `supabase/03_demo_keep_alive.sql` and `supabase/05_demo_visitors.sql` in the SQL Editor, then run `supabase/06_presence.sql` and `supabase/07_juz.sql` again so the demo moves to Juz 29, then `supabase/09_demo_vote.sql`, and finally `supabase/16_demo_today.sql`.
 
 To deploy, import the repository at [vercel.com](https://vercel.com) and add the same environment variables.
 
