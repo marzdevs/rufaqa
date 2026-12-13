@@ -1,4 +1,5 @@
 import { Noto_Sans, Noto_Sans_Arabic, Reem_Kufi, Amiri_Quran } from "next/font/google";
+import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 import LangRoot from "./LangRoot";
 import Presence from "./Presence";
@@ -40,6 +41,8 @@ export default function RootLayout({ children }) {
         <Presence />
         {/* Mobile-first: on a laptop the app sits in a centered phone-width column */}
         <div className="app-frame mx-auto min-h-full w-full max-w-[430px] px-5 pb-6 pt-[max(1.5rem,env(safe-area-inset-top))] lg:max-w-[1180px] lg:px-8 lg:pt-8">{children}</div>
+        {/* Vercel Web Analytics: counts page views and where visitors come from. No cookies, nothing personal. */}
+        <Analytics />
       </body>
     </html>
   );
